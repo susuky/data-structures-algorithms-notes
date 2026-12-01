@@ -2,7 +2,24 @@
 
 [線上閱讀](https://susuky.github.io/data-structures-algorithms-notes/) · [73 類索引](index.html#topic-categories) · [單檔 HTML](index.html) · [原始碼 ZIP](data-structures-algorithms-source.zip)
 
-**24 章、159 個閱讀單元、73 類、70 種逐步模型，外加 6 個可以直接動手改資料的工作台實驗。** 從最基礎的陣列、雙指標一路寫到平衡樹、進階圖論、水塘取樣、SQL 跟多執行緒。這份筆記的寫法是「先拿一組具體輸入跑跑看，再回頭拆解背後的理由」——像是 KMP 比對失敗時，剛比過的前綴怎麼直接接續；線段樹改了一個葉節點，沿路哪些區間會跟著重算；圖上的 low-link 又是在哪一步被拉低。每個單元都把關鍵圖解、複雜度拆解和可執行的 Python 實作放在同一頁，練習題的解答則收在摺疊區裡，方便你先自己想過再展開對答案。
+**25 章、163 個閱讀單元、73 類、74 種逐步模型，外加 6 個可以直接動手改資料的工作台實驗。** 從最基礎的陣列、雙指標一路寫到平衡樹、進階圖論、水塘取樣、SQL 跟多執行緒。這份筆記的寫法是「先拿一組具體輸入跑跑看，再回頭拆解背後的理由」——像是 KMP 比對失敗時，剛比過的前綴怎麼直接接續；線段樹改了一個葉節點，沿路哪些區間會跟著重算；圖上的 low-link 又是在哪一步被拉低。每個單元都把關鍵圖解、複雜度拆解和可執行的 Python 實作放在同一頁，練習題的解答則收在摺疊區裡，方便你先自己想過再展開對答案。
+
+## 每天練一組，隔天再驗證
+
+從首頁按「開始訓練」，或由側欄開啟「今天的訓練」。可選 5、15、30 分鐘及完整課程／AI 工程；先做八題能力診斷也可以。系統會優先安排到期複習，並穿插弱章節的新題；也可重練錯題。作答後提供推導與對應教材連結。
+
+選項會在新的一組練習中洗牌；答案、把握程度、提示使用情況與中斷位置都會保留。答錯或使用提示後，10 分鐘再練；獨立答對後，依 1、3、7、14、30、60 天安排後續複習。同一天反覆答同一題不會跳過複習階段。「間隔複習通過」需要首次答對後，再完成兩次到期的無提示作答。
+
+閱讀單元底部可以練本章、回到正在進行的練習，或寫下自己的推導與反例。「我的進展」會呈現各章作答、到期複習與工程挑戰成果，也可匯出包含草稿、筆記、書籤的 JSON 備份，以及 Markdown 學習成果。
+
+### 實作評測
+
+50 道應用題涵蓋 25 章；16 個實作挑戰共有 128 個測試案例，從二分搜尋、BFS、DP，延伸到 LRU、精確滑窗限流、推薦配額、數值穩定 Softmax、向量 Top-K 與 Token 排程。
+
+在瀏覽器寫 JavaScript 後執行測試，會得到輸入、預期、實際輸出與失敗原因。程式在獨立 Worker 執行，超過兩秒可以中止；語法錯誤與例外也會顯示。改寫程式後要重新評測，草稿會自動保存。
+
+想用 Python，可下載單題練習檔；執行後把結果 JSON 匯回網頁，實作成績會更新到「我的進展」，與練習紀錄一起查看。需要每個案例的兩秒執行限制時，使用 [Python 評測工具](practice/README.md)。參考解法後的完成會標示為有提示；隔天從起始碼重做，可重新驗證獨立完成。
+
 
 ## 打開就能動手玩
 
@@ -32,7 +49,7 @@
 
 把本資料夾與 `system-design-notes` 並排放在同一上層資料夾，就能從目錄或桌面頂列切換教材。
 
-## 24 章
+## 25 章
 
 | 章 | 主題 | 主要內容 | 單元數 |
 |---|---|---|---|
@@ -60,8 +77,10 @@
 | [22](index.html#chapter-22) | 遊戲與不變量 | 取石子、Minimax 與奇偶推理 | 3 |
 | [23](index.html#chapter-23) | 資料查詢與協作 | SQL、Shell、執行緒與互動評測 | 4 |
 | [24](index.html#chapter-24) | 列舉、折半與模擬 | 縮小搜尋量，推進事件狀態 | 3 |
+| [25](index.html#chapter-25) | AI 系統演算法 | BPE、向量近鄰、Online Softmax、Token 排程 | 4 |
 
 Python 範例使用 3.10 以上版本。第 23 章另附 SQL 與 Shell 範例；各章的來源連結可直接追到文件、教材或論文。
+
 
 ## 73 類對照
 
@@ -220,9 +239,9 @@ Python 範例使用 3.10 以上版本。第 23 章另附 SQL 與 Shell 範例；
 | Enumeration | 列舉 | [24](index.html#c24-enumeration) |
 | Meet in the Middle | 折半搜尋 | [24](index.html#c24-meet-in-middle) |
 
-## 70 種互動模型
+## 74 種互動模型
 
-70 種按模型識別碼計算。原有 14 種包含雙指標、BFS、二分搜尋、回溯與動態規劃；四組新模型共 56 種，共用一套逐步播放器。
+74 種按模型識別碼計算。原有 14 種包含雙指標、BFS、二分搜尋、回溯與動態規劃；五組模型共 60 種，共用一套逐步播放器。
 
 | 模型檔 | 數量 | 內容 |
 |---|---|---|
@@ -231,6 +250,7 @@ Python 範例使用 3.10 以上版本。第 23 章另附 SQL 與 Shell 範例；
 | [source/models-algorithms.js](source/models-algorithms.js) | 19 | 排序與選取、數學、KMP、雜湊、後綴陣列、機率與取樣 |
 | [source/models-structures.js](source/models-structures.js) | 11 | 線段樹、Fenwick、AVL、生成樹、連通分量、最短路、幾何 |
 | [source/models-applied.js](source/models-applied.js) | 14 | LRU、串流、迭代器、遊戲、SQL、Shell、並行、列舉與模擬 |
+| [source/models-ai.js](source/models-ai.js) | 4 | BPE、向量近鄰、Online Softmax、Token 排程 |
 
 互動圖顯示目前處理的元素、已完成的部分及尚未處理的部分，搭配文字與變數值逐步說明。可以先猜下一步，再點一次確認；輸入不合格式時，欄位旁會提示如何修改。
 
@@ -246,18 +266,18 @@ python build.py
 
 | 路徑 | 用途 |
 |---|---|
-| `chapters/01.html`–`24.html` | 正文、圖解、程式、練習與互動入口 |
+| `chapters/01.html`–`25.html` | 正文、圖解、程式、練習與互動入口 |
 | `source/shell.html` | 閱讀介面 |
 | `source/reader.js`、`reader.css` | 單元／全章切換、逐節導覽、響應式版面 |
 | `source/app.js`、`styles.css` | 全文搜尋、儲存、主題、列印與基礎樣式 |
 | `source/categories-*.json`、`category-order.json` | 73 類的中英文名稱、群組、單元、模型與排列 |
 | `source/category-ui.js` | 中英文分類篩選、群組篩選與直達互動的入口 |
 | `source/labs.js`、`labs-interactive.css` | 原有 14 種互動模型與操作介面 |
-| `source/models-*.js` | 四組新模型的輸入、案例與逐步狀態 |
-| `source/topic-labs.js`、`topic-labs.css` | 56 種新模型共用的圖、表、輸入與播放控制 |
+| `source/models-*.js` | 五組新模型的輸入、案例與逐步狀態 |
+| `source/topic-labs.js`、`topic-labs.css` | 60 種新模型共用的圖、表、輸入與播放控制 |
 | `source/exploration-studio.js`、`exploration-studio.css` | 六種工作台實驗（排序、最短路徑、二分搜尋、最小堆、BST/AVL、雜湊表）的模型與介面 |
 | `build.py` | 組合單檔教材、程式上色、檢查錨點與內部連結 |
-| `tests/examples_01.py`–`examples_24.py` | 與正文同步的 Python 實作及驗證 |
+| `tests/examples_01.py`–`examples_25.py` | 與正文同步的 Python 實作及驗證 |
 
 分類資料分為 `categories-core.json`、`categories-algorithms.json`、`categories-structures.json`、`categories-applied.json`。新增類別時，同時填入單元與模型識別碼；建置及分類測試會核對入口。
 
@@ -281,7 +301,7 @@ node tests/test_dom.mjs
 
 `test_build.py` 檢查章節、錨點、Python 語法，並將正文函式及 class 與範例檔逐一比對。`test_category_coverage.py` 核對 73 類、單元與互動入口。模型測試以獨立基準、小規模窮舉及不變量檢查結果和中間狀態。
 
-24 組 Python 範例可各自執行，例如 `python tests/examples_19.py`。PowerShell 可一次執行全部：
+25 組 Python 範例可各自執行，例如 `python tests/examples_19.py`。PowerShell 可一次執行全部：
 
 ```powershell
 Get-ChildItem tests/examples_*.py | ForEach-Object { python $_.FullName }
@@ -293,8 +313,8 @@ Get-ChildItem tests/examples_*.py | ForEach-Object { python $_.FullName }
 
 | 測試 | 範圍 |
 |---|---|
-| `tests/test_browser.js` | 全部 159 個單元的桌面與手機版面、單元／全章切換、搜尋、書籤、原有 14 種模型、列印及停用 JavaScript |
-| `tests/test_topic_browser.js` | 73 類連結與直達實驗入口、中英文與群組篩選、56 種新模型的案例和步驟、自訂輸入、錯誤提示、播放與切頁暫停、手機溢位與鍵盤操作 |
+| `tests/test_browser.js` | 全部 163 個單元的桌面與手機版面、單元／全章切換、搜尋、書籤、原有 14 種模型、列印及停用 JavaScript |
+| `tests/test_topic_browser.js` | 73 類連結與直達實驗入口、中英文與群組篩選、60 種新模型的案例和步驟、自訂輸入、錯誤提示、播放與切頁暫停、手機溢位與鍵盤操作 |
 | `tests/test_exploration_browser.js` | 六種工作台的拖曳、鍵盤、改圖、搜尋邊界、堆、BST/AVL 旋轉、雜湊碰撞、路由暫停，以及 390／320px 淺色與深色版面 |
 
 使用 [Playwright Library](https://playwright.dev/docs/library)。以下把測試套件放到自己指定的工具資料夾；已有 Playwright 環境時，把 `NODE_PATH` 指向該環境的 `node_modules` 即可。Chrome 路徑依實際安裝位置調整。

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src 'none'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src 'none'; connect-src 'none'; worker-src blob:; base-uri 'none'; form-action 'none'">
 <meta name="description" content="資料結構與演算法互動教材：以逐步情境、可調參數與完整推導學習。">
 <title>資料結構與演算法</title>
 <style>:root {
@@ -4922,6 +4922,89 @@ body[data-course="dsa"] .lesson-unit > h3:first-child {
   .exploration-map-line polyline, .exploration-tree-figure line { stroke: CanvasText; }
 }
 @media print { .exploration-studio { display: none; } }
+
+/* Training uses the same paper, type and controls as the reader. */
+.learning-hub{margin:24px 0 54px;min-width:0;scroll-margin-top:100px}
+.training-nav{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:30px;flex-wrap:wrap}
+.training-nav a{padding:12px 18px;text-decoration:none;color:var(--muted);font-size:.93rem;border-bottom:3px solid transparent}
+.training-nav a[aria-current=page]{color:var(--accent-deep);border-bottom-color:var(--accent);font-weight:700}
+.training-pane{min-width:0;scroll-margin-top:110px}
+.training-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:24px;flex-wrap:wrap}
+.training-heading h2{margin:4px 0 0;font-size:clamp(1.55rem,3vw,2.2rem)}
+.training-heading p{margin-bottom:0}.training-kicker{font-size:.8rem;letter-spacing:.06em;color:var(--muted)}
+#training-day{color:var(--muted);font-size:.86rem}
+.training-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:0 0 28px}
+.training-metric{display:flex;flex-direction:column;padding:20px 14px;gap:5px;min-width:0}
+.training-metric+ .training-metric{border-left:1px solid var(--line)}
+.training-metric strong{font-size:clamp(1.5rem,3vw,2rem);line-height:1.2;font-variant-numeric:tabular-nums;color:var(--accent-deep)}
+.training-metric span{color:var(--muted);font-size:.8rem}
+.training-plan{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:32px;background:var(--surface);border:1px solid var(--line);padding:30px;margin-bottom:30px;border-radius:12px}
+.training-plan h3{margin:0 0 12px;font-size:1.3rem}.training-plan p{font-size:.92rem}
+.training-settings{display:flex;flex-wrap:wrap;gap:18px;margin:18px 0 22px}
+.training-settings label{display:flex;gap:6px;flex-direction:column;font-size:.8rem;color:var(--muted)}
+.training-settings select{min-width:130px;border:1px solid var(--line);border-radius:5px;background:var(--paper);color:var(--ink);padding:9px 12px}
+.training-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.training-actions .button,.training-transfer .button{min-height:44px;font-size:.9rem;white-space:normal;justify-content:center}
+.training-next{border-left:1px solid var(--line);padding-left:28px;display:flex;flex-direction:column;align-items:flex-start}
+.training-next h3{font-size:1.15rem}.training-workshop-link{font-weight:650;text-decoration:none;margin:0 0 18px}
+.training-small{font-size:.82rem;color:var(--muted);line-height:1.65}
+.training-next .training-small{margin-top:auto}
+.training-lower{display:grid;grid-template-columns:1fr 1fr;gap:30px}
+.training-lower h3{font-size:1rem;margin:0 0 16px}
+.training-week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px}
+.training-day-cell{display:flex;flex-direction:column;align-items:center;font-size:.75rem;gap:5px;color:var(--muted)}
+.training-day-bar{height:48px;width:100%;max-width:22px;background:linear-gradient(to top,var(--accent) var(--activity),var(--tint) var(--activity));border-radius:3px}
+.training-day-cell strong{font-weight:500;font-variant-numeric:tabular-nums}
+.training-weak-row{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding:9px 0;font-size:.87rem;align-items:center}
+.training-weak-row a{overflow-wrap:anywhere}.small-button{min-height:36px}
+.practice-position{display:flex;gap:16px;color:var(--muted);font-size:.85rem;margin-bottom:10px;flex-wrap:wrap}
+#practice-content>progress{width:100%;height:6px;accent-color:var(--accent);margin:0 0 24px}
+.practice-form{max-width:820px}.practice-form h3{font-size:1.3rem;line-height:1.6;white-space:pre-wrap;margin-top:0;overflow-wrap:anywhere}
+.practice-inputs{border:0;padding:0;margin:20px 0;display:grid;gap:10px;min-width:0}
+.practice-choice{display:flex;gap:14px;align-items:flex-start;padding:15px 18px;border:1px solid var(--line);border-radius:7px;cursor:pointer;background:var(--surface);line-height:1.6;font-size:.95rem}
+.practice-choice:has(input:checked){border-color:var(--accent);background:var(--tint)}
+.practice-choice input{margin:5px 0 0;accent-color:var(--accent);flex-shrink:0;width:18px;height:18px}
+.practice-choice span{overflow-wrap:anywhere}
+.practice-inputs input[type=text]{font:inherit;width:100%;max-width:360px;border:1px solid var(--line);border-radius:5px;padding:12px;color:var(--ink);background:var(--surface)}
+.practice-number-label{font-size:.9rem}.practice-confidence{display:flex;align-items:center;gap:12px;font-size:.85rem;margin:15px 0}
+.practice-confidence select{color:var(--ink);background:var(--surface);border:1px solid var(--line);padding:8px;border-radius:5px}
+.practice-hint{padding:10px 0;margin:12px 0 20px;font-size:.9rem;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.practice-hint summary{cursor:pointer;padding:4px 0;color:var(--accent)}
+.practice-hint p{padding:14px 0 0;margin:0}.practice-error{color:#b43b28;font-weight:600}
+.practice-feedback{background:var(--tint);border-left:4px solid var(--accent);padding:22px 24px;margin:26px 0;border-radius:4px;max-width:820px}
+.practice-feedback h3{margin-top:0;font-size:1.15rem}.practice-feedback p{font-size:.95rem;white-space:pre-wrap}
+.practice-feedback p:last-child{margin-bottom:0}.practice-feedback.is-repair{border-left-color:#b76b31;background:var(--warm)}
+.practice-answer{font-weight:650}.practice-next{margin-bottom:10px}
+.practice-chapter-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.practice-chapter-button{text-align:left;border:1px solid var(--line);border-radius:5px;padding:12px;font-size:.86rem;line-height:1.5;background:var(--surface)}
+.practice-recap{padding:20px 0;border-top:1px solid var(--line)}.practice-recap p{font-size:.9rem;margin:8px 0}
+.training-transfer{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.training-import{position:relative;cursor:pointer}.training-import input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}
+.training-import:focus-within{outline:3px solid var(--accent);outline-offset:3px}
+#training-import-preview{padding:20px;background:var(--warm);border:1px solid var(--line);border-radius:6px;margin:16px 0}
+#training-import-preview button{margin:0 12px 0 0}
+.training-chapter-progress{border-top:1px solid var(--line)}
+.training-chapter-row{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(55px,.6fr) 45px auto;gap:16px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+.training-chapter-row>div{display:flex;flex-direction:column;gap:3px;min-width:0}
+.training-chapter-row a{font-size:.9rem;text-decoration:none;overflow-wrap:anywhere}
+.training-chapter-row progress{width:100%;height:7px;accent-color:var(--accent)}
+.training-work-row{display:flex;gap:20px;align-items:center;justify-content:space-between;font-size:.88rem;padding:16px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.training-storage-status{padding:14px 16px;background:var(--warm);font-size:.85rem;border:1px solid var(--line);border-radius:5px}
+.reader-practice{margin:28px 0 20px;padding:22px 24px;background:var(--tint);border:1px solid var(--line);border-radius:8px}
+.reader-practice-top{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}
+.reader-practice-top p{margin:0;font-size:.9rem}.reader-practice details{margin-top:18px}
+.reader-practice summary{cursor:pointer;font-size:.88rem;color:var(--accent)}
+.reader-practice label{display:block;font-size:.85rem;margin:14px 0 8px}
+.reader-practice textarea{width:100%;min-height:130px;resize:vertical;font:inherit;font-size:.92rem;line-height:1.6;padding:12px;border:1px solid var(--line);border-radius:5px;color:var(--ink);background:var(--surface)}
+.reader-practice textarea:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+#reader-note-status{display:block;font-size:.75rem;color:var(--muted);min-height:1.5em}
+:root[data-theme=dark] .practice-error{color:#ffb7a3}
+@media(max-width:1100px){.training-plan{grid-template-columns:1fr;gap:24px}.training-next{border-left:0;border-top:1px solid var(--line);padding:22px 0 0}.training-next .training-small{margin-bottom:0}.training-lower{gap:24px}}
+@media(max-width:600px){.learning-hub{margin-top:12px}.training-nav{display:grid;grid-template-columns:repeat(4,max-content);justify-content:space-between;gap:4px;margin-bottom:22px}.training-nav a{font-size:.78rem;padding:11px 4px;text-align:center;white-space:nowrap}.training-heading{margin-bottom:18px}.training-metric{padding:16px 7px}.training-metric span{font-size:.72rem}.training-metric strong{font-size:1.5rem}.training-plan{padding:20px 16px;border-radius:8px;gap:20px}.training-settings{gap:14px}.training-settings label{flex:1;min-width:100px}.training-settings select{min-width:0;width:100%}.training-lower{grid-template-columns:1fr}.training-actions .button{padding:10px 12px}.practice-form h3{font-size:1.12rem}.practice-choice{padding:13px 12px;gap:10px;font-size:.9rem}.practice-feedback{padding:18px 16px}.practice-chapter-list{grid-template-columns:1fr}.training-chapter-row{grid-template-columns:minmax(0,1fr) 34px auto;gap:8px}.training-chapter-row progress{display:none}.training-chapter-row .training-small{font-size:.72rem}.reader-practice{padding:18px 16px}.training-transfer{gap:8px}.training-transfer .button{font-size:.8rem;padding:10px}.training-work-row{gap:8px}.training-week{gap:8px}}
+@media print{.learning-hub,.reader-practice{display:none!important}}
+
+.code-arena{min-width:0}.arena-top{display:flex;align-items:end;justify-content:space-between;gap:1rem;margin-bottom:1.5rem}.arena-top label{display:grid;gap:.4rem;flex:1;max-width:38rem;font-weight:650}.arena-select,.arena-solution-language{width:100%;max-width:100%;padding:.7rem .8rem;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:6px;font:inherit}.arena-progress{margin:0 0 .6rem;color:var(--muted);font-size:.9rem;white-space:nowrap}.arena-body{display:grid;grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr);gap:1.4rem}.arena-brief,.arena-work{min-width:0}.arena-brief{padding:1.4rem;background:var(--surface);border:1px solid var(--line);border-radius:10px}.arena-level{color:var(--accent);font-size:.85rem;font-weight:650}.arena-title{font-size:1.35rem;margin:.45rem 0 1rem}.arena-prompt{font-size:.98rem}.arena-constraints{color:var(--muted);font-size:.88rem}.arena-lesson{display:inline-block;margin-bottom:1rem;font-size:.9rem}.arena-examples h4{margin:.8rem 0}.arena-examples>div{margin-bottom:.8rem}.arena-examples strong{font-size:.86rem}.code-arena pre{white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal;max-width:100%;padding:.85rem;margin:.4rem 0 .8rem;background:var(--code-bg);color:var(--code-ink);border:1px solid var(--code-border);border-radius:6px;font-size:.82rem;line-height:1.65;tab-size:2}.code-arena details{border-top:1px solid var(--line);padding:.9rem 0}.code-arena summary{cursor:pointer;font-weight:650;min-height:32px}.code-arena details ol{padding-left:1.3rem}.code-arena details li{margin:.6rem 0}.arena-solution label{display:flex;align-items:center;gap:.6rem;font-size:.85rem}.arena-solution-language{max-width:12rem}.arena-explanation{margin-top:1rem;font-size:.9rem}.arena-editor-header{display:flex;align-items:center;justify-content:space-between;gap:.5rem;padding:.8rem 1rem;border:1px solid var(--code-border);border-bottom:0;border-radius:8px 8px 0 0;background:var(--code-bg)}.arena-editor-header label{font-weight:650}.arena-saved{font-size:.75rem;color:var(--muted)}.arena-editor{display:block;width:100%;min-width:0;min-height:350px;resize:vertical;background:var(--code-bg);color:var(--code-ink);font:14px/1.8 "Cascadia Code",Consolas,monospace;border:1px solid var(--code-border);border-radius:0 0 8px 8px;padding:1rem;tab-size:2;white-space:pre;overflow:auto;outline-offset:3px}.arena-editor:focus-visible{outline:3px solid var(--accent)}.arena-actions{display:flex;flex-wrap:wrap;gap:.6rem;margin:1rem 0 .5rem}.code-arena button{font:inherit;padding:.65rem 1rem;min-height:44px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink);cursor:pointer}.code-arena .arena-run,.code-arena .arena-next{background:var(--accent);color:var(--paper);border-color:var(--accent)}.code-arena button:hover{filter:brightness(.95)}.arena-shortcut{color:var(--muted);font-size:.8rem}.arena-results{min-width:0;margin-top:1rem}.arena-results:empty{display:none}.arena-results h4{margin:0 0 .7rem}.arena-results>p{font-size:.9rem}.arena-test-list{padding:0;list-style:none;display:grid;gap:.4rem}.arena-test-list li{border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:5px;background:var(--surface);padding:.6rem .8rem;font-size:.88rem;min-width:0}.arena-test-list .arena-fail{border-left-color:#ba4f32}.arena-test-list pre{margin:.5rem 0 0;font-size:.78rem}.arena-python{margin-top:1rem}.arena-python p{font-size:.9rem;margin:.5rem 0 .8rem}.arena-command{display:block;overflow-wrap:anywhere;margin:.8rem 0;color:var(--code-ink);font-size:.85rem}.arena-next{margin-bottom:1rem}@media(max-width:1050px){.arena-body{grid-template-columns:minmax(0,1fr)}.arena-editor{min-height:300px}}@media(max-width:520px){.arena-top{align-items:stretch;flex-direction:column;gap:.5rem}.arena-progress{margin:0;white-space:normal}.arena-brief{padding:1rem}.arena-editor-header{align-items:flex-start;flex-direction:column;padding:.7rem}.arena-editor{font-size:13px;padding:.7rem;min-height:300px}.arena-actions{gap:.4rem}.code-arena button{padding:.6rem .8rem}.arena-top label{max-width:100%}.arena-title{font-size:1.2rem}}@media print{.arena-work,.arena-top,.arena-hints,.arena-solution{display:none}.arena-body{display:block}.arena-brief{border:0}}
+.arena-import-label{display:grid;gap:.5rem;margin-top:1rem;font-size:.9rem}.arena-import{max-width:100%;width:100%;min-width:0;font-size:.8rem}
 </style>
 </head>
 <body class="no-js" data-course="dsa">
@@ -4938,7 +5021,7 @@ body[data-course="dsa"] .lesson-unit > h3:first-child {
 <button class="drawer-backdrop" id="drawer-backdrop" type="button" tabindex="-1" aria-label="關閉章節目錄" hidden></button>
 <aside class="sidebar" id="sidebar" aria-label="教材導覽">
 <div class="sidebar-top"><span>目錄</span><button class="icon-button sidebar-close js-only" id="sidebar-close" type="button" aria-label="關閉章節目錄"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
-<div class="sidebar-links"><a class="home-link" href="#course-home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 5 6-2 6 2 6-2v16l-6 2-6-2-6 2zM9 3v16M15 5v16"/></svg>課程地圖</a><a class="home-link" href="#topic-categories"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></svg>73 類別</a><a class="home-link" href="#algorithm-labs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v7l-6 9a1 1 0 0 0 1 2h14a1 1 0 0 0 1-2l-6-9V3M7 15h10"/></svg>互動實驗</a><a class="home-link mobile-course-link" href="../system-design-notes/index.html">系統設計</a></div>
+<div class="sidebar-links"><a class="home-link js-only" href="#learning-hub">今天的訓練</a><a class="home-link js-only" href="#engineering-workshop">實作評測</a><a class="home-link" href="#course-home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 5 6-2 6 2 6-2v16l-6 2-6-2-6 2zM9 3v16M15 5v16"/></svg>課程地圖</a><a class="home-link" href="#topic-categories"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></svg>73 類別</a><a class="home-link" href="#algorithm-labs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v7l-6 9a1 1 0 0 0 1 2h14a1 1 0 0 0 1-2l-6-9V3M7 15h10"/></svg>互動實驗</a><a class="home-link mobile-course-link" href="../system-design-notes/index.html">系統設計</a></div>
 <nav aria-label="全部章節"><ol class="chapter-nav"><li class="nav-group">打好基礎</li>
 <li><a class="chapter-link" data-chapter="chapter-01" href="#chapter-01"><span class="chapter-number">01</span><span>學習與分析</span><span class="nav-done" aria-hidden="true"></span></a></li>
 <li><a class="chapter-link" data-chapter="chapter-02" href="#chapter-02"><span class="chapter-number">02</span><span>陣列與字串</span><span class="nav-done" aria-hidden="true"></span></a></li>
@@ -4969,21 +5052,39 @@ body[data-course="dsa"] .lesson-unit > h3:first-child {
 <li><a class="chapter-link" data-chapter="chapter-21" href="#chapter-21"><span class="chapter-number">21</span><span>設計與串流</span><span class="nav-done" aria-hidden="true"></span></a></li>
 <li><a class="chapter-link" data-chapter="chapter-22" href="#chapter-22"><span class="chapter-number">22</span><span>遊戲與不變量</span><span class="nav-done" aria-hidden="true"></span></a></li>
 <li><a class="chapter-link" data-chapter="chapter-23" href="#chapter-23"><span class="chapter-number">23</span><span>資料查詢與協作</span><span class="nav-done" aria-hidden="true"></span></a></li>
-<li><a class="chapter-link" data-chapter="chapter-24" href="#chapter-24"><span class="chapter-number">24</span><span>列舉、折半與模擬</span><span class="nav-done" aria-hidden="true"></span></a></li></ol></nav>
-<div class="sidebar-bottom js-only"><div class="course-progress-label"><span>已完成章節</span><strong id="course-progress-text">0 / 24</strong></div><progress id="course-progress" max="24" value="0" aria-label="已完成章節">0 / 24</progress><div class="sidebar-actions"><button class="text-button" id="show-bookmarks" type="button">書籤 <span id="bookmark-count">0</span></button><button class="text-button sidebar-print" id="sidebar-print" type="button">列印</button></div><p class="local-note" id="storage-note" hidden></p></div>
+<li><a class="chapter-link" data-chapter="chapter-24" href="#chapter-24"><span class="chapter-number">24</span><span>列舉、折半與模擬</span><span class="nav-done" aria-hidden="true"></span></a></li>
+<li class="nav-group">AI 工程</li>
+<li><a class="chapter-link" data-chapter="chapter-25" href="#chapter-25"><span class="chapter-number">25</span><span>AI 系統演算法</span><span class="nav-done" aria-hidden="true"></span></a></li></ol></nav>
+<div class="sidebar-bottom js-only"><div class="course-progress-label"><span>已完成章節</span><strong id="course-progress-text">0 / 25</strong></div><progress id="course-progress" max="25" value="0" aria-label="已完成章節">0 / 25</progress><div class="sidebar-actions"><button class="text-button" id="show-bookmarks" type="button">書籤 <span id="bookmark-count">0</span></button><button class="text-button sidebar-print" id="sidebar-print" type="button">列印</button></div><p class="local-note" id="storage-note" hidden></p></div>
 </aside>
 <div class="reading-line js-only" aria-hidden="true"><span id="reading-progress"></span></div>
 <main id="main-content" tabindex="-1">
 <noscript><div class="notice">完整教材在下方，使用目錄跳到章節。</div></noscript>
 <section id="course-home" class="home-page" aria-labelledby="course-title" tabindex="-1">
 <div class="course-overview" data-home-overview>
-  <div><h1 id="course-title">資料結構與演算法</h1><div class="course-facts"><span>24 章</span><a href="#topic-categories">73 類別</a><span>159 個單元</span></div></div>
-  <div class="hero-actions">
+  <div><h1 id="course-title">資料結構與演算法</h1><div class="course-facts"><span>25 章</span><a href="#topic-categories">73 類別</a><span>163 個單元</span></div></div>
+  <div class="hero-actions"><a class="button primary js-only" href="#learning-hub" id="hero-training-start">開始訓練</a><a class="button" href="#chapter-25">AI 系統演算法</a>
     <a class="button hero-read" href="#chapter-01">閱讀原理 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a>
     <a class="button primary hero-labs js-only" href="#algorithm-labs">互動實驗 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 11 7-11 7z"/></svg></a>
     <a class="resume-link js-only" id="resume-link" href="#chapter-01" hidden>繼續上次閱讀</a>
   </div>
 </div>
+<section id="learning-hub" class="learning-hub js-only" aria-label="工程訓練" tabindex="-1">
+<nav class="training-nav" aria-label="訓練導覽"><a href="#learning-hub">今天</a><a href="#practice-session">練習</a><a href="#engineering-workshop">實作評測</a><a href="#learning-progress">我的進展</a></nav>
+<section id="learning-today" class="training-pane" aria-labelledby="training-title">
+<div class="training-heading"><div><h2 id="training-title">今天的訓練</h2></div><span id="training-day"></span></div>
+<div id="training-metrics" class="training-metrics"></div>
+<div class="training-plan">
+<div><h3 id="training-plan-title">從一小組題目開始</h3><p id="training-plan-copy"></p><div class="training-settings"><label for="training-minutes">今天有幾分鐘<select id="training-minutes"><option value="5">5 分鐘</option><option value="15" selected>15 分鐘</option><option value="30">30 分鐘</option></select></label><label for="training-track">練習範圍<select id="training-track"><option value="all">完整課程</option><option value="ai">AI 工程</option></select></label></div><div class="training-actions"><button type="button" class="button primary" id="training-start">開始今天的訓練</button><button type="button" class="button secondary" id="training-diagnostic">先做能力診斷</button></div></div>
+<div class="training-next"><h3 id="training-next-title">實作評測</h3><p>寫出能通過案例的程式，從反例修正邊界，再完成快取、限流與 AI 排程。</p><a class="training-workshop-link" href="#engineering-workshop">開始工程挑戰 <span aria-hidden="true">→</span></a><p id="training-next-review" class="training-small"></p></div>
+</div>
+<div class="training-lower"><section aria-labelledby="training-week-title"><h3 id="training-week-title">這週的練習</h3><div id="training-week" class="training-week"></div></section><section aria-labelledby="training-weak-title"><h3 id="training-weak-title">值得再練的地方</h3><div id="training-weak"></div></section></div>
+</section>
+<section id="practice-session" class="training-pane" aria-labelledby="practice-title" tabindex="-1" hidden><div class="training-heading"><h2 id="practice-title">練習</h2><button type="button" class="text-button" id="practice-pause">暫停，稍後繼續</button></div><div id="practice-content"></div></section>
+<section id="engineering-workshop" class="training-pane" aria-label="實作評測" tabindex="-1" hidden><div id="workshop-content"></div></section>
+<section id="learning-progress" class="training-pane" aria-labelledby="learning-progress-title" tabindex="-1" hidden><div class="training-heading"><div><h2 id="learning-progress-title">我的進展</h2><p class="training-small">閱讀、作答和工程挑戰，各自留下學習成果。</p></div></div><div id="learning-progress-summary" class="training-metrics"></div><div class="training-transfer"><button type="button" class="button secondary" id="training-export">匯出進度</button><label class="button secondary training-import" for="training-import-file">匯入進度<input type="file" id="training-import-file" accept=".json,application/json"></label><button type="button" class="button secondary" id="training-portfolio">下載學習成果</button></div><p id="training-import-status" role="status" aria-live="polite"></p><div id="training-import-preview" hidden></div><h3 id="training-chapter-progress-title">能力地圖</h3><div id="training-chapter-progress" class="training-chapter-progress"></div><h3 id="training-work-progress-title">工程挑戰</h3><div id="training-work-progress"></div></section>
+<p id="training-storage-status" class="training-storage-status" role="status" hidden></p>
+</section>
 <section class="home-section" id="algorithm-labs" aria-labelledby="labs-title">
   <h2 id="labs-title" class="sr-only">互動實驗</h2>
   <div data-exploration-studio class="gallery-studio js-only"></div>
@@ -5065,7 +5166,8 @@ body[data-course="dsa"] .lesson-unit > h3:first-child {
 <li><a href="#chapter-21"><span class="map-number">21</span><span class="map-content"><strong>設計與串流</strong><span class="map-summary">LRU、雙向串列、迭代器與中位數</span></span><span class="map-arrow" aria-hidden="true">→</span></a></li>
 <li><a href="#chapter-22"><span class="map-number">22</span><span class="map-content"><strong>遊戲與不變量</strong><span class="map-summary">取石子、Minimax 與奇偶推理</span></span><span class="map-arrow" aria-hidden="true">→</span></a></li>
 <li><a href="#chapter-23"><span class="map-number">23</span><span class="map-content"><strong>資料查詢與協作</strong><span class="map-summary">SQL、Shell、執行緒與互動評測</span></span><span class="map-arrow" aria-hidden="true">→</span></a></li>
-<li><a href="#chapter-24"><span class="map-number">24</span><span class="map-content"><strong>列舉、折半與模擬</strong><span class="map-summary">縮小搜尋量，推進事件狀態</span></span><span class="map-arrow" aria-hidden="true">→</span></a></li></ol></section>
+<li><a href="#chapter-24"><span class="map-number">24</span><span class="map-content"><strong>列舉、折半與模擬</strong><span class="map-summary">縮小搜尋量，推進事件狀態</span></span><span class="map-arrow" aria-hidden="true">→</span></a></li>
+<li><a href="#chapter-25"><span class="map-number">25</span><span class="map-content"><strong>AI 系統演算法</strong><span class="map-summary">BPE、向量近鄰、Online Softmax、Token 排程</span></span><span class="map-arrow" aria-hidden="true">→</span></a></li></ol></section>
 <section class="home-section" id="topic-categories" aria-labelledby="categories-title">
 <div class="section-heading"><h2 id="categories-title">73 類別</h2></div>
 <search class="js-only"><form id="category-filter-form" class="category-search" aria-label="篩選類別"><label for="category-search">找類別<input id="category-search" name="query" type="search" placeholder="Segment Tree、線段樹…" spellcheck="false" autocapitalize="none"></label><label for="category-group-filter">範圍<select id="category-group-filter" name="group"><option value="">全部類別</option></select></label></form></search>
@@ -5087,7 +5189,7 @@ body[data-course="dsa"] .lesson-unit > h3:first-child {
 <section class="category-group" aria-labelledby="category-group-15"><h3 id="category-group-15">博弈與推理</h3><ul class="category-grid"><li data-group="博弈與推理" data-keywords="Game Theory 賽局理論"><a class="category-link" href="#c22-game-theory" data-category="Game Theory"><strong lang="en">Game Theory</strong><span>賽局理論</span></a><a class="category-experiment js-only" href="#c22-game-theory" data-category-experiment="Game Theory" data-category-model="stone-game" aria-label="賽局理論互動圖解">互動 <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m7 4 9 6-9 6z"/></svg></a></li><li data-group="博弈與推理" data-keywords="Brainteaser 推理與不變量"><a class="category-link" href="#c22-brainteaser" data-category="Brainteaser"><strong lang="en">Brainteaser</strong><span>推理與不變量</span></a><a class="category-experiment js-only" href="#c22-brainteaser" data-category-experiment="Brainteaser" data-category-model="parity-lights" aria-label="推理與不變量互動圖解">互動 <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m7 4 9 6-9 6z"/></svg></a></li><li data-group="博弈與推理" data-keywords="Minimax 極大極小搜尋"><a class="category-link" href="#c22-minimax" data-category="Minimax"><strong lang="en">Minimax</strong><span>極大極小搜尋</span></a><a class="category-experiment js-only" href="#c22-minimax" data-category-experiment="Minimax" data-category-model="minimax-tree" aria-label="極大極小搜尋互動圖解">互動 <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m7 4 9 6-9 6z"/></svg></a></li></ul></section>
 <section class="category-group" aria-labelledby="category-group-16"><h3 id="category-group-16">隨機與取樣</h3><ul class="category-grid"><li data-group="隨機與取樣" data-keywords="Randomized 隨機化"><a class="category-link" href="#c17-randomized" data-category="Randomized"><strong lang="en">Randomized</strong><span>隨機化</span></a><a class="category-experiment js-only" href="#c17-randomized" data-category-experiment="Randomized" data-category-model="fisher-yates" aria-label="隨機化互動圖解">互動 <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m7 4 9 6-9 6z"/></svg></a></li><li data-group="隨機與取樣" data-keywords="Probability and Statistics 機率與統計"><a class="category-link" href="#c17-probability" data-category="Probability and Statistics"><strong lang="en">Probability and Statistics</strong><span>機率與統計</span></a><a class="category-experiment js-only" href="#c17-probability" data-category-experiment="Probability and Statistics" data-category-model="weighted-moments" aria-label="機率與統計互動圖解">互動 <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m7 4 9 6-9 6z"/></svg></a></li><li data-group="隨機與取樣" data-keywords="Reservoir Sampling 水塘取樣"><a class="category-link" href="#c17-reservoir" data-category="Reservoir Sampling"><strong lang="en">Reservoir Sampling</strong><span>水塘取樣</span></a><a class="category-experiment js-only" href="#c17-reservoir" data-category-experiment="Reservoir Sampling" data-category-model="reservoir-sampling" aria-label="水塘取樣互動圖解">互動 <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m7 4 9 6-9 6z"/></svg></a></li><li data-group="隨機與取樣" data-keywords="Rejection Sampling 拒絕取樣"><a class="category-link" href="#c17-rejection" data-category="Rejection Sampling"><strong lang="en">Rejection Sampling</strong><span>拒絕取樣</span></a><a class="category-experiment js-only" href="#c17-rejection" data-category-experiment="Rejection Sampling" data-category-model="rejection-sampling" aria-label="拒絕取樣互動圖解">互動 <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m7 4 9 6-9 6z"/></svg></a></li></ul></section></div><p id="category-empty" class="category-empty js-only" hidden>沒有符合的類別，試試英文名稱或較短的關鍵字。</p></section>
 
-<section class="home-section editorial-note" data-home-overview aria-labelledby="editorial-title"><h2 id="editorial-title">來源與下載</h2><p>各單元附原始文件與課程來源。<a href="https://github.com/susuky/data-structures-algorithms-notes">原始碼</a> · <a href="data-structures-algorithms-source.zip">下載教材</a></p></section>
+<section class="home-section editorial-note" data-home-overview aria-labelledby="editorial-title"><h2 id="editorial-title">來源與下載</h2><p>各單元附原始文件與課程來源。<a href="https://github.com/susuky/data-structures-algorithms-notes">原始碼</a> · <a href="index.html" download="data-structures-algorithms.html">下載離線教材</a> · <a href="data-structures-algorithms-source.zip">教材原始碼</a></p></section>
 </section>
 <div class="reader" id="reader">
 <div class="reader-tools js-only"><div class="reader-location"><a href="#course-home" class="back-to-map">課程</a><span class="reader-position" id="reader-position"></span><span id="reader-context"></span></div><div class="reader-tool-buttons"><div class="reading-view" role="group" aria-label="閱讀方式"><button type="button" data-reading-view="unit" aria-pressed="true">單元</button><button type="button" data-reading-view="chapter" aria-pressed="false">全章</button></div><button class="small-button" id="bookmark-button" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span>加入書籤</span></button><button class="small-button" id="complete-button" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg><span>完成本章</span></button></div></div>
@@ -9134,7 +9236,70 @@ sort -k1,1nr -k2,2</code></pre>
 <p>輸入若未按到達時間排列，先依（arrival, 原索引）排序，時間 O(n log n)；已排序的輸入只需 O(n) 掃描。保留全部結果使用 O(n) 空間，若只算平均等待時間，可一路累加等待總和。</p>
 <p>同時有到達和完成事件時，本例先釋放機器，再依原輸入順序接新工作；較早已在等待的工作仍優先。若改成多台機器，就用最小堆積保存各台的下一次可用時間，讓最早空出的機器先接工作。</p>
 <div class="check-yourself"><p>兩筆工作都是時間 4 抵達，處理時間分別為 3、1。依本例規則，開始時間與等待時間各是多少？</p><details><summary>看推理</summary><p>原索引較小的先做，開始時間是 4、7，等待時間是 0、3。若題目改成同時抵達時短工作先做，要把該排序規則寫進事件處理，才會得到另一個排程。</p></details></div>
-<p class="unit-sources">延伸閱讀：<a href="https://algs4.cs.princeton.edu/61event/" target="_blank" rel="noopener">Princeton Algorithms：事件驅動模擬</a></p></section></article></div>
+<p class="unit-sources">延伸閱讀：<a href="https://algs4.cs.princeton.edu/61event/" target="_blank" rel="noopener">Princeton Algorithms：事件驅動模擬</a></p></section></article>
+<article id="chapter-25" data-title="AI 系統背後的演算法"><h2>25 · AI 系統背後的演算法</h2><p class="chapter-intro">把字串、堆積、數值計算與佇列組成現代 LLM 系統。學完這一章，再到 <a href="../system-design-notes/index.html#chapter-17">大型 AI 系統設計</a>，從演算法走向整個服務架構。</p><section class="lesson-unit" data-lesson="c25-bpe"><h3 id="c25-bpe" data-syllabus="BPE tokenizer frequency greedy merge">Tokenization：從字元到常見子詞</h3><p class="lesson-question">輸入 banana，先數相鄰 token pair 的頻率，再猜哪一對會合併。</p><div class="topic-lab" data-model="ai-bpe"></div><p>BPE 訓練先統計相鄰符號對，選頻率最高者合併，再重複。這裡以單字元、整段文字為簡化模型；真實 byte-level BPE 以 bytes 起步、可先切分文字並跨語料計數。相同頻率按 Unicode code point 的 token tuple 字典序打破平手，避免結果不穩定。每輪從左至右非重疊合併；例如 aaa 的 aa 出現兩次，但同一輪只能合併一次。每次掃描 O(n)，m 次合併上界 O(mn)，可用倒排索引與優先佇列維護受影響的 pair 計數。推論時依訓練好的合併順位分詞，不重新從輸入估計頻率。</p><pre><code class="language-python"><span class="token keyword">from</span> collections <span class="token keyword">import</span> <span class="token class-name">Counter</span>
+
+<span class="token keyword">def</span> <span class="token function">bpe_steps</span><span class="token punctuation">(</span>text<span class="token punctuation">,</span> merges<span class="token punctuation">)</span><span class="token punctuation">:</span>
+    tokens <span class="token operator">=</span> <span class="token builtin">list</span><span class="token punctuation">(</span>text<span class="token punctuation">)</span>
+    history <span class="token operator">=</span> <span class="token punctuation">[</span>tokens<span class="token punctuation">[</span><span class="token punctuation">:</span><span class="token punctuation">]</span><span class="token punctuation">]</span>
+    <span class="token keyword">for</span> _ <span class="token keyword">in</span> <span class="token builtin">range</span><span class="token punctuation">(</span>merges<span class="token punctuation">)</span><span class="token punctuation">:</span>
+        pairs <span class="token operator">=</span> <span class="token class-name">Counter</span><span class="token punctuation">(</span><span class="token builtin">zip</span><span class="token punctuation">(</span>tokens<span class="token punctuation">,</span> tokens<span class="token punctuation">[</span><span class="token number">1</span><span class="token punctuation">:</span><span class="token punctuation">]</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
+        <span class="token keyword">if</span> <span class="token keyword">not</span> pairs<span class="token punctuation">:</span>
+            <span class="token keyword">break</span>
+        pair <span class="token operator">=</span> <span class="token builtin">min</span><span class="token punctuation">(</span>pairs<span class="token punctuation">,</span> key<span class="token operator">=</span><span class="token keyword">lambda</span> p<span class="token punctuation">:</span> <span class="token punctuation">(</span><span class="token operator">-</span>pairs<span class="token punctuation">[</span>p<span class="token punctuation">]</span><span class="token punctuation">,</span> p<span class="token punctuation">)</span><span class="token punctuation">)</span>
+        output <span class="token operator">=</span> <span class="token punctuation">[</span><span class="token punctuation">]</span>
+        i <span class="token operator">=</span> <span class="token number">0</span>
+        <span class="token keyword">while</span> i <span class="token operator">&lt;</span> <span class="token builtin">len</span><span class="token punctuation">(</span>tokens<span class="token punctuation">)</span><span class="token punctuation">:</span>
+            <span class="token keyword">if</span> <span class="token builtin">tuple</span><span class="token punctuation">(</span>tokens<span class="token punctuation">[</span>i<span class="token punctuation">:</span>i<span class="token operator">+</span><span class="token number">2</span><span class="token punctuation">]</span><span class="token punctuation">)</span> <span class="token operator">==</span> pair<span class="token punctuation">:</span>
+                output<span class="token punctuation">.</span><span class="token function">append</span><span class="token punctuation">(</span>tokens<span class="token punctuation">[</span>i<span class="token punctuation">]</span> <span class="token operator">+</span> tokens<span class="token punctuation">[</span>i<span class="token operator">+</span><span class="token number">1</span><span class="token punctuation">]</span><span class="token punctuation">)</span>
+                i <span class="token operator">+=</span> <span class="token number">2</span>
+            <span class="token keyword">else</span><span class="token punctuation">:</span>
+                output<span class="token punctuation">.</span><span class="token function">append</span><span class="token punctuation">(</span>tokens<span class="token punctuation">[</span>i<span class="token punctuation">]</span><span class="token punctuation">)</span>
+                i <span class="token operator">+=</span> <span class="token number">1</span>
+        tokens <span class="token operator">=</span> output
+        history<span class="token punctuation">.</span><span class="token function">append</span><span class="token punctuation">(</span>tokens<span class="token punctuation">[</span><span class="token punctuation">:</span><span class="token punctuation">]</span><span class="token punctuation">)</span>
+    <span class="token keyword">return</span> history</code></pre><div class="check-yourself"><p>為何 aaa 不會在一次合併中變成一個 aaa token？</p><details><summary>看推理</summary><p>兩個 aa 共用中間字元；由左向右非重疊合併後，只剩 aa 與 a。</p></details></div><p class="unit-sources">延伸閱讀：<a href="https://huggingface.co/learn/llm-course/chapter6/5" target="_blank" rel="noopener">Hugging Face：BPE 訓練與分詞</a></p><h4>把分詞器當作可重現的工程元件</h4><p>本實驗與 Python 都以 Unicode code point 比較 token：先比第一個 token，平手再比第二個。把引號、換行、重複字與 emoji 加進測試，檢查每一輪合併後串回原文、token 數不增加、相同輸入得到相同步驟。訓練好的 merge ranks、normalizer、pre-tokenizer 與特殊 token 必須和模型版本一起部署；改 tokenizer 後，同一句文字的 token IDs、context 長度與成本都可能改變。</p></section>
+<section class="lesson-unit" data-lesson="c25-vector"><h3 id="c25-vector" data-syllabus="Vector retrieval exact top k nearest neighbor heap ANN">向量檢索：用 Top-K 建立召回基準</h3><p class="lesson-question">將查詢座標改成 (2,2)，先猜哪些點會留在前 K 名，再觀察逐步更新。</p><div class="topic-lab" data-model="ai-nearest"></div><p>精確近鄰以平方歐氏距離 sum((x-q)²) 排序，平方根不改變順序。對 n 個 d 維向量逐一計分為 O(nd)，用大小 k 的最大堆維護最接近候選，更新成本 O(n log k)，額外記憶體 O(k)。實驗以小型排序視覺化候選集合，Python 使用 nsmallest。cosine similarity 需注意零向量；單位向量的平方歐氏距離等於 2−2cos。ANN 以 IVF 分桶、HNSW 圖遍歷或 PQ 壓縮換取延遲與記憶體，使用 exact Top-K 作為 ground truth，Recall@K = 交集筆數/K。評估須同時考慮查詢延遲、召回與索引更新。</p><pre><code class="language-python"><span class="token keyword">from</span> heapq <span class="token keyword">import</span> nsmallest
+<span class="token keyword">from</span> math <span class="token keyword">import</span> isfinite
+
+<span class="token keyword">def</span> <span class="token function">nearest_k</span><span class="token punctuation">(</span>points<span class="token punctuation">,</span> query<span class="token punctuation">,</span> k<span class="token punctuation">)</span><span class="token punctuation">:</span>
+    <span class="token keyword">if</span> <span class="token builtin">type</span><span class="token punctuation">(</span>k<span class="token punctuation">)</span> <span class="token keyword">is</span> <span class="token keyword">not</span> <span class="token builtin">int</span> <span class="token keyword">or</span> <span class="token keyword">not</span> <span class="token number">0</span> <span class="token operator">&lt;=</span> k <span class="token operator">&lt;=</span> <span class="token builtin">len</span><span class="token punctuation">(</span>points<span class="token punctuation">)</span><span class="token punctuation">:</span>
+        <span class="token keyword">raise</span> <span class="token class-name">ValueError</span><span class="token punctuation">(</span><span class="token string">&#x27;k must be an integer from 0 to len(points)&#x27;</span><span class="token punctuation">)</span>
+    <span class="token keyword">if</span> <span class="token keyword">not</span> query <span class="token keyword">or</span> <span class="token builtin">any</span><span class="token punctuation">(</span><span class="token builtin">len</span><span class="token punctuation">(</span>point<span class="token punctuation">)</span> <span class="token operator">!=</span> <span class="token builtin">len</span><span class="token punctuation">(</span>query<span class="token punctuation">)</span> <span class="token keyword">for</span> point <span class="token keyword">in</span> points<span class="token punctuation">)</span><span class="token punctuation">:</span>
+        <span class="token keyword">raise</span> <span class="token class-name">ValueError</span><span class="token punctuation">(</span><span class="token string">&#x27;all vectors must have the same nonzero dimension&#x27;</span><span class="token punctuation">)</span>
+    <span class="token keyword">if</span> <span class="token keyword">not</span> <span class="token builtin">all</span><span class="token punctuation">(</span><span class="token function">isfinite</span><span class="token punctuation">(</span>x<span class="token punctuation">)</span> <span class="token keyword">for</span> vector <span class="token keyword">in</span> <span class="token punctuation">[</span>query<span class="token punctuation">,</span> <span class="token operator">*</span>points<span class="token punctuation">]</span> <span class="token keyword">for</span> x <span class="token keyword">in</span> vector<span class="token punctuation">)</span><span class="token punctuation">:</span>
+        <span class="token keyword">raise</span> <span class="token class-name">ValueError</span><span class="token punctuation">(</span><span class="token string">&#x27;coordinates must be finite&#x27;</span><span class="token punctuation">)</span>
+    <span class="token keyword">return</span> <span class="token function">nsmallest</span><span class="token punctuation">(</span>k<span class="token punctuation">,</span> <span class="token builtin">range</span><span class="token punctuation">(</span><span class="token builtin">len</span><span class="token punctuation">(</span>points<span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+                     key<span class="token operator">=</span><span class="token keyword">lambda</span> i<span class="token punctuation">:</span> <span class="token punctuation">(</span><span class="token builtin">sum</span><span class="token punctuation">(</span><span class="token punctuation">(</span>a<span class="token operator">-</span>b<span class="token punctuation">)</span><span class="token operator">**</span><span class="token number">2</span> <span class="token keyword">for</span> a<span class="token punctuation">,</span>b <span class="token keyword">in</span> <span class="token builtin">zip</span><span class="token punctuation">(</span>points<span class="token punctuation">[</span>i<span class="token punctuation">]</span><span class="token punctuation">,</span>query<span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">,</span>i<span class="token punctuation">)</span><span class="token punctuation">)</span></code></pre><div class="check-yourself"><p>ANN 返回 A、B、C，精確答案為 A、B、D，Recall@3 是多少？</p><details><summary>看推理</summary><p>2/3；C 不在精確前 3 名，D 未被召回。</p></details></div><p class="unit-sources">延伸閱讀：<a href="https://faiss.ai/" target="_blank" rel="noopener">Faiss：向量搜尋</a></p><h4>先修正資料契約，再量 ANN</h4><p>二維查詢 (0,0) 與三維點 (0,0,100) 若直接用 zip，第三維會被忽略而得到距離 0。實作會先檢查維度與有限數值。測試再加入重複向量、距離平手、k=0 與 k=n，固定以索引打破平手；ANN 和 exact ground truth 也使用相同 metric、正規化與可見資料集合。</p><p>工程作業：抽一批 query，保存 exact Top-K，對至少三組索引參數量 recall@K 與 p95 latency。找出第一個滿足 recall 門檻的設定，再測索引更新後是否仍達標。</p></section>
+<section class="lesson-unit" data-lesson="c25-softmax"><h3 id="c25-softmax" data-syllabus="Online softmax numerical stability FlashAttention">Online Softmax：串流更新正規化</h3><p class="lesson-question">將分數改為 1000,1001,1002，直接 exp 會溢位，如何保持數值穩定？</p><div class="topic-lab" data-model="ai-softmax"></div><p>Softmax 定義為 exp(xᵢ)/Σexp(xⱼ)。所有分數減同一常數，機率保持不變。逐步維護目前最大值 m 與 z=Σexp(x−m)：遇到較大值時，舊的 z 乘 exp(m−new_m) 後再加新項。每個分數只需常數工作，O(n) 時間、正規化狀態 O(1)；輸出全向量仍需讀取 scores 並配置 O(n) 結果。Attention 可將分子與分母一起分塊更新，避免寫出完整 attention matrix；FlashAttention 也利用 IO-aware tiling，不只是換一個 softmax 公式。</p><pre><code class="language-python"><span class="token keyword">from</span> math <span class="token keyword">import</span> exp
+
+<span class="token keyword">def</span> <span class="token function">online_softmax</span><span class="token punctuation">(</span>scores<span class="token punctuation">)</span><span class="token punctuation">:</span>
+    <span class="token keyword">if</span> <span class="token keyword">not</span> scores<span class="token punctuation">:</span>
+        <span class="token keyword">return</span> <span class="token punctuation">[</span><span class="token punctuation">]</span>
+    m<span class="token punctuation">,</span> z <span class="token operator">=</span> <span class="token builtin">float</span><span class="token punctuation">(</span><span class="token string">&#x27;-inf&#x27;</span><span class="token punctuation">)</span><span class="token punctuation">,</span> <span class="token number">0.0</span>
+    <span class="token keyword">for</span> x <span class="token keyword">in</span> scores<span class="token punctuation">:</span>
+        new_m <span class="token operator">=</span> <span class="token builtin">max</span><span class="token punctuation">(</span>m<span class="token punctuation">,</span> x<span class="token punctuation">)</span>
+        z <span class="token operator">=</span> z <span class="token operator">*</span> <span class="token function">exp</span><span class="token punctuation">(</span>m <span class="token operator">-</span> new_m<span class="token punctuation">)</span> <span class="token operator">+</span> <span class="token function">exp</span><span class="token punctuation">(</span>x <span class="token operator">-</span> new_m<span class="token punctuation">)</span>
+        m <span class="token operator">=</span> new_m
+    <span class="token keyword">return</span> <span class="token punctuation">[</span><span class="token function">exp</span><span class="token punctuation">(</span>x <span class="token operator">-</span> m<span class="token punctuation">)</span> <span class="token operator">/</span> z <span class="token keyword">for</span> x <span class="token keyword">in</span> scores<span class="token punctuation">]</span></code></pre><div class="check-yourself"><p>若所有 score 都加上 10000，機率會改變嗎？</p><details><summary>看推理</summary><p>不會；每個 x−m 保持原值，所以機率相同（浮點誤差除外）。</p></details></div><p class="unit-sources">延伸閱讀：<a href="https://arxiv.org/abs/1805.02867" target="_blank" rel="noopener">Online normalizer calculation for softmax</a></p><h4>合併兩塊 attention 狀態</h4><p>區塊 A 的狀態為 (m₁,z₁)，區塊 B 為 (m₂,z₂)。令 m=max(m₁,m₂)，合併分母為 z=z₁exp(m₁−m)+z₂exp(m₂−m)。若同時累積加權 value 分子，也要使用相同倍率重縮放。以 [1000,1001] 與 [1002] 比較一次算完、逐項更新、分塊合併三種結果，確認機率總和與輸出一致。<a href="https://arxiv.org/abs/2205.14135">FlashAttention</a>將這種分塊計算配合 SRAM/HBM 的資料搬移安排。</p></section>
+<section class="lesson-unit" data-lesson="c25-schedule"><h3 id="c25-schedule" data-syllabus="Round robin token scheduling continuous batching queue">Token 排程：每輪公平推進活躍請求</h3><p class="lesson-question">三個請求需要 5、2、4 個輸出 token，每輪預算 2，預測哪個請求最先完成。</p><div class="topic-lab" data-model="ai-schedule"></div><p>以 deque 保存活躍序列，每輪最多選 budget 個不同序列，各生成一個 token。仍有 token 的序列回到隊尾，已完成者移除；不能在同一輪重複選同一序列。每個 token 恰好處理一次，總時間 O(Σlengths)，活躍佇列 O(n)，記錄所有 batch 另需 O(Σlengths)。實際 LLM continuous batching 還考慮新請求抵達、prefill 分塊、KV 空間、priority、deadline 和輸出終止。此模型可用於推導公平與吞吐的取捨。</p><pre><code class="language-python"><span class="token keyword">from</span> collections <span class="token keyword">import</span> deque
+
+<span class="token keyword">def</span> <span class="token function">decode_round_robin</span><span class="token punctuation">(</span>lengths<span class="token punctuation">,</span> budget<span class="token punctuation">)</span><span class="token punctuation">:</span>
+    <span class="token keyword">if</span> budget <span class="token operator">&lt;</span> <span class="token number">1</span> <span class="token keyword">or</span> <span class="token builtin">any</span><span class="token punctuation">(</span>n <span class="token operator">&lt;</span> <span class="token number">0</span> <span class="token keyword">for</span> n <span class="token keyword">in</span> lengths<span class="token punctuation">)</span><span class="token punctuation">:</span>
+        <span class="token keyword">raise</span> <span class="token class-name">ValueError</span><span class="token punctuation">(</span><span class="token string">&#x27;invalid budget or length&#x27;</span><span class="token punctuation">)</span>
+    pending <span class="token operator">=</span> <span class="token function">deque</span><span class="token punctuation">(</span><span class="token punctuation">(</span>i<span class="token punctuation">,</span>n<span class="token punctuation">)</span> <span class="token keyword">for</span> i<span class="token punctuation">,</span>n <span class="token keyword">in</span> <span class="token builtin">enumerate</span><span class="token punctuation">(</span>lengths<span class="token punctuation">)</span> <span class="token keyword">if</span> n<span class="token punctuation">)</span>
+    batches <span class="token operator">=</span> <span class="token punctuation">[</span><span class="token punctuation">]</span>
+    <span class="token keyword">while</span> pending<span class="token punctuation">:</span>
+        batch <span class="token operator">=</span> <span class="token punctuation">[</span><span class="token punctuation">]</span>
+        <span class="token keyword">for</span> _ <span class="token keyword">in</span> <span class="token builtin">range</span><span class="token punctuation">(</span><span class="token builtin">min</span><span class="token punctuation">(</span>budget<span class="token punctuation">,</span> <span class="token builtin">len</span><span class="token punctuation">(</span>pending<span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">:</span>
+            i<span class="token punctuation">,</span>n <span class="token operator">=</span> pending<span class="token punctuation">.</span><span class="token function">popleft</span><span class="token punctuation">(</span><span class="token punctuation">)</span>
+            batch<span class="token punctuation">.</span><span class="token function">append</span><span class="token punctuation">(</span>i<span class="token punctuation">)</span>
+            <span class="token keyword">if</span> n <span class="token operator">&gt;</span> <span class="token number">1</span><span class="token punctuation">:</span>
+                pending<span class="token punctuation">.</span><span class="token function">append</span><span class="token punctuation">(</span><span class="token punctuation">(</span>i<span class="token punctuation">,</span>n<span class="token operator">-</span><span class="token number">1</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
+        batches<span class="token punctuation">.</span><span class="token function">append</span><span class="token punctuation">(</span>batch<span class="token punctuation">)</span>
+    <span class="token keyword">return</span> batches</code></pre><div class="check-yourself"><p>budget 大於活躍序列數時，一個請求本輪能生成兩個 token 嗎？</p><details><summary>看推理</summary><p>此輪模型每序列只執行一次，因為自回歸依賴前一步輸出。可另用 speculative decoding 改變每次模型呼叫的有效輸出數。</p></details></div><p class="unit-sources">延伸閱讀：<a href="https://docs.vllm.ai/" target="_blank" rel="noopener">vLLM：推論排程與服務</a></p><h4>從公平佇列走到推論服務</h4><p>以 [5,2,4]、budget=2 手算完成輪次，再比較依序跑完每個請求的 FIFO。Round-robin 會讓短請求提早結束；若每輪耗時因 batch 而變，需把輪次乘上實測 iteration time 才能比較延遲。延伸作業加入到達輪次與取消事件，驗收每輪每序列至多一個 token、總輸出數正確、取消後不再消耗預算，並和 <a href="../system-design-notes/index.html#c19-llm-scheduler">LLM admission control</a>一起檢查 KV 容量。</p></section></article>
+</div>
+<section id="reader-practice" class="reader-practice js-only" aria-label="單元練習"><div class="reader-practice-top"><p>把剛學的原理，用在一個新問題上。</p><button id="reader-return-practice" class="small-button" type="button" hidden>回到本次練習</button><button id="reader-practice-button" class="button secondary" type="button">練習本章</button></div><details><summary>我的學習筆記</summary><label for="reader-note">用自己的話說明：什麼情況會用這個方法？哪個邊界最容易寫錯？</label><textarea id="reader-note" maxlength="12000" placeholder="寫下推導、反例或還想驗證的假設。"></textarea><span id="reader-note-status" role="status"></span></details></section>
 <nav class="chapter-pagination js-only" aria-label="單元導覽"><a id="prev-chapter" href="#course-home"><span>上一節</span><strong>課程地圖</strong></a><div class="unit-position" id="unit-position"></div><a id="next-chapter" href="#chapter-02"><span>下一節</span><strong>繼續學習</strong></a></nav>
 </div>
 <footer class="site-footer"><span>資料結構與演算法</span><a href="#course-home">課程地圖</a></footer>
@@ -9142,7 +9307,7 @@ sort -k1,1nr -k2,2</code></pre>
 <dialog class="search-dialog" id="search-dialog" aria-labelledby="search-title"><div class="search-header"><h2 id="search-title">搜尋</h2><button class="icon-button" id="close-search" type="button" aria-label="關閉搜尋"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><div class="search-field"><label class="sr-only" for="search-input">搜尋關鍵字</label><input id="search-input" type="search" placeholder="二分搜尋、heap、滑動視窗…" autocomplete="off"><kbd>Esc</kbd></div><p class="search-status" id="search-status" role="status" aria-live="polite"></p><ol class="search-results" id="search-results"></ol></dialog>
 <dialog class="bookmark-dialog" id="bookmark-dialog" aria-labelledby="bookmark-title"><div class="search-header"><h2 id="bookmark-title">書籤</h2><button class="icon-button" id="close-bookmarks" type="button" aria-label="關閉書籤"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><p class="empty-bookmarks" id="empty-bookmarks">尚無書籤</p><ol class="bookmark-list" id="bookmark-list"></ol></dialog>
 <div id="toast" role="status" hidden></div>
-<script id="course-meta" type="application/json">[{"id":"chapter-01","number":"01","title":"把程式的工作量看清楚","short":"學習與分析","keywords":"Big O recursion complexity Python","topics":[{"id":"c01-contract","text":"一筆輸入，先決定要回傳什麼"},{"id":"c01-big-o","text":"資料翻倍，工作量怎麼變？"},{"id":"c01-count","text":"把雙層迴圈畫成三角形"},{"id":"c01-python-cost","text":"一行 Python 裡藏了多少工作"},{"id":"c01-recursion","text":"呼叫往下走，答案往上合"},{"id":"c01-practice","text":"拿三個小程式練習計算成本"},{"id":"c01-workflow","text":"從重複工作找到下一個改法"}]},{"id":"chapter-02","number":"02","title":"用邊界整理陣列與字串","short":"陣列與字串","keywords":"array arrays string strings two pointers sliding window prefix sum","topics":[{"id":"c02-model","text":"把區間畫成兩道邊界"},{"id":"c02-two-pointers","text":"最小值配最大值，夠不夠？"},{"id":"c02-read-write","text":"刪掉元素，保留原來的先後"},{"id":"c02-fixed-window","text":"移出一項，再加進一項"},{"id":"c02-window","text":"預算超過時，從左端縮回來"},{"id":"c02-prefix","text":"同一份資料被問很多次"},{"id":"c02-exercises","text":"最短達標區間，更新時機換在哪裡"},{"id":"c02-checklist","text":"依重複工作選方法"}]},{"id":"chapter-03","number":"03","title":"把過去的資料變成可查詢的狀態","short":"雜湊","keywords":"hash hashing map set counting longest substring unique sliding window last position","topics":[{"id":"c03-hash-model","text":"查到同一個槽位，接著比對鍵"},{"id":"c03-existence","text":"第二次遇到，就立即回傳"},{"id":"c03-frequency","text":"第三個相同值，會新增幾對"},{"id":"c03-complement","text":"兩數和：向過去找搭檔"},{"id":"c03-prefix-hash","text":"把區間和改成一次歷史查詢"},{"id":"c03-value-choice","text":"最長存最早，最短存最近"},{"id":"c03-unique-window","text":"重複字元出現，左端跳到哪裡"},{"id":"c03-composite","text":"把會影響答案的資訊放進鍵"},{"id":"c03-exercises","text":"三種問題，三種字典內容"},{"id":"c03-checklist","text":"查詢的時刻，決定字典代表哪段歷史"}]},{"id":"chapter-04","number":"04","title":"沿著 next 改變串列","short":"鏈結串列","keywords":"linked list fast slow reverse dummy","topics":[{"id":"c04-model","text":"兩個相同數值，可以是不同節點"},{"id":"c04-reverse","text":"改線之前，保存下一站"},{"id":"c04-fast-slow","text":"一個走一步，一個走兩步"},{"id":"c04-dummy-gap","text":"用固定距離找到倒數位置"},{"id":"c04-merge","text":"每次接上較小的那一個"},{"id":"c04-practice","text":"檢查回文，做完把串列接回去"},{"id":"c04-summary","text":"看入口、尾端與尚未處理的部分"}]},{"id":"chapter-05","number":"05","title":"讓等待中的資料保持秩序","short":"堆疊與佇列","keywords":"stack queue deque monotonic","topics":[{"id":"c05-operations","text":"最近的先處理，還是最早的先處理"},{"id":"c05-brackets","text":"右括號要接上最近的左括號"},{"id":"c05-parsing","text":"運算子取出最近的兩個結果"},{"id":"c05-monotonic-stack","text":"下一個更大的值，一次解決一批等待"},{"id":"c05-monotonic-deque","text":"視窗最大值，把過期與落敗分開處理"},{"id":"c05-practice","text":"從判斷合法，改成指出錯在哪裡"},{"id":"c05-summary","text":"被彈出的資料，為什麼不用再看"}]},{"id":"chapter-06","number":"06","title":"在樹與圖裡找到正確的路","short":"樹與圖","keywords":"tree graph DFS BFS BST visited topological sort Kahn DAG indegree","topics":[{"id":"c06-model","text":"節點代表什麼，邊允許什麼"},{"id":"c06-dfs","text":"進入、經過、返回，在哪個時刻做事"},{"id":"c06-tree-bfs","text":"把同一層一起取出"},{"id":"c06-bst","text":"祖先留下的範圍，一路往下傳"},{"id":"c06-graph-dfs","text":"入堆疊前，就標記已發現"},{"id":"c06-graph-bfs","text":"先找到的，為何就是最少邊數"},{"id":"c06-implicit","text":"網格中的鄰居，現場產生"},{"id":"c06-topological","text":"前置工作都完成，才加入待辦"},{"id":"c06-exercises","text":"在走訪狀態裡加入新的任務"},{"id":"c06-checklist","text":"從答案需要的順序選走法"}]},{"id":"chapter-07","number":"07","title":"只保留眼前最值得處理的候選","short":"堆積","keywords":"heap heapq top k merge","topics":[{"id":"c07-shape","text":"陣列裡的完全二元樹"},{"id":"c07-repair","text":"插入往上，取根往下"},{"id":"c07-topk","text":"保留最大的 k 個，根要放誰"},{"id":"c07-stream","text":"新的一筆抵達，更新第 k 大"},{"id":"c07-stable-priority","text":"同優先權，照加入順序處理"},{"id":"c07-merge","text":"每條串流，只放下一個候選"},{"id":"c07-practice","text":"第三大、第三個不同值與中位數"},{"id":"c07-summary","text":"候選很少，就保留候選"}]},{"id":"chapter-08","number":"08","title":"把眼前的選擇證明成完整解","short":"貪婪","keywords":"greedy exchange sorting","topics":[{"id":"c08-choice","text":"把選擇規則說成一句可檢查的話"},{"id":"c08-intervals","text":"最早結束，留下最多後續時間"},{"id":"c08-proof","text":"把最優解的第一場換掉"},{"id":"c08-example-intervals","text":"接得上就選，衝突就略過"},{"id":"c08-waiting","text":"總等待時間，短工作先做"},{"id":"c08-frontier","text":"把所有可達位置縮成最遠邊界"},{"id":"c08-counterexamples","text":"換了目標，拿最小例子重試"},{"id":"c08-practice","text":"從一個交換，看見整體規則"},{"id":"c08-checklist","text":"讓規則與證明使用同一個目標"}]},{"id":"chapter-09","number":"09","title":"把答案留在越縮越小的範圍裡","short":"二分搜尋","keywords":"binary search lower_bound upper_bound bisect","topics":[{"id":"c09-boundary","text":"找到 target 前後的兩道分界"},{"id":"c09-invariant","text":"一半確定太小，一半確定夠大"},{"id":"c09-example-bounds","text":"只改一個比較，答案就換成右邊界"},{"id":"c09-python","text":"用 bisect 查位置，插入成本另算"},{"id":"c09-predicate","text":"搜尋 False 變成 True 的第一點"},{"id":"c09-answer-space","text":"每天容量多少，才能準時送完"},{"id":"c09-example-capacity","text":"把容量答案也當成一排候選"},{"id":"c09-pitfalls","text":"分界是否存在，直接拿例子檢查"},{"id":"c09-practice","text":"從完成時間推回可行性"},{"id":"c09-checklist","text":"答案分界、候選範圍、判斷成本"}]},{"id":"chapter-10","number":"10","title":"沿著選擇樹找出所有可能","short":"回溯","keywords":"backtracking pruning undo","topics":[{"id":"c10-tree","text":"每個位置選或不選"},{"id":"c10-undo","text":"子呼叫回來，現場要跟進去前一樣"},{"id":"c10-generation","text":"組合往後選，排列選任何未使用位置"},{"id":"c10-pruning","text":"剩下的數字，還湊得出目標嗎"},{"id":"c10-constraints","text":"皇后放進一列，三組限制一起更新"},{"id":"c10-cache","text":"兩條路會不會遇到同一個後續問題"},{"id":"c10-exercises","text":"把新限制放進下一層"},{"id":"c10-checklist","text":"走進去與走出來，狀態逐項對照"}]},{"id":"chapter-11","number":"11","title":"讓同一個子問題只算一次","short":"動態規劃","keywords":"dynamic programming DP memoization tabulation","topics":[{"id":"c11-framework","text":"這一格到底回答什麼"},{"id":"c11-memo","text":"從要的答案往下問，再把結果留下"},{"id":"c11-tabulation","text":"從零元開始，逐格長出答案"},{"id":"c11-knapsack","text":"每件只有一份，容量要倒著更新"},{"id":"c11-multidimensional","text":"兩個字串，各自走到哪裡"},{"id":"c11-matrix","text":"只能往右或下，前面的格子已經完成"},{"id":"c11-state-machine","text":"昨天的資格，決定今天能做什麼"},{"id":"c11-state-audit","text":"兩段歷史能合併，是因為未來相同"},{"id":"c11-exercises","text":"把幾種新題翻成狀態"},{"id":"c11-checklist","text":"從狀態的意思檢查整張表"}]},{"id":"chapter-12","number":"12","title":"把解題方法接成完整答案","short":"面試工具箱","keywords":"interview template complexity","topics":[{"id":"c12-process","text":"把思路變成一條可追蹤的過程"},{"id":"c12-selection","text":"從限制找出能沿用的資訊"},{"id":"c12-python-costs","text":"把每一行背後的工作補上"},{"id":"c12-mock-window","text":"最多 k 種標籤，保留最長一段"},{"id":"c12-mock-route","text":"園區接駁，找最少搭車次數"},{"id":"c12-templates","text":"模板保留的是關係，不是變數名字"},{"id":"c12-validation","text":"一個例子只測一種容易出錯的決定"},{"id":"c12-practice","text":"同一題改一個條件，再推一次"},{"id":"c12-review","text":"關掉程式，還能把過程說回來嗎"}]},{"id":"chapter-13","number":"13","title":"把更多問題轉成可以操作的狀態","short":"進階補給","keywords":"difference array trie bit intervals modular Dijkstra union find disjoint set DSU","topics":[{"id":"c13-difference","text":"一整段加值，只改開始與結束"},{"id":"c13-trie","text":"走過共同字首，再決定是否成為完整單字"},{"id":"c13-bits","text":"一個整數，表示哪些選項已經用過"},{"id":"c13-intervals","text":"端點怎麼算，決定兩段是否相接"},{"id":"c13-mod","text":"次方拆成平方，答案一路取餘數"},{"id":"c13-dijkstra","text":"最便宜的未完成路徑，先往外延伸"},{"id":"c13-limited-stops","text":"便宜到達，還剩幾次轉乘"},{"id":"c13-union-find","text":"新增連線，把兩個群組合成一個"},{"id":"c13-exercises","text":"把幾個工具放到同一個需求裡"},{"id":"c13-checklist","text":"看更新模式，再挑資料結構"}]},{"id":"chapter-14","number":"14","title":"排序、分治與第 k 小","short":"排序與選擇","keywords":"sorting stable insertion merge sort counting sort bucket sort radix sort quickselect divide conquer inversions","topics":[{"id":"c14-sorting","text":"訂單同分時，誰排在前面？"},{"id":"c14-merge-sort","text":"兩列各自排好，只要比較隊伍前端"},{"id":"c14-divide-conquer","text":"逆序對跨過中線時，可以整批計算"},{"id":"c14-counting-sort","text":"鍵只有幾種，直接替每一種保留位置"},{"id":"c14-bucket-sort","text":"分布平均時，每個桶只剩幾個值要排"},{"id":"c14-radix-sort","text":"個位排完，再讓十位決定大區塊"},{"id":"c14-quickselect","text":"只要第 k 小，另一半可以立刻放下"}]},{"id":"chapter-15","number":"15","title":"把數字規律變成可計算的步驟","short":"數學與組合","keywords":"math number theory gcd sieve prime combinatorics pascal factorial","topics":[{"id":"c15-math","text":"算 100! 尾端的零，直接數因數 5"},{"id":"c15-number-theory","text":"兩種長度要切成一樣大，餘數繼續往下問"},{"id":"c15-prime-sieve","text":"一次問很多質數，讓每個小質數劃掉自己的倍數"},{"id":"c15-combinatorics","text":"最後一個人參加或不參加，兩種情況加起來"}]},{"id":"chapter-16","number":"16","title":"字串比對與索引","short":"字串比對與索引","keywords":"string matching KMP rolling hash hash function suffix array","topics":[{"id":"c16-string-matching","text":"比對失敗後，已經相同的字可以留下多少？"},{"id":"c16-hash-function","text":"每個字元都參與計算，最後再找槽位"},{"id":"c16-rolling-hash","text":"視窗往右一格，扣掉最左字元再接上新字"},{"id":"c16-suffix-array","text":"把所有後綴排好，共同字首就靠在一起"}]},{"id":"chapter-17","number":"17","title":"隨機、機率與串流取樣","short":"機率與取樣","keywords":"randomized probability statistics reservoir sampling rejection sampling shuffle expectation","topics":[{"id":"c17-randomized","text":"洗牌時，尚未決定的位置各有一次公平機會"},{"id":"c17-probability","text":"平均報酬一樣，波動可以差很多"},{"id":"c17-reservoir","text":"串流多長還不知道，手上先保留 k 筆"},{"id":"c17-rejection","text":"七種等機率結果，留下能平均分配的那一段"}]},{"id":"chapter-18","number":"18","title":"區間更新與有序查詢","short":"區間與有序集合","keywords":"segment tree binary indexed tree Fenwick ordered set AVL balanced BST","topics":[{"id":"c18-segment-tree","text":"每天都在修改的數列，怎麼快速查一段總和"},{"id":"c18-fenwick","text":"清掉最低位的 1，就走到下一塊前綴"},{"id":"c18-ordered-set","text":"預約時間一直插入，還要立即找下一個時段"},{"id":"c18-compression","text":"數值到十億，陣列只需要保存它們的名次"}]},{"id":"chapter-19","number":"19","title":"圖的群組、關鍵連線與路線","short":"圖的連通與路徑","keywords":"minimum spanning tree Kruskal Eulerian circuit strongly connected component biconnected component Bellman Ford zero one BFS shortest path","topics":[{"id":"c19-mst","text":"接通所有據點，總線路費用最少是多少"},{"id":"c19-euler","text":"每條路都走一次，回到原點"},{"id":"c19-scc","text":"單向連結裡，哪些頁面可以繞回彼此"},{"id":"c19-biconnected","text":"移除哪個路口，會把道路網切開"},{"id":"c19-bellman-ford","text":"路徑有折扣邊，讓新低價繼續傳出去"},{"id":"c19-zero-one-bfs","text":"通道只分免費與付費，雙端佇列就夠用"}]},{"id":"chapter-20","number":"20","title":"幾何與掃描線","short":"幾何與掃描線","keywords":"geometry convex hull cross product sweep line","topics":[{"id":"c20-orientation","text":"判斷轉彎，用叉積省掉斜率特例"},{"id":"c20-convex-hull","text":"橡皮筋包住所有點，留下哪些角"},{"id":"c20-sweep-line","text":"沿著時間軸走，只在開始與結束時更新"}]},{"id":"chapter-21","number":"21","title":"讓資料結構跟著操作長大","short":"設計與串流","keywords":"design doubly linked list iterator data stream LRU median","topics":[{"id":"c21-design","text":"快取滿了，該請誰離開？"},{"id":"c21-doubly-linked","text":"把中間節點搬到新位置"},{"id":"c21-iterator","text":"只取下一筆，空列也能跨過"},{"id":"c21-data-stream","text":"每來一筆，都能報出目前中位數"}]},{"id":"chapter-22","number":"22","title":"對手也會選，答案怎麼算","short":"遊戲與不變量","keywords":"game theory minimax brainteaser parity invariant","topics":[{"id":"c22-game-theory","text":"留下四的倍數，對手就接到難題"},{"id":"c22-minimax","text":"自己選大的，對手選小的"},{"id":"c22-brainteaser","text":"一次翻兩盞燈，奇偶性留下來"}]},{"id":"chapter-23","number":"23","title":"資料、文字與執行順序","short":"資料查詢與協作","keywords":"database SQL shell concurrency interactive oracle lock condition","topics":[{"id":"c23-database","text":"先算每個人的總額，再排名"},{"id":"c23-shell","text":"把詞頻問題拆成一段管線"},{"id":"c23-concurrency","text":"兩個人加一，怎麼只多一？"},{"id":"c23-interactive","text":"用有限次提問找出隱藏數字"}]},{"id":"chapter-24","number":"24","title":"候選很多，時間很長，怎麼少做一點","short":"列舉、折半與模擬","keywords":"enumeration meet in the middle simulation event","topics":[{"id":"c24-enumeration","text":"每組只出現一次，列舉就容易檢查"},{"id":"c24-meet-in-middle","text":"四十個選或不選，拆成兩邊配對"},{"id":"c24-simulation","text":"機器閒著時，直接跳到下一筆抵達"}]}]</script>
+<script id="course-meta" type="application/json">[{"id":"chapter-01","number":"01","title":"把程式的工作量看清楚","short":"學習與分析","keywords":"Big O recursion complexity Python","topics":[{"id":"c01-contract","text":"一筆輸入，先決定要回傳什麼"},{"id":"c01-big-o","text":"資料翻倍，工作量怎麼變？"},{"id":"c01-count","text":"把雙層迴圈畫成三角形"},{"id":"c01-python-cost","text":"一行 Python 裡藏了多少工作"},{"id":"c01-recursion","text":"呼叫往下走，答案往上合"},{"id":"c01-practice","text":"拿三個小程式練習計算成本"},{"id":"c01-workflow","text":"從重複工作找到下一個改法"}]},{"id":"chapter-02","number":"02","title":"用邊界整理陣列與字串","short":"陣列與字串","keywords":"array arrays string strings two pointers sliding window prefix sum","topics":[{"id":"c02-model","text":"把區間畫成兩道邊界"},{"id":"c02-two-pointers","text":"最小值配最大值，夠不夠？"},{"id":"c02-read-write","text":"刪掉元素，保留原來的先後"},{"id":"c02-fixed-window","text":"移出一項，再加進一項"},{"id":"c02-window","text":"預算超過時，從左端縮回來"},{"id":"c02-prefix","text":"同一份資料被問很多次"},{"id":"c02-exercises","text":"最短達標區間，更新時機換在哪裡"},{"id":"c02-checklist","text":"依重複工作選方法"}]},{"id":"chapter-03","number":"03","title":"把過去的資料變成可查詢的狀態","short":"雜湊","keywords":"hash hashing map set counting longest substring unique sliding window last position","topics":[{"id":"c03-hash-model","text":"查到同一個槽位，接著比對鍵"},{"id":"c03-existence","text":"第二次遇到，就立即回傳"},{"id":"c03-frequency","text":"第三個相同值，會新增幾對"},{"id":"c03-complement","text":"兩數和：向過去找搭檔"},{"id":"c03-prefix-hash","text":"把區間和改成一次歷史查詢"},{"id":"c03-value-choice","text":"最長存最早，最短存最近"},{"id":"c03-unique-window","text":"重複字元出現，左端跳到哪裡"},{"id":"c03-composite","text":"把會影響答案的資訊放進鍵"},{"id":"c03-exercises","text":"三種問題，三種字典內容"},{"id":"c03-checklist","text":"查詢的時刻，決定字典代表哪段歷史"}]},{"id":"chapter-04","number":"04","title":"沿著 next 改變串列","short":"鏈結串列","keywords":"linked list fast slow reverse dummy","topics":[{"id":"c04-model","text":"兩個相同數值，可以是不同節點"},{"id":"c04-reverse","text":"改線之前，保存下一站"},{"id":"c04-fast-slow","text":"一個走一步，一個走兩步"},{"id":"c04-dummy-gap","text":"用固定距離找到倒數位置"},{"id":"c04-merge","text":"每次接上較小的那一個"},{"id":"c04-practice","text":"檢查回文，做完把串列接回去"},{"id":"c04-summary","text":"看入口、尾端與尚未處理的部分"}]},{"id":"chapter-05","number":"05","title":"讓等待中的資料保持秩序","short":"堆疊與佇列","keywords":"stack queue deque monotonic","topics":[{"id":"c05-operations","text":"最近的先處理，還是最早的先處理"},{"id":"c05-brackets","text":"右括號要接上最近的左括號"},{"id":"c05-parsing","text":"運算子取出最近的兩個結果"},{"id":"c05-monotonic-stack","text":"下一個更大的值，一次解決一批等待"},{"id":"c05-monotonic-deque","text":"視窗最大值，把過期與落敗分開處理"},{"id":"c05-practice","text":"從判斷合法，改成指出錯在哪裡"},{"id":"c05-summary","text":"被彈出的資料，為什麼不用再看"}]},{"id":"chapter-06","number":"06","title":"在樹與圖裡找到正確的路","short":"樹與圖","keywords":"tree graph DFS BFS BST visited topological sort Kahn DAG indegree","topics":[{"id":"c06-model","text":"節點代表什麼，邊允許什麼"},{"id":"c06-dfs","text":"進入、經過、返回，在哪個時刻做事"},{"id":"c06-tree-bfs","text":"把同一層一起取出"},{"id":"c06-bst","text":"祖先留下的範圍，一路往下傳"},{"id":"c06-graph-dfs","text":"入堆疊前，就標記已發現"},{"id":"c06-graph-bfs","text":"先找到的，為何就是最少邊數"},{"id":"c06-implicit","text":"網格中的鄰居，現場產生"},{"id":"c06-topological","text":"前置工作都完成，才加入待辦"},{"id":"c06-exercises","text":"在走訪狀態裡加入新的任務"},{"id":"c06-checklist","text":"從答案需要的順序選走法"}]},{"id":"chapter-07","number":"07","title":"只保留眼前最值得處理的候選","short":"堆積","keywords":"heap heapq top k merge","topics":[{"id":"c07-shape","text":"陣列裡的完全二元樹"},{"id":"c07-repair","text":"插入往上，取根往下"},{"id":"c07-topk","text":"保留最大的 k 個，根要放誰"},{"id":"c07-stream","text":"新的一筆抵達，更新第 k 大"},{"id":"c07-stable-priority","text":"同優先權，照加入順序處理"},{"id":"c07-merge","text":"每條串流，只放下一個候選"},{"id":"c07-practice","text":"第三大、第三個不同值與中位數"},{"id":"c07-summary","text":"候選很少，就保留候選"}]},{"id":"chapter-08","number":"08","title":"把眼前的選擇證明成完整解","short":"貪婪","keywords":"greedy exchange sorting","topics":[{"id":"c08-choice","text":"把選擇規則說成一句可檢查的話"},{"id":"c08-intervals","text":"最早結束，留下最多後續時間"},{"id":"c08-proof","text":"把最優解的第一場換掉"},{"id":"c08-example-intervals","text":"接得上就選，衝突就略過"},{"id":"c08-waiting","text":"總等待時間，短工作先做"},{"id":"c08-frontier","text":"把所有可達位置縮成最遠邊界"},{"id":"c08-counterexamples","text":"換了目標，拿最小例子重試"},{"id":"c08-practice","text":"從一個交換，看見整體規則"},{"id":"c08-checklist","text":"讓規則與證明使用同一個目標"}]},{"id":"chapter-09","number":"09","title":"把答案留在越縮越小的範圍裡","short":"二分搜尋","keywords":"binary search lower_bound upper_bound bisect","topics":[{"id":"c09-boundary","text":"找到 target 前後的兩道分界"},{"id":"c09-invariant","text":"一半確定太小，一半確定夠大"},{"id":"c09-example-bounds","text":"只改一個比較，答案就換成右邊界"},{"id":"c09-python","text":"用 bisect 查位置，插入成本另算"},{"id":"c09-predicate","text":"搜尋 False 變成 True 的第一點"},{"id":"c09-answer-space","text":"每天容量多少，才能準時送完"},{"id":"c09-example-capacity","text":"把容量答案也當成一排候選"},{"id":"c09-pitfalls","text":"分界是否存在，直接拿例子檢查"},{"id":"c09-practice","text":"從完成時間推回可行性"},{"id":"c09-checklist","text":"答案分界、候選範圍、判斷成本"}]},{"id":"chapter-10","number":"10","title":"沿著選擇樹找出所有可能","short":"回溯","keywords":"backtracking pruning undo","topics":[{"id":"c10-tree","text":"每個位置選或不選"},{"id":"c10-undo","text":"子呼叫回來，現場要跟進去前一樣"},{"id":"c10-generation","text":"組合往後選，排列選任何未使用位置"},{"id":"c10-pruning","text":"剩下的數字，還湊得出目標嗎"},{"id":"c10-constraints","text":"皇后放進一列，三組限制一起更新"},{"id":"c10-cache","text":"兩條路會不會遇到同一個後續問題"},{"id":"c10-exercises","text":"把新限制放進下一層"},{"id":"c10-checklist","text":"走進去與走出來，狀態逐項對照"}]},{"id":"chapter-11","number":"11","title":"讓同一個子問題只算一次","short":"動態規劃","keywords":"dynamic programming DP memoization tabulation","topics":[{"id":"c11-framework","text":"這一格到底回答什麼"},{"id":"c11-memo","text":"從要的答案往下問，再把結果留下"},{"id":"c11-tabulation","text":"從零元開始，逐格長出答案"},{"id":"c11-knapsack","text":"每件只有一份，容量要倒著更新"},{"id":"c11-multidimensional","text":"兩個字串，各自走到哪裡"},{"id":"c11-matrix","text":"只能往右或下，前面的格子已經完成"},{"id":"c11-state-machine","text":"昨天的資格，決定今天能做什麼"},{"id":"c11-state-audit","text":"兩段歷史能合併，是因為未來相同"},{"id":"c11-exercises","text":"把幾種新題翻成狀態"},{"id":"c11-checklist","text":"從狀態的意思檢查整張表"}]},{"id":"chapter-12","number":"12","title":"把解題方法接成完整答案","short":"面試工具箱","keywords":"interview template complexity","topics":[{"id":"c12-process","text":"把思路變成一條可追蹤的過程"},{"id":"c12-selection","text":"從限制找出能沿用的資訊"},{"id":"c12-python-costs","text":"把每一行背後的工作補上"},{"id":"c12-mock-window","text":"最多 k 種標籤，保留最長一段"},{"id":"c12-mock-route","text":"園區接駁，找最少搭車次數"},{"id":"c12-templates","text":"模板保留的是關係，不是變數名字"},{"id":"c12-validation","text":"一個例子只測一種容易出錯的決定"},{"id":"c12-practice","text":"同一題改一個條件，再推一次"},{"id":"c12-review","text":"關掉程式，還能把過程說回來嗎"}]},{"id":"chapter-13","number":"13","title":"把更多問題轉成可以操作的狀態","short":"進階補給","keywords":"difference array trie bit intervals modular Dijkstra union find disjoint set DSU","topics":[{"id":"c13-difference","text":"一整段加值，只改開始與結束"},{"id":"c13-trie","text":"走過共同字首，再決定是否成為完整單字"},{"id":"c13-bits","text":"一個整數，表示哪些選項已經用過"},{"id":"c13-intervals","text":"端點怎麼算，決定兩段是否相接"},{"id":"c13-mod","text":"次方拆成平方，答案一路取餘數"},{"id":"c13-dijkstra","text":"最便宜的未完成路徑，先往外延伸"},{"id":"c13-limited-stops","text":"便宜到達，還剩幾次轉乘"},{"id":"c13-union-find","text":"新增連線，把兩個群組合成一個"},{"id":"c13-exercises","text":"把幾個工具放到同一個需求裡"},{"id":"c13-checklist","text":"看更新模式，再挑資料結構"}]},{"id":"chapter-14","number":"14","title":"排序、分治與第 k 小","short":"排序與選擇","keywords":"sorting stable insertion merge sort counting sort bucket sort radix sort quickselect divide conquer inversions","topics":[{"id":"c14-sorting","text":"訂單同分時，誰排在前面？"},{"id":"c14-merge-sort","text":"兩列各自排好，只要比較隊伍前端"},{"id":"c14-divide-conquer","text":"逆序對跨過中線時，可以整批計算"},{"id":"c14-counting-sort","text":"鍵只有幾種，直接替每一種保留位置"},{"id":"c14-bucket-sort","text":"分布平均時，每個桶只剩幾個值要排"},{"id":"c14-radix-sort","text":"個位排完，再讓十位決定大區塊"},{"id":"c14-quickselect","text":"只要第 k 小，另一半可以立刻放下"}]},{"id":"chapter-15","number":"15","title":"把數字規律變成可計算的步驟","short":"數學與組合","keywords":"math number theory gcd sieve prime combinatorics pascal factorial","topics":[{"id":"c15-math","text":"算 100! 尾端的零，直接數因數 5"},{"id":"c15-number-theory","text":"兩種長度要切成一樣大，餘數繼續往下問"},{"id":"c15-prime-sieve","text":"一次問很多質數，讓每個小質數劃掉自己的倍數"},{"id":"c15-combinatorics","text":"最後一個人參加或不參加，兩種情況加起來"}]},{"id":"chapter-16","number":"16","title":"字串比對與索引","short":"字串比對與索引","keywords":"string matching KMP rolling hash hash function suffix array","topics":[{"id":"c16-string-matching","text":"比對失敗後，已經相同的字可以留下多少？"},{"id":"c16-hash-function","text":"每個字元都參與計算，最後再找槽位"},{"id":"c16-rolling-hash","text":"視窗往右一格，扣掉最左字元再接上新字"},{"id":"c16-suffix-array","text":"把所有後綴排好，共同字首就靠在一起"}]},{"id":"chapter-17","number":"17","title":"隨機、機率與串流取樣","short":"機率與取樣","keywords":"randomized probability statistics reservoir sampling rejection sampling shuffle expectation","topics":[{"id":"c17-randomized","text":"洗牌時，尚未決定的位置各有一次公平機會"},{"id":"c17-probability","text":"平均報酬一樣，波動可以差很多"},{"id":"c17-reservoir","text":"串流多長還不知道，手上先保留 k 筆"},{"id":"c17-rejection","text":"七種等機率結果，留下能平均分配的那一段"}]},{"id":"chapter-18","number":"18","title":"區間更新與有序查詢","short":"區間與有序集合","keywords":"segment tree binary indexed tree Fenwick ordered set AVL balanced BST","topics":[{"id":"c18-segment-tree","text":"每天都在修改的數列，怎麼快速查一段總和"},{"id":"c18-fenwick","text":"清掉最低位的 1，就走到下一塊前綴"},{"id":"c18-ordered-set","text":"預約時間一直插入，還要立即找下一個時段"},{"id":"c18-compression","text":"數值到十億，陣列只需要保存它們的名次"}]},{"id":"chapter-19","number":"19","title":"圖的群組、關鍵連線與路線","short":"圖的連通與路徑","keywords":"minimum spanning tree Kruskal Eulerian circuit strongly connected component biconnected component Bellman Ford zero one BFS shortest path","topics":[{"id":"c19-mst","text":"接通所有據點，總線路費用最少是多少"},{"id":"c19-euler","text":"每條路都走一次，回到原點"},{"id":"c19-scc","text":"單向連結裡，哪些頁面可以繞回彼此"},{"id":"c19-biconnected","text":"移除哪個路口，會把道路網切開"},{"id":"c19-bellman-ford","text":"路徑有折扣邊，讓新低價繼續傳出去"},{"id":"c19-zero-one-bfs","text":"通道只分免費與付費，雙端佇列就夠用"}]},{"id":"chapter-20","number":"20","title":"幾何與掃描線","short":"幾何與掃描線","keywords":"geometry convex hull cross product sweep line","topics":[{"id":"c20-orientation","text":"判斷轉彎，用叉積省掉斜率特例"},{"id":"c20-convex-hull","text":"橡皮筋包住所有點，留下哪些角"},{"id":"c20-sweep-line","text":"沿著時間軸走，只在開始與結束時更新"}]},{"id":"chapter-21","number":"21","title":"讓資料結構跟著操作長大","short":"設計與串流","keywords":"design doubly linked list iterator data stream LRU median","topics":[{"id":"c21-design","text":"快取滿了，該請誰離開？"},{"id":"c21-doubly-linked","text":"把中間節點搬到新位置"},{"id":"c21-iterator","text":"只取下一筆，空列也能跨過"},{"id":"c21-data-stream","text":"每來一筆，都能報出目前中位數"}]},{"id":"chapter-22","number":"22","title":"對手也會選，答案怎麼算","short":"遊戲與不變量","keywords":"game theory minimax brainteaser parity invariant","topics":[{"id":"c22-game-theory","text":"留下四的倍數，對手就接到難題"},{"id":"c22-minimax","text":"自己選大的，對手選小的"},{"id":"c22-brainteaser","text":"一次翻兩盞燈，奇偶性留下來"}]},{"id":"chapter-23","number":"23","title":"資料、文字與執行順序","short":"資料查詢與協作","keywords":"database SQL shell concurrency interactive oracle lock condition","topics":[{"id":"c23-database","text":"先算每個人的總額，再排名"},{"id":"c23-shell","text":"把詞頻問題拆成一段管線"},{"id":"c23-concurrency","text":"兩個人加一，怎麼只多一？"},{"id":"c23-interactive","text":"用有限次提問找出隱藏數字"}]},{"id":"chapter-24","number":"24","title":"候選很多，時間很長，怎麼少做一點","short":"列舉、折半與模擬","keywords":"enumeration meet in the middle simulation event","topics":[{"id":"c24-enumeration","text":"每組只出現一次，列舉就容易檢查"},{"id":"c24-meet-in-middle","text":"四十個選或不選，拆成兩邊配對"},{"id":"c24-simulation","text":"機器閒著時，直接跳到下一筆抵達"}]},{"id":"chapter-25","number":"25","title":"AI 系統背後的演算法","short":"AI 系統演算法","keywords":"AI LLM tokenizer BPE vector retrieval exact top k ANN softmax FlashAttention continuous batching round robin token scheduling","topics":[{"id":"c25-bpe","text":"Tokenization：從字元到常見子詞"},{"id":"c25-vector","text":"向量檢索：用 Top-K 建立召回基準"},{"id":"c25-softmax","text":"Online Softmax：串流更新正規化"},{"id":"c25-schedule","text":"Token 排程：每輪公平推進活躍請求"}]}]</script>
 
 <script>/* Deterministic algorithm traces with user-controlled playback. Offline, dependency-free. */
 (function (root, factory) {
@@ -9812,7 +9977,26 @@ sort -k1,1nr -k2,2</code></pre>
 </script>
 
 <script id="category-meta" type="application/json">[{"name":"Array","label":"陣列","group":"陣列與字串","lesson":"c02-two-pointers","model":"two-pointers"},{"name":"String","label":"字串","group":"陣列與字串","lesson":"c03-unique-window","model":"unique-string"},{"name":"Hash Table","label":"雜湊表","group":"陣列與字串","lesson":"c03-complement","model":"hash-lookup"},{"name":"Math","label":"數學","group":"數學與計數","lesson":"c15-math","model":"factorial-zeroes"},{"name":"Dynamic Programming","label":"動態規劃","group":"搜尋與狀態","lesson":"c11-tabulation","model":"dp"},{"name":"Sorting","label":"排序","group":"排序與分治","lesson":"c14-sorting","model":"insertion-sort"},{"name":"Greedy","label":"貪婪法","group":"搜尋與狀態","lesson":"c08-intervals","model":"interval-greedy"},{"name":"Binary Search","label":"二分搜尋","group":"搜尋與狀態","lesson":"c09-invariant","model":"binary-search"},{"name":"Depth-First Search","label":"深度優先搜尋","group":"樹與圖","lesson":"c06-dfs","model":"tree-dfs"},{"name":"Database","label":"資料庫查詢","group":"查詢與協作","lesson":"c23-database","model":"sql-ranking"},{"name":"Bit Manipulation","label":"位元運算","group":"數學與位元","lesson":"c13-bits","model":"bitmask-set"},{"name":"Matrix","label":"矩陣","group":"陣列與字串","lesson":"c11-matrix","model":"matrix-cost"},{"name":"Prefix Sum","label":"前綴和","group":"陣列與字串","lesson":"c02-prefix","model":"prefix-sum"},{"name":"Tree","label":"樹","group":"樹與圖","lesson":"c06-dfs","model":"tree-dfs"},{"name":"Two Pointers","label":"雙指標","group":"陣列與字串","lesson":"c02-two-pointers","model":"two-pointers"},{"name":"Breadth-First Search","label":"廣度優先搜尋","group":"樹與圖","lesson":"c06-graph-bfs","model":"bfs"},{"name":"Heap (Priority Queue)","label":"堆積／優先佇列","group":"線性與優先結構","lesson":"c07-topk","model":"heap-top-k"},{"name":"Simulation","label":"模擬","group":"列舉與模擬","lesson":"c24-simulation","model":"fcfs-simulation"},{"name":"Counting","label":"計數","group":"數學與位元","lesson":"c03-frequency","model":"frequency-count"},{"name":"Graph Theory","label":"圖論","group":"樹與圖","lesson":"c06-graph-bfs","model":"bfs"},{"name":"Stack","label":"堆疊","group":"線性與優先結構","lesson":"c05-monotonic-stack","model":"monotonic-stack"},{"name":"Binary Tree","label":"二元樹","group":"樹與圖","lesson":"c06-dfs","model":"tree-dfs"},{"name":"Sliding Window","label":"滑動視窗","group":"陣列與字串","lesson":"c02-fixed-window","model":"sliding-window"},{"name":"Enumeration","label":"列舉","group":"列舉與模擬","lesson":"c24-enumeration","model":"triple-enumeration"},{"name":"Design","label":"資料結構設計","group":"設計與串流","lesson":"c21-design","model":"lru-cache"},{"name":"Backtracking","label":"回溯","group":"搜尋與狀態","lesson":"c10-tree","model":"backtracking"},{"name":"Number Theory","label":"數論","group":"數學與計數","lesson":"c15-number-theory","model":"euclid-gcd","related":["c15-prime-sieve"]},{"name":"Union-Find","label":"聯集查找","group":"樹與圖","lesson":"c13-union-find","model":"union-find"},{"name":"Segment Tree","label":"線段樹","group":"區間與有序結構","lesson":"c18-segment-tree","model":"segment-tree","related":[]},{"name":"Linked List","label":"鏈結串列","group":"線性與優先結構","lesson":"c04-reverse","model":"linked-reverse"},{"name":"Ordered Set","label":"有序集合","group":"區間與有序結構","lesson":"c18-ordered-set","model":"ordered-set","related":[]},{"name":"Monotonic Stack","label":"單調堆疊","group":"線性與優先結構","lesson":"c05-monotonic-stack","model":"monotonic-stack"},{"name":"Divide and Conquer","label":"分治","group":"排序與分治","lesson":"c14-divide-conquer","model":"inversion-count"},{"name":"Combinatorics","label":"組合數學","group":"數學與計數","lesson":"c15-combinatorics","model":"pascal-combinations"},{"name":"Trie","label":"字首樹","group":"樹與圖","lesson":"c13-trie","model":"trie-prefix"},{"name":"Queue","label":"佇列","group":"線性與優先結構","lesson":"c06-graph-bfs","model":"bfs"},{"name":"Bitmask","label":"位元遮罩","group":"數學與位元","lesson":"c13-bits","model":"bitmask-set"},{"name":"Binary Indexed Tree","label":"Fenwick 樹","group":"區間與有序結構","lesson":"c18-fenwick","model":"fenwick-tree","related":["c18-compression"]},{"name":"Recursion","label":"遞迴","group":"搜尋與狀態","lesson":"c01-recursion","model":"recursion-sum"},{"name":"Hash Function","label":"雜湊函數","group":"字串索引","lesson":"c16-hash-function","model":"polynomial-hash"},{"name":"Geometry","label":"幾何","group":"幾何與掃描","lesson":"c20-convex-hull","model":"convex-hull","related":["c20-orientation"]},{"name":"Memoization","label":"記憶化","group":"搜尋與狀態","lesson":"c11-memo","model":"memo-coins"},{"name":"Shortest Path","label":"最短路徑","group":"進階圖論","lesson":"c19-bellman-ford","model":"bellman-ford","related":["c13-dijkstra","c19-zero-one-bfs"]},{"name":"Binary Search Tree","label":"二元搜尋樹","group":"樹與圖","lesson":"c06-bst","model":"bst-search"},{"name":"Topological Sort","label":"拓樸排序","group":"樹與圖","lesson":"c06-topological","model":"topological-sort"},{"name":"String Matching","label":"字串比對","group":"字串索引","lesson":"c16-string-matching","model":"kmp-matching"},{"name":"Rolling Hash","label":"滾動雜湊","group":"字串索引","lesson":"c16-rolling-hash","model":"rolling-hash"},{"name":"Game Theory","label":"賽局理論","group":"博弈與推理","lesson":"c22-game-theory","model":"stone-game"},{"name":"Monotonic Queue","label":"單調佇列","group":"線性與優先結構","lesson":"c05-monotonic-deque","model":"monotonic-queue"},{"name":"Interactive","label":"互動問答題","group":"查詢與協作","lesson":"c23-interactive","model":"oracle-search"},{"name":"Data Stream","label":"資料串流","group":"設計與串流","lesson":"c21-data-stream","model":"stream-median"},{"name":"Brainteaser","label":"推理與不變量","group":"博弈與推理","lesson":"c22-brainteaser","model":"parity-lights"},{"name":"Merge Sort","label":"合併排序","group":"排序與分治","lesson":"c14-merge-sort","model":"merge-sort"},{"name":"Minimax","label":"極大極小搜尋","group":"博弈與推理","lesson":"c22-minimax","model":"minimax-tree"},{"name":"Doubly-Linked List","label":"雙向鏈結串列","group":"設計與串流","lesson":"c21-doubly-linked","model":"list-splice"},{"name":"Randomized","label":"隨機化","group":"隨機與取樣","lesson":"c17-randomized","model":"fisher-yates"},{"name":"Counting Sort","label":"計數排序","group":"排序與分治","lesson":"c14-counting-sort","model":"counting-sort"},{"name":"Iterator","label":"迭代器","group":"設計與串流","lesson":"c21-iterator","model":"lazy-iterator"},{"name":"Concurrency","label":"並行與同步","group":"查詢與協作","lesson":"c23-concurrency","model":"thread-interleaving"},{"name":"Suffix Array","label":"後綴陣列","group":"字串索引","lesson":"c16-suffix-array","model":"suffix-array"},{"name":"Quickselect","label":"快速選取","group":"排序與分治","lesson":"c14-quickselect","model":"quickselect"},{"name":"Sweep Line","label":"掃描線","group":"幾何與掃描","lesson":"c20-sweep-line","model":"sweep-line","related":[]},{"name":"Probability and Statistics","label":"機率與統計","group":"隨機與取樣","lesson":"c17-probability","model":"weighted-moments"},{"name":"Minimum Spanning Tree","label":"最小生成樹","group":"進階圖論","lesson":"c19-mst","model":"kruskal","related":[]},{"name":"Bucket Sort","label":"桶排序","group":"排序與分治","lesson":"c14-bucket-sort","model":"bucket-sort"},{"name":"Shell","label":"Shell 文字處理","group":"查詢與協作","lesson":"c23-shell","model":"shell-frequency"},{"name":"Meet in the Middle","label":"折半搜尋","group":"列舉與模擬","lesson":"c24-meet-in-middle","model":"subset-mitm"},{"name":"Reservoir Sampling","label":"水塘取樣","group":"隨機與取樣","lesson":"c17-reservoir","model":"reservoir-sampling"},{"name":"Eulerian Circuit","label":"歐拉迴路","group":"進階圖論","lesson":"c19-euler","model":"euler-circuit","related":[]},{"name":"Radix Sort","label":"基數排序","group":"排序與分治","lesson":"c14-radix-sort","model":"radix-sort"},{"name":"Strongly Connected Component","label":"強連通分量","group":"進階圖論","lesson":"c19-scc","model":"tarjan-scc","related":[]},{"name":"Rejection Sampling","label":"拒絕取樣","group":"隨機與取樣","lesson":"c17-rejection","model":"rejection-sampling"},{"name":"Biconnected Component","label":"雙連通分量","group":"進階圖論","lesson":"c19-biconnected","model":"biconnected","related":[]}]</script>
-<script>(function (root) {
+<script>(function(root,factory){const models=factory();if(typeof module==='object'&&module.exports)module.exports=models;else root.TopicModels=Object.assign(root.TopicModels||{},models);})(typeof globalThis!=='undefined'?globalThis:this,function(){
+'use strict';
+const field=(name,label,value,type='text')=>({name,label,value,type});
+const preset=(label,values)=>({label,values});
+const row=(label,cells)=>({label,cells});
+const frame=(title,explanation,rows=[],vars={},extra={})=>JSON.parse(JSON.stringify({title,explanation,rows,vars,...extra}));
+function int(x,min,max){if(String(x).trim()===''||!Number.isInteger(Number(x))||Number(x)<min||Number(x)>max)throw new Error('請輸入 '+min+'–'+max+' 的整數');return Number(x);}
+function nums(s,min,max){if(!String(s).trim())throw new Error('請輸入數字');const a=String(s).split(',').map(x=>int(x,min,max));if(a.length>12)throw new Error('最多 12 個數字');return a;}
+function points(s){const a=String(s).split(';').map(p=>nums(p,-20,20));if(a.length>10||a.some(p=>p.length!==2))throw new Error('請輸入最多 10 個二維座標，以分號分隔');return a;}
+function compareCodePoints(a,b){const x=Array.from(a),y=Array.from(b);for(let i=0;i<Math.min(x.length,y.length);i++){const d=x[i].codePointAt(0)-y[i].codePointAt(0);if(d)return d;}return x.length-y.length;}
+function comparePairKeys(a,b){const x=JSON.parse(a),y=JSON.parse(b);return compareCodePoints(x[0],y[0])||compareCodePoints(x[1],y[1]);}
+const fixed=x=>x.toFixed(6);
+return {
+'ai-bpe':{title:'BPE 合併',inputs:[field('text','文字（1–24 個字元）','banana'),field('merges','合併輪數',4,'number')],presets:[preset('banana',{text:'banana',merges:4}),preset('重疊 pair',{text:'aaa',merges:2}),preset('相同頻率',{text:'ababac',merges:3})],run(input){let t=Array.from(String(input.text)),n=int(input.merges,0,12);if(!t.length||t.length>24)throw new Error('文字需為 1–24 個字元');const frames=[frame('起始','先拆成單字元 token。',[row('Tokens',t)],{輪數:0})];for(let step=0;step<n&&t.length>1;step++){const pairs=new Map();for(let i=0;i<t.length-1;i++){const p=JSON.stringify([t[i],t[i+1]]);pairs.set(p,(pairs.get(p)||0)+1);}const list=[...pairs].sort((a,b)=>b[1]-a[1]||comparePairKeys(a[0],b[0]));const [a,b]=JSON.parse(list[0][0]);frames.push(frame('計數','選頻率最大、平手依字典序的 pair。',[row('Tokens',t)],{選擇:a+' + '+b},{table:{columns:['Pair','頻率'],rows:list.map(([p,c])=>[JSON.parse(p).join(' + '),c])}}));let next=[];for(let i=0;i<t.length;i++){if(t[i]===a&&t[i+1]===b){next.push(a+b);i++;}else next.push(t[i]);}t=next;frames.push(frame('合併第 '+(step+1)+' 輪','從左向右非重疊合併。',[row('Tokens',t)],{輪數:step+1,數量:t.length}));}return frames;}},
+'ai-nearest':{title:'精確向量 Top-K',inputs:[field('points','座標 x,y；以半形分號分隔','0,0;2,2;3,3;1,3;4,1'),field('query','查詢 x,y','2,2'),field('k','K',3,'number')],presets:[preset('鄰近查詢',{points:'0,0;2,2;3,3;1,3;4,1',query:'2,2',k:3}),preset('平手',{points:'1,0;-1,0;0,1',query:'0,0',k:2})],run(input){const p=points(input.points),q=nums(input.query,-20,20),k=int(input.k,1,p.length);if(q.length!==2)throw new Error('查詢需為二維座標');let best=[],frames=[frame('起始','逐一檢查所有向量，最多保留 K 個候選。',[row('點',p.map((x,i)=>i+': ('+x.join(',')+')'))],{K:k})];for(let i=0;i<p.length;i++){const d=p[i].reduce((s,x,j)=>s+(x-q[j])**2,0);best=[...best,{i,d}].sort((a,b)=>a.d-b.d||a.i-b.i).slice(0,k);frames.push(frame('掃描點 '+i,'距離平方 '+d+'，排序並保留最接近的 K 個。',[row('候選索引',best.map(x=>x.i))],{已掃描:i+1},{table:{columns:['點','距離平方'],rows:best.map(x=>[x.i,x.d])}}));}return frames;}},
+'ai-softmax':{title:'Online Softmax',inputs:[field('scores','整數分數（逗號分隔）','1000,1001,1002')],presets:[preset('大分數',{scores:'1000,1001,1002'}),preset('最大值先到',{scores:'1002,1001,1000'}),preset('同分',{scores:'5,5,5'})],run(input){const a=nums(input.scores,-10000,10000);let m=-Infinity,z=0;const frames=[frame('起始','目前沒有分數。',[row('Scores',a)],{m:'−∞',z:0})];for(let i=0;i<a.length;i++){let x=a[i],n=Math.max(m,x);z=z*Math.exp(m-n)+Math.exp(x-n);m=n;frames.push(frame('讀取 '+x,'重新以目前最大值為基準，更新累積分母。',[row('已讀',a.slice(0,i+1))],{m,z:fixed(z)}));}frames.push(frame('機率','exp(score − m) / z，總和約等於 1。',[row('機率',a.map(x=>fixed(Math.exp(x-m)/z)))],{m,z:fixed(z)}));return frames;}},
+'ai-schedule':{title:'Token round-robin',inputs:[field('lengths','輸出 token 數（逗號分隔）','5,2,4'),field('budget','每輪 token 預算',2,'number')],presets:[preset('短長混合',{lengths:'5,2,4',budget:2}),preset('有空請求',{lengths:'0,1,0,3',budget:4}),preset('單 token 預算',{lengths:'3,2,1',budget:1})],run(input){const a=nums(input.lengths,0,12),b=int(input.budget,1,12),q=a.map((n,i)=>({i,n})).filter(x=>x.n);let step=0,total=0;const frames=[frame('起始','只將尚有 token 的請求放入佇列。',[row('活躍佇列',q.map(x=>x.i+': '+x.n))],{已生成:0})];while(q.length){let batch=[],count=Math.min(b,q.length);for(let j=0;j<count;j++){const x=q.shift();batch.push(x.i);if(--x.n>0)q.push(x);}total+=batch.length;frames.push(frame('第 '+(++step)+' 輪','每個被選中的請求生成一個 token，未完成者回到隊尾。',[row('本輪請求',batch),row('活躍佇列',q.map(x=>x.i+': '+x.n))],{已生成:total,活躍:q.length}));}return frames;}}
+};});
+
+(function (root) {
   'use strict';
   const models = {};
   const copy = value => JSON.parse(JSON.stringify(value));
@@ -13670,6 +13854,905 @@ return models;
   return { mount, unmount, sortTrace, pathBoard, pathTrace, searchTrace, heapTrace, bstTrace, hashTrace };
 });
 </script>
+<script>/* Shared, deterministic practice scheduling for both offline courses. */
+(function (root, factory) {
+  'use strict';
+  const api = factory();
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  if (root) root.TrainingCore = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  'use strict';
+  const DAY = 86400000, INTERVALS = [0, 1, 3, 7, 14, 30, 60];
+  function dayKey(time) {
+    const d = new Date(time);
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+  function initial(course) {
+    return {version: 1, course: course, settings: {minutes: 15, track: 'all'}, cards: {}, history: [], work: {}, workHistory: [], notes: {}, session: null};
+  }
+  function grade(question, input) {
+    if (question.type === 'choice') {
+      if (input === '' || input === null || input === undefined) return {valid: false, message: '請選一個答案。'};
+      const value = Number(input);
+      if (!Number.isInteger(value) || value < 0 || value >= question.choices.length) return {valid: false, message: '請選一個答案。'};
+      return {valid: true, correct: value === question.answer, answer: value};
+    }
+    const raw = String(input ?? '').trim();
+    if (!raw || !/^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i.test(raw) || !Number.isFinite(Number(raw))) {
+      return {valid: false, message: '請輸入有限數值；例如 0、2.5 或 1e3。'};
+    }
+    const value = Number(raw);
+    return {valid: true, correct: Math.abs(value - question.answer) <= (question.tolerance ?? 1e-9), answer: value};
+  }
+  function record(state, question, result, now) {
+    if (!result.valid) return state;
+    const previous = state.cards[question.id] || {attempts: 0, correct: 0, lapses: 0, stage: 0, due: 0};
+    const independent = !!result.correct && !result.assisted;
+    const eligible = independent && (previous.stage === 0 || (previous.lastDay !== dayKey(now) && now >= previous.due));
+    let stage = previous.stage;
+    let due = previous.due;
+    if (!independent) {
+      stage = 0;
+      due = now + 10 * 60000;
+    } else if (eligible) {
+      stage = Math.min(INTERVALS.length - 1, stage + 1);
+      due = now + INTERVALS[stage] * DAY;
+    }
+    const card = {
+      attempts: previous.attempts + 1,
+      correct: previous.correct + (independent ? 1 : 0),
+      lapses: previous.lapses + (!result.correct ? 1 : 0),
+      stage: stage, due: due, last: now, lastDay: dayKey(now),
+      lastScore: independent ? 1 : 0, assisted: !!result.assisted,
+      confidence: result.confidence || 'unsure'
+    };
+    const event = {id: question.id, chapter: question.chapter, skill: question.skill, when: now, correct: !!result.correct, assisted: !!result.assisted, confidence: card.confidence, answer: result.answer};
+    return Object.assign({}, state, {cards: Object.assign({}, state.cards, {[question.id]: card}), history: state.history.concat(event).slice(-2000)});
+  }
+  function status(card, now) {
+    if (!card || !card.attempts) return 'new';
+    if (card.lastScore === 0) return 'repair';
+    if (card.due <= now) return 'due';
+    if (card.stage >= 3) return 'retained';
+    return 'learning';
+  }
+  function choiceOrder(length, rng) {
+    const random = rng || Math.random, order = Array.from({length: length}, (_, i) => i);
+    for (let i = order.length - 1; i > 0; i--) {
+      const j = Math.min(i, Math.floor(random() * (i + 1)));
+      const value = order[i]; order[i] = order[j]; order[j] = value;
+    }
+    return order;
+  }
+  function matchesTrack(question, course, track) {
+    if (track !== 'ai') return true;
+    const n = Number(question.chapter.slice(-2));
+    return course === 'sd' ? n >= 17 : [3, 6, 7, 9, 11, 13, 16, 17, 18, 21, 23, 25].includes(n);
+  }
+  function select(questions, state, options, now) {
+    const opts = options || {};
+    let pool = questions.filter(q => matchesTrack(q, state.course, opts.track || state.settings.track));
+    if (opts.chapter) pool = pool.filter(q => q.chapter === opts.chapter);
+    if (opts.skill) pool = pool.filter(q => q.skill === opts.skill);
+    if (opts.mode === 'wrong') pool = pool.filter(q => state.cards[q.id]?.lastScore === 0);
+    if (opts.mode === 'due') pool = pool.filter(q => state.cards[q.id] && state.cards[q.id].due <= now);
+    if (opts.mode === 'diagnostic') {
+      const chapters = [...new Set(pool.map(q => q.chapter))];
+      const picked = [];
+      const count = Math.min(8, chapters.length);
+      for (let i = 0; i < count; i++) {
+        const chapter = chapters[Math.floor(i * chapters.length / count)];
+        const items = pool.filter(q => q.chapter === chapter);
+        picked.push(items[i % items.length].id);
+      }
+      return picked;
+    }
+    const rank = q => {
+      const c = state.cards[q.id];
+      if (c && c.due <= now) return c.lastScore === 0 ? 0 : 1;
+      if (!c) return 2;
+      if (c.lastScore === 0) return 3;
+      return 4;
+    };
+    const weaknesses = new Map();
+    for (const q of questions) {
+      const c = state.cards[q.id];
+      if (c?.lastScore === 0) weaknesses.set(q.chapter, (weaknesses.get(q.chapter) || 0) + 1);
+    }
+    pool.sort((a, b) => rank(a) - rank(b) || (weaknesses.get(b.chapter) || 0) - (weaknesses.get(a.chapter) || 0) || (a.difficulty || 1) - (b.difficulty || 1) || a.chapter.localeCompare(b.chapter) || a.id.localeCompare(b.id));
+    let minutes = 0;
+    const limit = Number(opts.minutes) || state.settings.minutes;
+    const selected = [];
+    for (const question of pool) {
+      if (selected.length && minutes + (question.minutes || 2) > limit) break;
+      selected.push(question.id);
+      minutes += question.minutes || 2;
+      if (selected.length >= 12) break;
+    }
+    return selected;
+  }
+  function summary(questions, state, now) {
+    const cards = questions.map(q => state.cards[q.id]).filter(Boolean);
+    const independent = state.history.filter(h => !h.assisted);
+    return {
+      practiced: cards.length,
+      due: cards.filter(c => c.due <= now).length,
+      repair: cards.filter(c => c.lastScore === 0).length,
+      retained: cards.filter(c => c.stage >= 3 && c.lastScore === 1).length,
+      accuracy: independent.length ? Math.round(100 * independent.filter(h => h.correct).length / independent.length) : null,
+      projects: Object.values(state.work).filter(w => w.passed && !w.assisted).length,
+      activeDays: new Set(state.history.map(h => dayKey(h.when)).concat((state.workHistory || []).map(w => dayKey(w.when)))).size
+    };
+  }
+  function recordWork(state, detail, now) {
+    if (!detail || typeof detail.id !== 'string' || !['code', 'design'].includes(detail.kind) || !Number.isFinite(detail.score)) return state;
+    const old = state.work[detail.id] || {attempts: 0, bestScore: 0};
+    const score = Math.max(0, Math.min(1, detail.score));
+    const item = {id: detail.id, kind: detail.kind, chapter: detail.chapter || '', skill: detail.skill || '', score: score, bestScore: Math.max(old.bestScore, score), passed: !!detail.passed, assisted: !!detail.assisted, attempts: old.attempts + 1, last: now};
+    return Object.assign({}, state, {work: Object.assign({}, state.work, {[detail.id]: item}), workHistory: (state.workHistory || []).concat({id: detail.id, kind: detail.kind, when: now, score: score, passed: !!detail.passed, assisted: !!detail.assisted}).slice(-2000)});
+  }
+  function restore(payload, course, questions) {
+    if (!payload || payload.version !== 1 || payload.course !== course || !payload.cards || typeof payload.cards !== 'object') throw new Error('這份進度檔不屬於本課程，或格式不完整。');
+    const result = initial(course), allowed = new Set(questions.map(q => q.id));
+    if ([5, 15, 30].includes(payload.settings?.minutes)) result.settings.minutes = payload.settings.minutes;
+    if (['all', 'ai'].includes(payload.settings?.track)) result.settings.track = payload.settings.track;
+    for (const id of allowed) {
+      const c = payload.cards[id];
+      if (!c) continue;
+      if (!Number.isInteger(c.attempts) || c.attempts < 1 || !Number.isInteger(c.stage) || c.stage < 0 || c.stage >= INTERVALS.length || !Number.isFinite(c.due) || !Number.isFinite(c.last) || ![0, 1].includes(c.lastScore) || !Number.isInteger(c.correct) || c.correct < 0 || !Number.isInteger(c.lapses) || c.lapses < 0) throw new Error('進度中的複習資料有誤。');
+      result.cards[id] = {attempts: c.attempts, correct: c.correct, lapses: c.lapses, stage: c.stage, due: c.due, last: c.last, lastDay: dayKey(c.last), lastScore: c.lastScore, assisted: !!c.assisted, confidence: ['sure', 'unsure'].includes(c.confidence) ? c.confidence : 'unsure'};
+    }
+    result.history = Array.isArray(payload.history) ? payload.history.filter(h => h && allowed.has(h.id) && Number.isFinite(h.when) && typeof h.correct === 'boolean').slice(-2000).map(h => ({id: h.id, chapter: String(h.chapter || ''), skill: String(h.skill || ''), when: h.when, correct: h.correct, assisted: !!h.assisted, confidence: h.confidence === 'sure' ? 'sure' : 'unsure', answer: h.answer})) : [];
+    for (const [id, work] of Object.entries(payload.work || {})) {
+      if (/^(code|design)-[a-z0-9-]+$/i.test(id) && work && Number.isFinite(work.score) && Number.isFinite(work.last)) {
+        result.work[id] = {id: id, kind: work.kind === 'code' ? 'code' : 'design', chapter: String(work.chapter || ''), skill: String(work.skill || ''), score: Math.max(0, Math.min(1, work.score)), bestScore: Math.max(0, Math.min(1, Number(work.bestScore) || 0)), passed: !!work.passed, assisted: !!work.assisted, attempts: Math.max(1, Number(work.attempts) || 1), last: work.last};
+      }
+    }
+    result.workHistory = Array.isArray(payload.workHistory) ? payload.workHistory.filter(w => w && /^(code|design)-[a-z0-9-]+$/i.test(w.id) && Number.isFinite(w.when) && Number.isFinite(w.score)).slice(-2000).map(w => ({id: w.id, kind: w.kind === 'code' ? 'code' : 'design', when: w.when, score: Math.max(0, Math.min(1, w.score)), passed: !!w.passed, assisted: !!w.assisted})) : Object.values(result.work).map(w => ({id: w.id, kind: w.kind, when: w.last, score: w.score, passed: w.passed, assisted: w.assisted}));
+    for (const [key, value] of Object.entries(payload.notes || {})) {
+      if (/^[a-z][a-z0-9-]{1,100}$/i.test(key) && typeof value === 'string') result.notes[key] = value.slice(0, 12000);
+    }
+    const s = payload.session;
+    if (s && Array.isArray(s.ids) && s.ids.length && s.ids.every(id => allowed.has(id)) && new Set(s.ids).size === s.ids.length && Number.isInteger(s.cursor) && s.cursor >= 0 && s.cursor <= s.ids.length) {
+      result.session = {ids: s.ids, cursor: s.cursor, mode: String(s.mode || 'daily'), started: Number(s.started) || Date.now(), answers: {}};
+      for (const [id, answer] of Object.entries(s.answers || {})) {
+        if (allowed.has(id) && answer && typeof answer.correct === 'boolean') result.session.answers[id] = {correct: answer.correct, assisted: !!answer.assisted, response: answer.response, confidence: answer.confidence === 'sure' ? 'sure' : 'unsure'};
+      }
+      result.session.orders = {};
+      for (const id of s.ids) {
+        const order = s.orders?.[id], q = questions.find(item => item.id === id);
+        if (q?.type === 'choice' && Array.isArray(order) && order.length === q.choices.length && new Set(order).size === order.length && order.every(n => Number.isInteger(n) && n >= 0 && n < order.length)) result.session.orders[id] = order;
+      }
+      if (s.draft && typeof s.draft === 'object') result.session.draft = {response: String(s.draft.response ?? ''), confidence: s.draft.confidence === 'sure' ? 'sure' : 'unsure', hint: !!s.draft.hint};
+    }
+    return result;
+  }
+  return {DAY, INTERVALS, dayKey, initial, grade, record, status, choiceOrder, matchesTrack, select, summary, recordWork, restore};
+});
+
+/* Original engineering questions. Each answer points back to its working lesson. */
+(function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.CoursePractice=api;})(typeof globalThis!=='undefined'?globalThis:this,function(){
+'use strict';
+const questions=[];
+function choice(id,chapter,lesson,skill,difficulty,prompt,answers,correct,explanation,hint){
+ questions.push({id:'dsa-'+id,chapter:'chapter-'+String(chapter).padStart(2,'0'),lesson,skill,difficulty,type:'choice',prompt,choices:answers.map(a=>({text:a[0],feedback:a[1]})),answer:correct,explanation,hint,minutes:difficulty===3?4:2});
+}
+function number(id,chapter,lesson,skill,difficulty,prompt,answer,explanation,hint,tolerance=0){
+ questions.push({id:'dsa-'+id,chapter:'chapter-'+String(chapter).padStart(2,'0'),lesson,skill,difficulty,type:'number',prompt,answer,tolerance,explanation,hint,minutes:difficulty===3?4:2});
+}
+number('pairs',1,'c01-count','複雜度與成本',1,'8 筆資料彼此比較一次，不比較自己，也不重複比較 (i, j) 與 (j, i)。共做幾次比較？',28,'第一筆配 7 筆，接著是 6、5、…、1，共 8 × 7 / 2 = 28。資料翻倍時工作量約成四倍。','把每筆資料可以配到的「後面幾筆」加起來。');
+choice('slice-cost',1,'c01-python-cost','複雜度與成本',2,'Python 逐一計算 sum(a[:i])，i 從 1 到 n。a 是長度 n 的 list。最壞時間成本是哪個？',[['O(n)','a[:i] 會複製 i 個元素，sum 也會逐個讀取。'],['O(n log n)','這段程式沒有每次把工作量減半的步驟。'],['O(n²)','每次切片與加總都花 O(i)，1 + 2 + … + n 是二次成本。']],2,'可改成 running_sum，每讀入一個值加一次，總時間降為 O(n)。','一行 Python 可以同時藏著切片與走訪。');
+number('prefix-range',2,'c02-prefix','區間與視窗',1,'a = [4, -2, 5, 1, -3, 6, 2]。用零起算的半開區間 [2, 5)，區間和是多少？',3,'[2, 5) 包含索引 2、3、4：5 + 1 - 3 = 3。前綴和公式是 prefix[5] - prefix[2]。','右邊界 5 不包含在區間內。');
+choice('negative-window',2,'c02-window','區間與視窗',2,'找總和至少 3 的最短子陣列。資料含負數 [1, -1, 3]。原本「總和不足就只向右擴張」的正數滑窗為何可能漏解？',[['負數離開左端時，總和反而增加','例如總和不足時移除 -1，可能立刻達標；單調條件已改變。'],['負數使前綴和無法計算','前綴和對負數仍可使用。'],['只能排序後再做滑窗','排序會改變連續子陣列的語意。']],0,'這類問題可用前綴和搭配單調佇列；選法前要確認收縮與擴張的方向能否保證答案。','觀察左端若是 -1，把它移出會發生什麼事。');
+number('prefix-count',3,'c03-prefix-hash','雜湊與歷史狀態',2,'[1, -1, 0] 有幾個非空連續子陣列，總和等於 0？',3,'三段是 [1, -1]、[0]、[1, -1, 0]。初始 freq[0] = 1 代表尚未讀取元素的前綴。','寫出前綴和 [0, 1, 0, 0]，找相同前綴的配對。');
+choice('prefix-query-order',3,'c03-checklist','雜湊與歷史狀態',2,'用前綴和字典計算和為 0 的非空子陣列。每次讀到新前綴，應該先做哪件事？',[['先把目前前綴次數加一，再查詢','這會把目前前綴與自己配對，誤算長度 0 的區間。'],['先查詢舊前綴次數，再加入目前前綴','查到的每個舊位置都比目前位置早，區間長度至少為 1。'],['把字典清空，再放目前前綴','清空會失去所有較早的候選區間。']],1,'字典在查詢時代表「目前位置以前」的前綴，查完才更新，才能維持這個不變量。','目前位置和自己配對時，區間長度是多少？');
+choice('reverse-next',4,'c04-reverse','指標與結構不變量',1,'反轉單向鏈結串列時，要執行 current.next = previous。這一步之前必須先保存什麼？',[['原本的 current.next','改線後原本下一個節點的入口會消失，所以先用 next_node 留住。'],['previous 的值','保存值無法找回尚未反轉的串列入口。'],['串列的長度','長度有助限制迴圈，但不能找回被覆寫的指標。']],0,'每輪保存 next_node，反轉一條邊，再讓 previous 與 current 前進。','哪一個指標會被這行賦值覆寫？');
+choice('cycle-identity',4,'c04-fast-slow','指標與結構不變量',2,'Floyd 快慢指標在一條值為 7 → 7 → 9 的無環串列上執行。判定相遇時應比較什麼？',[['兩個節點的數值','不同節點可以保存同樣的值，會造成誤判。'],['兩個指標是否指向同一個節點','環讓指標重新走到同一個節點，節點身分才是判準。'],['走過的數值是否出現過','重複數值在無環串列中也很常見。']],1,'Python 用 is 比較節點身分；若用值比較，重複資料會被當成環。','兩個人名字一樣，是否一定是同一個人？');
+number('next-warmer',5,'c05-monotonic-stack','堆疊與佇列',2,'數列 [2, 1, 2, 4, 3] 要找「下一個嚴格更大值」的距離。索引 0 的距離是多少？',3,'索引 2 的值也是 2，不符合嚴格更大。下一個更大值是索引 3 的 4，距離為 3。','嚴格更大使用 >，相等時不能結案。');
+choice('deque-expiry',5,'c05-monotonic-deque','堆疊與佇列',2,'滑動視窗最大值的 deque 存索引。新視窗左界變成 left，哪個清理條件正確？',[['從頭部移除 index < left 的索引','過期的索引已不在視窗，無論數值多大都必須移除。'],['從尾部移除所有 index > left 的索引','這些索引多半仍在視窗，移除會失去正確候選。'],['只存值，遇到相同值便全部刪掉','缺少索引會分不清哪個重複值已過期。']],0,'過期由頭部依索引清理；被新值支配的候選由尾部依值清理。兩種條件各有目的。','一個很大的值離開視窗後，還能繼續當答案嗎？');
+choice('bfs-discovery',6,'c06-graph-bfs','圖走訪與相依',2,'無權圖 BFS 中，A 同時連到 B、C，而 B、C 都連到 D。何時標記 D 已發現，能避免重複入列？',[['D 第一次入列時','B 發現 D 後就標記，C 再看到 D 時可以略過。'],['D 第一次出列後','在 D 出列前，B 與 C 都可能把它放入佇列。'],['所有節點出列後','這無法阻止同一節點被反覆加入。']],0,'入列時標記可使每個節點最多入列一次，距離也在第一次發現時確定。','B 與 C 可能都比 D 更早出列。');
+choice('topo-cycle',6,'c06-topological','圖走訪與相依',2,'Kahn 拓樸排序：圖有 7 個節點，處理完佇列只輸出 5 個，且所有邊與入度都建得正確。能得出什麼結論？',[['一定只是圖不連通','不連通的 DAG 仍可把所有零入度節點依序取完。'],['圖中存在有向環','剩下的節點互相依賴，沒有任何一個能降為零入度。'],['把剩下的節點接到答案尾端即可','這會輸出不滿足前置關係的順序。']],1,'Kahn 的完成條件是輸出節點數等於總節點數。未完成時應回報循環相依。','孤立節點的入度為 0，它會不會進入最初的佇列？');
+number('stream-kth',7,'c07-stream','候選與優先序',1,'串流依序收到 [4, 1, 8, 7, 8]，要回報第 3 大元素，重複值分別計數。答案是多少？',7,'降序為 [8, 8, 7, 4, 1]，第三個是 7。大小 3 的最小堆積保留 [7, 8, 8]，根就是答案。','題目問第 3 大元素，不是第 3 個不同的值。');
+choice('heap-tie',7,'c07-stable-priority','候選與優先序',2,'工作佇列希望優先權相同時保持加入順序，payload 物件也不能互相比較。堆積的鍵該如何設計？',[['(priority, sequence, payload)','遞增 sequence 打破平手，不必比較 payload。'],['(priority, payload)','優先權相同時會繼續比較 payload，可能報錯或違反先來先處理。'],['只放 payload，取出後再排序','堆積需要可比較的鍵，否則排序規則不明確。']],0,'把排序規則完整放進鍵；sequence 每加入一份工作就遞增。','優先權平手時，下一個比較欄位應代表什麼？');
+number('interval-choice',8,'c08-example-intervals','貪婪與反例',2,'半開區間 [1,4)、[2,3)、[3,5)、[4,6) 中，最多能選幾個彼此不重疊的區間？',2,'按結束時間選 [2,3)，接著可選 [3,5)。選 [1,4) 與 [4,6) 也有 2 個。','前一場結束時，下一場可以立刻開始。');
+choice('coin-counterexample',8,'c08-counterexamples','貪婪與反例',2,'面額 [1, 3, 4]，目標 6。每次拿最大的可用面額會發生什麼事？',[['拿 4、1、1，共 3 枚；最優解是 3、3，共 2 枚','這個小反例直接推翻最大面額優先的通用性。'],['一定拿到最優 2 枚','第一次拿 4 後只剩 2，必須再拿兩枚 1。'],['因為有 1 元，所以所有貪婪規則都正確','有 1 元保證可湊出金額，並未決定最少枚數。']],0,'當交換論證不成立時，用動態規劃比較不同最後一枚硬幣。','把貪婪真的走一次，再找另一種湊法。');
+number('lower-bound',9,'c09-boundary','二分與單調性',1,'有序陣列 [1, 3, 3, 7] 中，lower_bound(3) 回傳的零起算索引是多少？',1,'lower_bound 找第一個不小於 3 的位置，索引 1 即符合。','遇到等於 target 時，還要向左找邊界。');
+choice('capacity-monotone',9,'c09-answer-space','二分與單調性',2,'同一批貨按順序裝運，容量 C 能在 D 天內送完。下列哪個推論支持對容量做二分搜尋？',[['容量大於 C 時仍能在 D 天內送完','增加容量不會強迫多用一天，可行性由 False 單調變成 True。'],['容量小於 C 時必定無法送完','C 可能比最小可行容量大很多，這個推論不成立。'],['容量翻倍，運送天數一定減半','貨物不可拆分與順序限制會讓天數呈階梯變化。']],0,'二分搜尋依賴單調可行性，不需要天數隨容量線性變化。','沿用原本的裝運方案，較大的車有沒有裝不下的理由？');
+number('subset-sum',10,'c10-tree','搜尋與狀態復原',2,'從 1、2、3、4 各取最多一次，不同順序算同一組。總和為 5 的子集合有幾組？',2,'兩組為 {1,4} 與 {2,3}。每層只往更大的索引選，可避免把順序當成新答案。','從最小值 1 開始列出配對。');
+choice('backtrack-copy',10,'c10-undo','搜尋與狀態復原',2,'Python 回溯在答案達成時執行 answers.append(path)，之後又用 path.pop() 還原狀態。為何答案會跟著改變？',[['answers 存到同一個可變 list，應存 path.copy()','每個答案要保存當下快照，後續回溯才不會改到它。'],['應把所有 pop 移到整個搜尋結束後','這會讓不同分支共用尚未還原的路徑，連搜尋狀態都會出錯。'],['只要在每次遞迴前清空 answers','清空會丟掉先前找到的解，仍未建立 path 的獨立快照。']],0,'探索路徑重用一份 list 可以省空間；將完整解加入答案時，要建立獨立副本。','answers 裡的是值的快照，還是同一個 list 的參考？');
+choice('knapsack-direction',11,'c11-knapsack','動態規劃',2,'0/1 背包每件物品只能用一次，壓成一維 dp 後，容量迴圈為何要由大到小？',[['避免本輪剛更新的狀態再次使用同一件物品','倒序讀到的是上一輪狀態，每件物品只貢獻一次。'],['因為背包容量必須排序','容量是狀態索引，不是等待排序的物品。'],['正序與倒序永遠等價','正序可能形成同一件物品被重複選入的完全背包。']],0,'看 dp[c-weight] 的時間版本：0/1 背包需要上一件物品處理完的結果。','假設只有一件重 2、值 3 的物品，容量是 4。');
+number('coin-unreachable',11,'c11-tabulation','動態規劃',2,'面額只有 2 與 4，可用不限次。湊出 7 所需的最少枚數是多少？無解填 -1。',-1,'偶數面額的任何總和都是偶數，7 無解。DP 的不可達狀態要保留，不能當成 0 枚。','先看所有面額的公因數。');
+choice('test-boundary',12,'c12-validation','工程驗證',2,'lower_bound 的正常案例已通過。哪一組回歸案例最能抓住常見邊界錯誤？',[['空陣列、全相等、target 大於所有值','分別測空區間、第一個相等位置，以及答案為 n 的插入位置。'],['再測 100 次相同的正常輸入','重複同一條路徑不會增加邊界覆蓋。'],['只看執行時間，不比對回傳值','速度無法驗證索引是否正確。']],0,'讓每個案例對應一個容易出錯的決定，失敗時才能知道要檢查哪條不變量。','哪三種情況最容易讓 lo、hi 的邊界出錯？');
+choice('quadratic-budget',12,'c12-python-costs','工程驗證',2,'輸入上限是 200,000 筆。原解法每筆都用 x in list 掃描已看過的資料。哪個調整最直接減少重複工作？',[['用 set 保存已看過的鍵，平均每次查詢 O(1)','總查詢工作量可由 O(n²) 降為平均 O(n)，代價是額外 O(n) 空間。'],['每次先把已看過的 list 排序，再做二分搜尋','查詢雖然變快，每次重排仍會重做大量工作。'],['用 list.count(x) 代替 x in list','count 仍需走訪 list，甚至每次都必須掃到尾端。']],0,'先改資料結構與查詢方式，再量測實際輸入的時間和記憶體。','重複工作的來源是成員查詢，還是迴圈的寫法？');
+choice('difference-end',13,'c13-difference','進階資料結構',2,'零起算、閉區間 [l, r] 全部加 v，差分陣列要更新哪兩處？',[['diff[l] += v；diff[r + 1] -= v','從 l 開始生效，r 後面的第一格取消。尾端可配置哨兵。'],['diff[l] += v；diff[r] -= v','這會讓 r 自己漏掉加值。'],['diff[l - 1] += v；diff[r] -= v','左界與右界都偏移一格。']],0,'把更新想成一段持續作用：開始點打開，區間結束後一格關閉。','更新 [2,2] 時，哪一格應該得到 v？');
+choice('dijkstra-negative',13,'c13-dijkstra','進階資料結構',3,'有向邊 S→A=2、S→B=5、B→A=-4。把出堆積的節點立刻永久定案，A 會先得到 2。真正最短距離是多少，應怎麼改？',[['1；選可處理負邊的演算法，例如 Bellman–Ford','S→B→A 的成本為 1，負邊打破 Dijkstra 永久定案的條件。'],['2；第一次出堆積一定最佳','這個推論需要非負邊。'],['-4；取最小單條邊即可','路徑成本還要加上抵達 B 的 5。']],0,'決定最短路演算法前先看邊權條件；若存在可達負環，還需要回報最短值無下界。','把兩條 S 到 A 的路徑分別加總。');
+number('inversions',14,'c14-divide-conquer','排序與選擇',1,'[3, 1, 2] 有幾個逆序對？定義是 i < j 且 a[i] > a[j]。',2,'逆序對是 (3,1) 與 (3,2)。Merge sort 合併時可一次累加尚未取出的左半元素。','逐一比較左邊的值是否大於右邊。');
+choice('radix-stability',14,'c14-radix-sort','排序與選擇',2,'LSD radix sort 已依個位排序，接著依十位排序。第二輪為何需要穩定排序？',[['十位相同時，必須保留前一輪建立的個位順序','較高位決定大群組，較低位的順序要保留在群組內。'],['穩定排序永遠比不穩定排序快','穩定性描述平手元素的次序，與固定速度高低無直接關係。'],['否則數值會被改寫','排序不應修改數值，問題是相對次序。']],0,'多輪排序是在累積已建立的次序；破壞低位順序會使最後結果錯亂。','觀察 21、23、22 在十位相同時應如何排列。');
+number('factorial-zero',15,'c15-math','數學與組合',2,'100! 的十進位表示尾端有幾個 0？',24,'因數 2 足夠，計算因數 5 的數量：⌊100/5⌋ + ⌊100/25⌋ = 20 + 4 = 24。','25、50、75、100 各額外提供一個因數 5。');
+number('euclid',15,'c15-number-theory','數學與組合',1,'長度 84 與 30 的兩條線，想切成相同的整數長度且完全不剩。每段最長可以是多少？',6,'gcd(84,30)=gcd(30,24)=gcd(24,6)=6。','用輾轉相除法，直到餘數為 0。');
+choice('hash-collision',16,'c16-rolling-hash','字串與索引',2,'用 rolling hash 找重複片段，兩段的 hash 值相同。若要輸出完全正確的重複片段，下一步該做什麼？',[['比對兩段實際內容','Hash 可先篩候選；實際字元比較處理碰撞。'],['直接宣告兩段相同','有限範圍的 hash 可能碰撞。'],['直接宣告兩段不同','相同內容也一定會得到相同 hash。']],0,'先用 hash 排除大多數不匹配，再以內容比較確認候選；測試應刻意包含碰撞案例。','不同字串能不能映射到同一個有限整數？');
+number('kmp-prefix',16,'c16-string-matching','字串與索引',2,'KMP 模式字串 "abab" 的最後一格 prefix function 是多少？這裡求最長、但不等於整串的相同前綴與後綴長度。',2,'最長相同前後綴是 "ab"，長度為 2；整串長度 4 不算真前綴。','列出前綴 a、ab、aba，哪一個也出現在尾端？');
+number('reservoir-prob',17,'c17-reservoir','機率與取樣',2,'Reservoir sampling 保留 k=2 筆，串流最後共 10 筆。第 1 筆最終仍在樣本中的機率是多少？請填 0 到 1 的數字。',0.2,'均勻抽樣讓每一筆留下的機率都是 k/n = 2/10 = 0.2。它需要一路通過後續替換。','同樣的保留機率乘上 10 筆，期望留下幾筆？',1e-9);
+number('rejection-cost',17,'c17-rejection','機率與取樣',3,'rand7 均勻回傳 1 到 7。反覆抽樣，遇到 1 到 5 就回傳，遇到 6、7 就重抽。平均呼叫 rand7 幾次才得到一個結果？',1.4,'每次成功機率 p=5/7，幾何分布的期望次數為 1/p=7/5=1.4。','期望 E = 1 + (2/7)E。',1e-9);
+number('fenwick-steps',18,'c18-fenwick','區間資料結構',2,'Fenwick tree 查前綴和時，index 從 13 開始，每輪 index -= index & -index，直到 0。總共讀取幾格？',3,'依序讀取 13、12、8，共 3 格；每次清除最低位的 1。','把 13 寫成二進位 1101。');
+choice('compression-distance',18,'c18-compression','區間資料結構',2,'把座標 [10, 20, 1000] 壓成名次 [0, 1, 2]。哪項資訊保留下來？',[['大小順序與相等關係','排序、前綴統計可用名次；若計算距離或面積，還要保留原座標。'],['原本的幾何距離','10 到 20 與 20 到 1000 的距離差很多，但名次距離都為 1。'],['每兩點的差值','名次差值表示中間有多少個不同座標，不是數值差。']],0,'壓縮適合只依賴順序的查詢；計算區段長度時用原座標差。','原座標的兩段距離分別是多少？');
+number('mst-cost',19,'c19-mst','圖的連通與最短路',2,'無向圖邊為 A–B:1、B–C:2、A–C:5、C–D:3、B–D:7。最小生成樹的總權重是多少？',6,'選 A–B、B–C、C–D，總重 1+2+3=6，四個點全部連通且沒有環。','按邊重排序，加入不會形成環的邊。');
+choice('zero-one-queue',19,'c19-zero-one-bfs','圖的連通與最短路',2,'0–1 BFS 成功鬆弛一條權重為 0 的邊。下一個節點應放到 deque 哪裡？',[['頭部','距離沒有增加，應優先於多付 1 的候選處理。'],['尾部','權重 1 的候選才放尾部；全部放尾部會失去距離順序。'],['隨機位置','隨機位置無法維持所需的優先順序。']],0,'0 邊放頭、1 邊放尾，以 deque 維持兩層相鄰距離。','走免費通道，是否應排在需要多付一次費用的候選之後？');
+number('cross-product',20,'c20-orientation','幾何與事件順序',1,'A=(0,0)、B=(2,0)、C=(1,1)。向量 AB 與 AC 的二維叉積是多少？',2,'2×1 - 0×1 = 2，大於 0 表示 A→B→C 逆時針轉彎。','公式是 dx1×dy2 - dy1×dx2。');
+choice('half-open-events',20,'c20-sweep-line','幾何與事件順序',2,'統計半開預約區間 [start,end) 的同時使用量。同一時刻有一場結束、一場開始，哪個事件先處理？',[['先結束，再開始','結束時刻不屬於前一場，兩場不會因同時刻而重疊。'],['先開始，再結束','這會瞬間多算一場，可能把相接的預約誤當重疊。'],['不必定義順序','同時刻的先後會影響掃描時看到的最大值。']],0,'把端點定義落到事件排序上，才能保持模型與程式一致。','[1,2) 和 [2,3) 在時刻 2 是否重疊？');
+number('lru-evict',21,'c21-design','狀態系統設計',2,'LRU 容量 2。依序 put(1,A)、put(2,B)、get(1)、put(3,C)、get(2)。最後 get(2) 回傳什麼？未命中填 -1。',-1,'get(1) 把 1 更新成最近使用，put(3) 應淘汰較久未用的 2。','讀取命中也會改變 LRU 次序。');
+number('stream-median',21,'c21-data-stream','狀態系統設計',2,'串流依序收到 2、8、3、4，偶數筆時中位數取中間兩數平均。此時中位數是多少？',3.5,'排序後為 [2,3,4,8]，中位數 (3+4)/2=3.5。兩個堆積要保持大小最多差 1。','偶數個元素要讀兩個中間值。',1e-9);
+choice('take-game',22,'c22-game-theory','博弈與不變量',2,'每次可拿 1 到 3 顆，拿到最後一顆者獲勝。雙方都採最佳策略，輪到你且剩 12 顆，是什麼狀態？',[['必敗位置，因為 12 是 4 的倍數','你拿 k 顆後，對方拿 4-k 顆，持續把 4 的倍數留給你。'],['必勝，先拿 3 顆就好','留下 9 後，對方可拿 1，讓你面對 8。'],['由奇偶決定，12 是偶數所以必勝','這個規則的不變量是模 4，不是模 2。']],0,'從 0、1、2、3、4 顆逐步推，會看到必敗位置每隔 4 顆重複。','對手能讓你們兩次合計剛好拿掉幾顆？');
+number('minimax',22,'c22-minimax','博弈與不變量',2,'你先選左或右分支，接著對手選該分支的較小報酬。左分支 [3,5]，右分支 [2,9]。你能保證的最佳報酬是多少？',3,'對手使左分支得到 min(3,5)=3，右分支得到 min(2,9)=2；你選 max(3,2)=3。','先算對手各自會選什麼，再做你的選擇。');
+choice('lost-update',23,'c23-concurrency','協作與資料查詢',2,'兩個執行緒都讀到 counter=10，各自算 11 並寫回，最後只有 11。要讓兩次加一都生效，應保護哪一段？',[['整個讀取、加一、寫回步驟','這組操作要形成不可交錯的臨界區，或改用原子加法。'],['只保護讀取','兩個執行緒仍可能在各自讀完後覆蓋對方結果。'],['只在最後加 sleep','排程延遲不會建立正確的同步條件。']],0,'鎖需要保護共享狀態的不變量；只鎖其中一行仍可能發生遺失更新。','哪幾步合起來才代表一次完整加一？');
+choice('sql-having',23,'c23-database','協作與資料查詢',2,'要找「訂單總額超過 1000 的客戶」。資料需要 GROUP BY customer_id，總額條件應放在哪裡？',[['HAVING SUM(amount) > 1000','HAVING 在分組聚合後篩選客戶。'],['WHERE amount > 1000','這會先刪掉小額訂單，改變每個客戶的總額。'],['ORDER BY amount > 1000','排序不會完成所需的分組篩選。']],0,'WHERE 篩選原始列，HAVING 篩選聚合結果。多筆小訂單的合計也可能超過 1000。','一位客戶有三筆 400 的訂單，是否應被選中？');
+number('mitm-size',24,'c24-meet-in-middle','列舉與模擬',2,'40 個元素做子集合和，meet-in-the-middle 平分成兩邊。每一邊需要列舉多少個子集合（含空集合）？',1048576,'每邊 20 個元素，共 2^20 = 1,048,576 組；之後排序或查表配對兩邊。','每一個元素都有選或不選兩種可能。');
+choice('event-jump',24,'c24-simulation','列舉與模擬',2,'單機工作模擬，目前沒有等待工作，下一筆工作在時間 1,000,000 到達。要保留正確結果並加快模擬，該怎麼做？',[['把時間直接跳到下一個到達事件','空閒期間沒有狀態變化，逐格走沒有增加資訊。'],['每次只讓時間加 1','結果可能正確，但工作量與空閒時間長度綁在一起。'],['把工作到達時間改成 0','這會改變等待時間與排程語意。']],0,'事件模擬只處理會改變狀態的時刻，適合到達與完成時間稀疏的情境。','沒有工作時，哪些中間時刻會改變狀態？');
+choice('softmax-stable',25,'c25-softmax','AI 數值與排程',2,'對 logits [1000,1001,1002] 算 softmax，直接 exp 容易溢位。哪個轉換能保留結果並改善數值穩定性？',[['每項減去最大值 1002，再取 exp','共同平移會在分子分母抵消；最大的指數成為 exp(0)=1。'],['每項除以 1002','縮放會改變機率分布，相當於改變溫度。'],['把大於 1000 的值都截成 1000','截斷會丟失相對差距。']],0,'Online softmax 在最大值更新時，也必須把先前分母按新舊最大值差重新縮放。','把 exp(x-m) 的共同因子 exp(-m) 寫出來。');
+choice('nearest-tie',25,'c25-vector','AI 數值與排程',2,'查詢向量 (0,0)，候選索引 0:(1,1)、1:(0,2)、2:(2,0)。距離相同時取較小索引，Top-2 應回傳哪個？',[['[0,1]','平方距離為 2、4、4；第二名依索引順序取 1。'],['[1,2]','這兩個距離都是 4，比索引 0 的距離 2 更遠。'],['[0,2]','第二、三名平手時，題目指定較小索引優先。']],0,'Exact Top-K 可作為 ANN 召回率的基準；固定平手規則能讓實驗與回歸結果可重現。','先算平方距離，排序鍵為 (距離, 索引)。');
+return {course:'dsa',title:'演算法訓練',questions};
+});
+
+/* Offline implementation practice. Browser submissions execute in a disposable Worker. */
+(function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.CodeArena=api;})(typeof globalThis!=='undefined'?globalThis:this,function(){
+'use strict';
+const storageKey='dsa-code-arena-v1', challenges=[];
+let liveState=null;
+const t=(args,expected,label)=>({args,expected,label});
+function add(item){item.id='code-'+item.id;item.chapter='chapter-'+String(item.chapter).padStart(2,'0');item.tests.forEach(test=>{test.tolerance=item.id==='code-stable-softmax'?1e-9:0;});item.examples=item.tests.slice(0,2);challenges.push(item);}
+add({id:'lower-bound',title:'找出第一個合格位置',chapter:9,lesson:'c09-invariant',skill:'二分與單調性',level:'基礎',minutes:15,
+ prompt:'實作 solve(nums, target)，回傳第一個 nums[i] >= target 的索引；全部較小時回傳 nums.length。nums 已升序排列，允許重複與空陣列。',
+ constraints:'0 ≤ n ≤ 100,000。目標 O(log n) 時間、O(1) 空間。回傳零起算索引。',
+ starter:'function solve(nums, target) {\n  // 維持半開區間 [lo, hi)\n  return 0;\n}',
+ hints:['區間外的不變量：lo 左邊都太小，hi 右邊（含 hi）都夠大。','nums[mid] < target 時 lo = mid + 1；其餘情況 hi = mid。'],
+ solution:'function solve(nums, target) {\n  let lo = 0, hi = nums.length;\n  while (lo < hi) {\n    const mid = lo + Math.floor((hi - lo) / 2);\n    if (nums[mid] < target) lo = mid + 1;\n    else hi = mid;\n  }\n  return lo;\n}',
+ python:'def solve(nums, target):\n    lo, hi = 0, len(nums)\n    while lo < hi:\n        mid = lo + (hi - lo) // 2\n        if nums[mid] < target:\n            lo = mid + 1\n        else:\n            hi = mid\n    return lo\n',
+ pythonStarter:'def solve(nums, target):\n    # 回傳第一個不小於 target 的索引\n    return 0\n',
+ explanation:'每輪排除不可能的半邊；相等時保留 mid，繼續尋找最左位置。hi 從 n 開始，答案自然可以是 n。',
+ tests:[t([[1,3,3,7],3],1,'重複值的左界'),t([[],5],0,'空輸入'),t([[1,2,3],4],3,'答案在尾端之外'),t([[3,3,3],3],0,'全部相等'),t([[-5,-2,0],-3],1,'負數'),t([[4],4],0,'單一命中'),t([[4],5],1,'單一未命中'),t([Array.from({length:1000},(_,i)=>i*2),999],500,'較長序列')]});
+add({id:'unique-window',title:'不重複的最長片段',chapter:3,lesson:'c03-unique-window',skill:'雜湊與歷史狀態',level:'基礎',minutes:20,
+ prompt:'實作 solve(text)，回傳不含重複字元的最長連續片段長度。每個 Unicode code point 算一個字元，JavaScript 可先用 Array.from(text)。',
+ constraints:'0 ≤ 字元數 ≤ 100,000。目標 O(n) 時間；以字元數計算長度。',
+ starter:'function solve(text) {\n  const chars = Array.from(text);\n  return 0;\n}',
+ hints:['保存每個字元上次出現的索引。','遇到重複字元，left = Math.max(left, lastIndex + 1)，避免左界倒退。'],
+ solution:'function solve(text) {\n  const chars = Array.from(text), last = new Map();\n  let left = 0, best = 0;\n  chars.forEach((ch, right) => {\n    if (last.has(ch)) left = Math.max(left, last.get(ch) + 1);\n    last.set(ch, right);\n    best = Math.max(best, right - left + 1);\n  });\n  return best;\n}',
+ python:'def solve(text):\n    last = {}\n    left = best = 0\n    for right, ch in enumerate(text):\n        if ch in last:\n            left = max(left, last[ch] + 1)\n        last[ch] = right\n        best = max(best, right - left + 1)\n    return best\n',
+ pythonStarter:'def solve(text):\n    return 0\n',
+ explanation:'left 只往右移。上次出現的位置若已在視窗外，不能把 left 拉回去。Unicode 以 code point 遍歷，才能使中文與 emoji 的長度一致。',
+ tests:[t(['abcabcbb'],3,'重複片段'),t(['abba'],2,'左界不可倒退'),t([''],0,'空字串'),t(['aaaa'],1,'全部相同'),t(['pwwkew'],3,'片段必須連續'),t(['你好世你好'],3,'中文字元'),t(['😀a😀b'],3,'Unicode code point'),t(['abcdef'],6,'全部不同')]});
+add({id:'prefix-count',title:'把所有達標區間算進來',chapter:3,lesson:'c03-prefix-hash',skill:'雜湊與歷史狀態',level:'基礎',minutes:20,
+ prompt:'實作 solve(nums, target)，回傳總和等於 target 的非空連續子陣列數量。nums 可包含負數與 0。',
+ constraints:'0 ≤ n ≤ 100,000；所有整數與答案在 Number 安全範圍內。目標 O(n) 平均時間。',
+ starter:'function solve(nums, target) {\n  // prefix 與歷史出現次數\n  return 0;\n}',
+ hints:['目前前綴為 s，需要找幾個舊前綴等於 s - target。','初始 freq[0] = 1。先查詢，再把目前前綴加入字典。'],
+ solution:'function solve(nums, target) {\n  const freq = new Map([[0, 1]]);\n  let prefix = 0, count = 0;\n  for (const value of nums) {\n    prefix += value;\n    count += freq.get(prefix - target) || 0;\n    freq.set(prefix, (freq.get(prefix) || 0) + 1);\n  }\n  return count;\n}',
+ python:'def solve(nums, target):\n    freq = {0: 1}\n    prefix = count = 0\n    for value in nums:\n        prefix += value\n        count += freq.get(prefix - target, 0)\n        freq[prefix] = freq.get(prefix, 0) + 1\n    return count\n',
+ pythonStarter:'def solve(nums, target):\n    return 0\n',
+ explanation:'相同前綴可以出現多次，每個位置都代表不同區間起點，所以字典存次數而非布林值。',
+ tests:[t([[1,1,1],2],2,'相同值不同起點'),t([[1,-1,0],0],3,'負數與零'),t([[],0],0,'不計空區間'),t([[0,0,0],0],6,'所有前綴相同'),t([[-2,-1,-2],-3],2,'負目標'),t([[3],3],1,'從索引零開始'),t([[1,2,3],7],0,'無解'),t([[2,-2,2,-2],0],4,'交替前綴')]});
+add({id:'brackets',title:'找出不合法的括號',chapter:5,lesson:'c05-brackets',skill:'堆疊與佇列',level:'基礎',minutes:15,
+ prompt:'實作 solve(text)，判斷只包含 ()[]{} 的字串是否正確配對，回傳 true 或 false。空字串視為合法。',
+ constraints:'0 ≤ n ≤ 100,000。目標 O(n) 時間、O(n) 最壞空間。',
+ starter:'function solve(text) {\n  const stack = [];\n  return false;\n}',
+ hints:['右括號必須對應最近尚未配對的左括號。','處理完所有字元後，堆疊也必須為空。'],
+ solution:'function solve(text) {\n  const stack = [], match = {")":"(", "]":"[", "}":"{"};\n  for (const ch of text) {\n    if ("([{".includes(ch)) stack.push(ch);\n    else if (stack.pop() !== match[ch]) return false;\n  }\n  return stack.length === 0;\n}',
+ python:'def solve(text):\n    stack = []\n    match = {")": "(", "]": "[", "}": "{"}\n    for ch in text:\n        if ch in "([{":\n            stack.append(ch)\n        elif not stack or stack.pop() != match[ch]:\n            return False\n    return not stack\n',
+ pythonStarter:'def solve(text):\n    return False\n',
+ explanation:'每次讀到右括號就結束最近的一層；只比較數量會漏掉交錯的 ([)]。',
+ tests:[t(['([]{})'],true,'巢狀配對'),t(['([)]'],false,'交錯配對'),t([''],true,'空字串'),t(['('],false,'未結束'),t([')'],false,'沒有開頭'),t(['()[]{}'],true,'連續群組'),t(['{[()]}'],true,'多層'),t(['((())'],false,'剩餘開括號')]});
+add({id:'bfs-distance',title:'配送路線最少幾站',chapter:6,lesson:'c06-graph-bfs',skill:'圖走訪與相依',level:'進階',minutes:25,
+ prompt:'實作 solve(n, edges, start)，在 n 個節點（0 到 n-1）的無向、無權圖中，回傳 start 到各節點的最少邊數陣列。無法抵達填 -1。',
+ constraints:'1 ≤ n ≤ 10,000。edges 是 [u,v] 陣列，可有重複邊與自環。目標 O(V+E)；避免反覆 shift 大陣列。',
+ starter:'function solve(n, edges, start) {\n  const distance = Array(n).fill(-1);\n  return distance;\n}',
+ hints:['建好兩個方向的鄰接表。第一次入列時設定距離。','用 head 索引向前讀 queue，不需要把整個陣列向左搬。'],
+ solution:'function solve(n, edges, start) {\n  const graph = Array.from({length:n}, () => []);\n  for (const [u,v] of edges) { graph[u].push(v); graph[v].push(u); }\n  const distance = Array(n).fill(-1), queue = [start];\n  distance[start] = 0;\n  for (let head=0; head<queue.length; head++) {\n    const u = queue[head];\n    for (const v of graph[u]) if (distance[v] === -1) {\n      distance[v] = distance[u] + 1; queue.push(v);\n    }\n  }\n  return distance;\n}',
+ python:'from collections import deque\n\ndef solve(n, edges, start):\n    graph = [[] for _ in range(n)]\n    for u, v in edges:\n        graph[u].append(v)\n        graph[v].append(u)\n    distance = [-1] * n\n    distance[start] = 0\n    queue = deque([start])\n    while queue:\n        u = queue.popleft()\n        for v in graph[u]:\n            if distance[v] == -1:\n                distance[v] = distance[u] + 1\n                queue.append(v)\n    return distance\n',
+ pythonStarter:'def solve(n, edges, start):\n    return [-1] * n\n',
+ explanation:'FIFO 讓距離逐層增加。入列時標記，重複邊與環就不會讓節點重複工作。',
+ tests:[t([4,[[0,1],[0,2],[2,3]],0],[0,1,1,2],'分支路線'),t([3,[[0,1]],0],[0,1,-1],'無法抵達'),t([1,[],0],[0],'只有起點'),t([3,[[0,1],[1,2],[2,0]],2],[1,1,0],'環'),t([3,[[0,1],[0,1],[1,1]],0],[0,1,-1],'重邊與自環'),t([4,[[0,1],[1,2],[2,3]],3],[3,2,1,0],'反向走訪'),t([4,[],2],[-1,-1,0,-1],'孤立起點'),t([5,[[0,1],[0,2],[1,3],[2,3],[3,4]],0],[0,1,1,2,3],'同一節點多條來路')]});
+add({id:'coin-change',title:'最少硬幣與不可達狀態',chapter:11,lesson:'c11-tabulation',skill:'動態規劃',level:'進階',minutes:25,
+ prompt:'實作 solve(coins, amount)，每種正整數面額可用不限次，回傳湊出 amount 的最少枚數。無解回傳 -1；amount 為 0 時回傳 0。',
+ constraints:'0 ≤ amount ≤ 10,000；0 ≤ 面額數 ≤ 30。可有重複面額。目標 O(amount × 面額數)。',
+ starter:'function solve(coins, amount) {\n  return -1;\n}',
+ hints:['dp[s] 表示湊出金額 s 最少幾枚，初始化 dp[0]=0。','不可達可用 Infinity。每種硬幣嘗試 dp[s-coin]+1。'],
+ solution:'function solve(coins, amount) {\n  const dp = Array(amount + 1).fill(Infinity); dp[0] = 0;\n  for (let s=1; s<=amount; s++) {\n    for (const coin of coins) if (coin<=s) dp[s] = Math.min(dp[s], dp[s-coin]+1);\n  }\n  return Number.isFinite(dp[amount]) ? dp[amount] : -1;\n}',
+ python:'def solve(coins, amount):\n    dp = [float("inf")] * (amount + 1)\n    dp[0] = 0\n    for s in range(1, amount + 1):\n        for coin in coins:\n            if coin <= s:\n                dp[s] = min(dp[s], dp[s-coin] + 1)\n    return dp[amount] if dp[amount] != float("inf") else -1\n',
+ pythonStarter:'def solve(coins, amount):\n    return -1\n',
+ explanation:'比較所有可能的最後一枚，而不是先選最大面額。不可達狀態要一路傳遞，不能用 0 代替。',
+ tests:[t([[1,3,4],6],2,'貪婪的反例'),t([[2],3],-1,'無解'),t([[2,4],0],0,'零金額'),t([[],7],-1,'沒有面額'),t([[5],10],2,'可重複使用'),t([[1,1,3],4],2,'重複面額'),t([[7,2,3],12],3,'多種組合'),t([[4,6],7],-1,'不可達金額')]});
+add({id:'top-frequency',title:'熱門項目的固定平手規則',chapter:7,lesson:'c07-topk',skill:'候選與優先序',level:'進階',minutes:20,
+ prompt:'實作 solve(nums, k)，回傳出現次數最多的 k 個不同整數。次數由高到低；次數相同時數值由小到大。k 超過不同值數量時全部回傳。',
+ constraints:'0 ≤ n ≤ 100,000，0 ≤ k ≤ 100,000。先做計數，再處理不同鍵。可用排序 O(n + u log u)。',
+ starter:'function solve(nums, k) {\n  return [];\n}',
+ hints:['字典的鍵是數值，值是次數。','排序比較器先比較次數差，再比較鍵值差。不要使用字串排序。'],
+ solution:'function solve(nums, k) {\n  const counts = new Map();\n  for (const x of nums) counts.set(x, (counts.get(x)||0)+1);\n  return [...counts.keys()].sort((a,b)=>counts.get(b)-counts.get(a)||a-b).slice(0,k);\n}',
+ python:'from collections import Counter\n\ndef solve(nums, k):\n    counts = Counter(nums)\n    return sorted(counts, key=lambda x: (-counts[x], x))[:k]\n',
+ pythonStarter:'def solve(nums, k):\n    return []\n',
+ explanation:'固定平手規則讓輸出可重現。若 u 很大且 k 很小，可再改成大小 k 的堆積。',
+ tests:[t([[1,1,1,2,2,3],2],[1,2],'依次數'),t([[3,2,1],2],[1,2],'同頻率'),t([[],3],[],'空輸入'),t([[1,2],0],[],'不取項目'),t([[-1,-1,2,2],2],[-1,2],'負數平手'),t([[10,2,10,2],9],[2,10],'數值排序'),t([[4,4,4],3],[4],'不同值不足'),t([[2,3,3,4,4,1],3],[3,4,1],'跨頻率平手')]});
+add({id:'merge-intervals',title:'合併維護時段',chapter:13,lesson:'c13-intervals',skill:'區間與視窗',level:'基礎',minutes:20,
+ prompt:'實作 solve(intervals)，合併所有重疊或相接的區間，依起點由小到大回傳。每段為 [start,end]，start ≤ end；相接的 [1,3] 與 [3,5] 要合成 [1,5]。',
+ constraints:'0 ≤ n ≤ 100,000。目標 O(n log n) 時間。不要依賴輸入原本的順序。',
+ starter:'function solve(intervals) {\n  return [];\n}',
+ hints:['先按起點排序。','新起點不超過上一段終點，就擴張終點為兩者最大值。'],
+ solution:'function solve(intervals) {\n  const ordered = intervals.map(x=>x.slice()).sort((a,b)=>a[0]-b[0]||a[1]-b[1]), result=[];\n  for (const [start,end] of ordered) {\n    const last=result[result.length-1];\n    if (last && start<=last[1]) last[1]=Math.max(last[1],end);\n    else result.push([start,end]);\n  }\n  return result;\n}',
+ python:'def solve(intervals):\n    result = []\n    for start, end in sorted(intervals):\n        if result and start <= result[-1][1]:\n            result[-1][1] = max(result[-1][1], end)\n        else:\n            result.append([start, end])\n    return result\n',
+ pythonStarter:'def solve(intervals):\n    return []\n',
+ explanation:'起點已排序時，只需要與答案尾端比較。被包含的區間不應把終點縮小。',
+ tests:[t([[[1,3],[2,6],[8,10]]],[[1,6],[8,10]],'重疊'),t([[[1,3],[3,5]]],[[1,5]],'相接'),t([[]],[],'空輸入'),t([[[2,3],[1,10],[4,5]]],[[1,10]],'完全包含'),t([[[5,7],[1,2]]],[[1,2],[5,7]],'輸入未排序'),t([[[-3,0],[-1,2]]],[[-3,2]],'負端點'),t([[[1,1],[1,2]]],[[1,2]],'零長度'),t([[[1,2],[1,2]]],[[1,2]],'重複區間')]});
+add({id:'window-max',title:'即時視窗最大值',chapter:5,lesson:'c05-monotonic-deque',skill:'堆疊與佇列',level:'進階',minutes:30,
+ prompt:'實作 solve(nums, k)，回傳每個連續長度 k 視窗的最大值。若 nums 為空或 k 大於 n，回傳空陣列。',
+ constraints:'0 ≤ n ≤ 100,000，1 ≤ k ≤ 100,000。目標 O(n) 時間。deque 保存索引。',
+ starter:'function solve(nums, k) {\n  return [];\n}',
+ hints:['索引過期由頭部清理；數值被新元素支配由尾部清理。','只要 i >= k-1，就能輸出 deque 頭部對應的值。'],
+ solution:'function solve(nums, k) {\n  const deque=[], result=[]; let head=0;\n  for(let i=0;i<nums.length;i++){\n    while(head<deque.length && deque[head]<=i-k) head++;\n    while(deque.length>head && nums[deque[deque.length-1]]<=nums[i]) deque.pop();\n    deque.push(i);\n    if(i>=k-1) result.push(nums[deque[head]]);\n  }\n  return result;\n}',
+ python:'from collections import deque\n\ndef solve(nums, k):\n    q = deque()\n    result = []\n    for i, x in enumerate(nums):\n        while q and q[0] <= i-k:\n            q.popleft()\n        while q and nums[q[-1]] <= x:\n            q.pop()\n        q.append(i)\n        if i >= k-1:\n            result.append(nums[q[0]])\n    return result\n',
+ pythonStarter:'def solve(nums, k):\n    return []\n',
+ explanation:'每個索引最多入列與出列各一次，所以巢狀 while 的總工作量仍為 O(n)。',
+ tests:[t([[1,3,-1,-3,5,3,6,7],3],[3,3,5,5,6,7],'一般滑動'),t([[9,8,7,6],2],[9,8,7],'最大值到期'),t([[],1],[],'空輸入'),t([[2,2,2],2],[2,2],'相同值'),t([[-5,-1,-3],2],[-1,-1],'負數'),t([[1,2,3],1],[1,2,3],'長度一'),t([[1,2],3],[],'視窗大於資料'),t([[1,2,3],3],[3],'完整視窗')]});
+add({id:'union-find',title:'連線後能否互通',chapter:13,lesson:'c13-union-find',skill:'進階資料結構',level:'進階',minutes:25,
+ prompt:'實作 solve(n, operations)。操作 ["union",a,b] 連接兩組；["same",a,b] 查詢是否同組。回傳每次 same 的布林值陣列。',
+ constraints:'0 ≤ 節點編號 < n；1 ≤ n ≤ 100,000。用路徑壓縮與按大小合併。',
+ starter:'function solve(n, operations) {\n  return [];\n}',
+ hints:['每個節點的 parent 初始指向自己。','union 合併的是兩個根，same 比較 find(a) 與 find(b)。'],
+ solution:'function solve(n, operations) {\n  const parent=Array.from({length:n},(_,i)=>i), size=Array(n).fill(1), result=[];\n  function find(x){while(parent[x]!==x){parent[x]=parent[parent[x]];x=parent[x];}return x;}\n  for(const [op,a,b] of operations){\n    let ra=find(a), rb=find(b);\n    if(op==="same") result.push(ra===rb);\n    else if(ra!==rb){if(size[ra]<size[rb]) [ra,rb]=[rb,ra];parent[rb]=ra;size[ra]+=size[rb];}\n  }\n  return result;\n}',
+ python:'def solve(n, operations):\n    parent = list(range(n))\n    size = [1] * n\n    def find(x):\n        while parent[x] != x:\n            parent[x] = parent[parent[x]]\n            x = parent[x]\n        return x\n    result = []\n    for op, a, b in operations:\n        ra, rb = find(a), find(b)\n        if op == "same":\n            result.append(ra == rb)\n        elif ra != rb:\n            if size[ra] < size[rb]:\n                ra, rb = rb, ra\n            parent[rb] = ra\n            size[ra] += size[rb]\n    return result\n',
+ pythonStarter:'def solve(n, operations):\n    return []\n',
+ explanation:'連通關係具有遞移性。union 連接代表節點，find 壓縮路徑使後續查詢更短。',
+ tests:[t([3,[['union',0,1],['same',0,1],['same',0,2]]],[true,false],'基本連通'),t([4,[['union',0,1],['union',1,2],['same',0,2]]],[true],'遞移連通'),t([1,[['same',0,0]]],[true],'自己與自己'),t([3,[]],[],'沒有查詢'),t([2,[['union',0,1],['union',0,1],['same',1,0]]],[true],'重複連接'),t([4,[['union',0,1],['union',2,3],['same',1,3],['union',1,2],['same',0,3]]],[false,true],'合併兩群'),t([2,[['same',0,1]]],[false],'尚未連接'),t([3,[['union',2,2],['same',1,2]]],[false],'自我連接')]});
+add({id:'lru-cache',title:'專題：實作 LRU 快取',chapter:21,lesson:'c21-design',skill:'狀態系統設計',level:'專題',minutes:40,
+ prompt:'實作 solve(capacity, operations)。["put",key,value] 寫入或更新並設為最近使用；["get",key] 回傳值並更新最近使用，未命中回傳 -1。只回傳所有 get 的結果。',
+ constraints:'0 ≤ capacity ≤ 10,000；鍵和值是整數。目標 get/put 平均 O(1)。JavaScript Map 保留插入順序。',
+ starter:'function solve(capacity, operations) {\n  const cache = new Map();\n  return [];\n}',
+ hints:['命中或更新時，先刪掉舊鍵再放回尾端。','容量超過上限就淘汰最早的鍵。capacity=0 時每次 put 都應被淘汰。'],
+ solution:'function solve(capacity, operations) {\n  const cache=new Map(), result=[];\n  for(const [op,key,value] of operations){\n    if(op==="get"){\n      if(!cache.has(key)){result.push(-1);continue;}\n      const found=cache.get(key);cache.delete(key);cache.set(key,found);result.push(found);\n    }else{\n      cache.delete(key);cache.set(key,value);\n      if(cache.size>capacity) cache.delete(cache.keys().next().value);\n    }\n  }\n  return result;\n}',
+ python:'from collections import OrderedDict\n\ndef solve(capacity, operations):\n    cache = OrderedDict()\n    result = []\n    for op, key, *rest in operations:\n        if op == "get":\n            if key not in cache:\n                result.append(-1)\n                continue\n            cache.move_to_end(key)\n            result.append(cache[key])\n        else:\n            cache[key] = rest[0]\n            cache.move_to_end(key)\n            if len(cache) > capacity:\n                cache.popitem(last=False)\n    return result\n',
+ pythonStarter:'def solve(capacity, operations):\n    return []\n',
+ explanation:'查詢與淘汰需要兩種能力：依鍵直接找到資料，以及維持最近使用次序。也可用雜湊表加雙向鏈結串列實作。',
+ tests:[t([2,[['put',1,10],['put',2,20],['get',1],['put',3,30],['get',2],['get',3]]],[10,-1,30],'讀取改變淘汰次序'),t([0,[['put',1,10],['get',1]]],[-1],'零容量'),t([1,[['put',1,0],['get',1]]],[0],'值為零'),t([2,[['put',1,10],['put',2,20],['put',1,15],['put',3,30],['get',1],['get',2]]],[15,-1],'更新既有鍵'),t([2,[['get',9],['get',0]]],[-1,-1],'未命中'),t([1,[['put',1,1],['put',2,2],['get',1],['get',2]]],[-1,2],'容量一'),t([3,[]],[],'沒有操作'),t([2,[['put',-1,7],['put',0,8],['get',-1],['put',2,9],['get',0]]],[7,-1],'負鍵與零鍵')]});
+add({id:'rate-limiter',title:'專題：精確滑動窗限流',chapter:24,lesson:'c24-simulation',skill:'狀態系統設計',level:'專題',minutes:35,
+ prompt:'實作 solve(times, limit, window)。請求時間非遞減，每次只計算已接受的請求。時間 t 的有效區間為 (t-window,t]；區間內已接受數量小於 limit 才接受，回傳布林陣列。',
+ constraints:'0 ≤ 請求數 ≤ 100,000；limit ≥ 0、window > 0。相同時間的請求依輸入順序判斷。目標 O(n)。',
+ starter:'function solve(times, limit, window) {\n  return [];\n}',
+ hints:['保存已接受請求的時間，拒絕的請求不要加入。','先移除 time <= t-window 的過期項目，再檢查剩餘數量。'],
+ solution:'function solve(times, limit, window) {\n  const accepted=[], result=[];let head=0;\n  for(const time of times){\n    while(head<accepted.length && accepted[head]<=time-window) head++;\n    const allowed=accepted.length-head<limit;\n    result.push(allowed);if(allowed) accepted.push(time);\n  }\n  return result;\n}',
+ python:'from collections import deque\n\ndef solve(times, limit, window):\n    accepted = deque()\n    result = []\n    for time in times:\n        while accepted and accepted[0] <= time-window:\n            accepted.popleft()\n        allowed = len(accepted) < limit\n        result.append(allowed)\n        if allowed:\n            accepted.append(time)\n    return result\n',
+ pythonStarter:'def solve(times, limit, window):\n    return []\n',
+ explanation:'端點定義決定何時釋放容量。拒絕不占用額度，否則流量越大反而可能延長封鎖。',
+ tests:[t([[0,1,2,10],2,10],[true,true,false,true],'拒絕與到期'),t([[5,5,5],2,10],[true,true,false],'相同時間'),t([[],2,10],[],'沒有請求'),t([[0,10,20],1,10],[true,true,true],'恰好到期'),t([[0,9,10],1,10],[true,false,true],'拒絕不占額度'),t([[1,2,3],0,10],[false,false,false],'零額度'),t([[0,1,100],2,5],[true,true,true],'長時間空閒'),t([[0,0,4,5,5],2,5],[true,true,false,true,true],'同時過期多項')]});
+add({id:'stable-softmax',title:'AI：數值穩定的 Softmax',chapter:25,lesson:'c25-softmax',skill:'AI 數值與排程',level:'進階',minutes:25,
+ prompt:'實作 solve(scores)，回傳 softmax 機率陣列。scores 可有很大的正負值；空輸入回傳 []。評測接受每項絕對誤差不超過 1e-9。',
+ constraints:'0 ≤ n ≤ 100,000；scores 是有限數字。目標 O(n) 時間。',
+ starter:'function solve(scores) {\n  return [];\n}',
+ hints:['找最大值 m，計算 exp(x-m)。','除以所有 exp(x-m) 的總和。至少最大值那項為 1，分母不會變成零。'],
+ solution:'function solve(scores) {\n  if(!scores.length) return [];\n  let maximum=-Infinity;\n  for(const x of scores) maximum=Math.max(maximum,x);\n  const values=scores.map(x=>Math.exp(x-maximum));\n  const total=values.reduce((sum,x)=>sum+x,0);\n  return values.map(x=>x/total);\n}',
+ python:'import math\n\ndef solve(scores):\n    if not scores:\n        return []\n    maximum = max(scores)\n    values = [math.exp(x-maximum) for x in scores]\n    total = sum(values)\n    return [x/total for x in values]\n',
+ pythonStarter:'def solve(scores):\n    return []\n',
+ explanation:'共同減去最大值後，相對差距不變。測試同時包含巨大值、全相等與大幅負值，確保結果有限且總和接近 1。',
+ tests:[t([[0,0]],[0.5,0.5],'同分'),t([[1000,1001]],[0.2689414213699951,0.7310585786300049],'巨大正值'),t([[]],[],'空輸入'),t([[-1000,-999]],[0.2689414213699951,0.7310585786300049],'巨大負值'),t([[7]],[1],'單一項'),t([[10000,-10000]],[1,0],'極大差距'),t([[1,2,3]],[0.09003057317038046,0.24472847105479764,0.6652409557748218],'一般分布'),t([[5,5,5]],[1/3,1/3,1/3],'三項平手')]});
+add({id:'nearest-k',title:'AI：向量檢索的精確基準',chapter:25,lesson:'c25-vector',skill:'AI 數值與排程',level:'進階',minutes:25,
+ prompt:'實作 solve(points, query, k)，使用平方歐氏距離回傳最近 k 個點的索引。每個點與 query 維度相同；距離平手時較小索引在前。',
+ constraints:'0 ≤ n ≤ 10,000；維度 1 到 64，0 ≤ k ≤ n。目標 O(nd+n log n)。距離無須開根號。',
+ starter:'function solve(points, query, k) {\n  return [];\n}',
+ hints:['逐維加總 (point[d]-query[d])²。','依 (距離, 原索引) 排序；回傳的是索引，不是向量本身。'],
+ solution:'function solve(points, query, k) {\n  return points.map((point,index)=>({index,distance:point.reduce((sum,x,d)=>sum+(x-query[d])**2,0)}))\n    .sort((a,b)=>a.distance-b.distance||a.index-b.index).slice(0,k).map(x=>x.index);\n}',
+ python:'def solve(points, query, k):\n    ranked = []\n    for index, point in enumerate(points):\n        distance = sum((x-y)**2 for x, y in zip(point, query))\n        ranked.append((distance, index))\n    return [index for _, index in sorted(ranked)[:k]]\n',
+ pythonStarter:'def solve(points, query, k):\n    return []\n',
+ explanation:'精確排序提供可驗證的答案。評估近似索引時，可以用這個結果計算 Recall@K，再比較延遲與記憶體。',
+ tests:[t([[[1,1],[0,2],[2,0]],[0,0],2],[0,1],'距離與平手'),t([[[5],[1],[3]],[2],2],[1,2],'一維'),t([[],[0,0],0],[],'空索引'),t([[[1,2]],[1,2],0],[],'不取結果'),t([[[0,0],[0,0]],[0,0],2],[0,1],'重複向量'),t([[[-1,0],[2,0],[0,0]],[0,0],3],[2,0,1],'負座標'),t([[[1,0,0],[0,1,0],[0,0,1]],[0,0,1],1],[2],'三維'),t([[[0],[10],[20]],[19],2],[2,1],'查詢不在原點')]});
+add({id:'token-scheduler',title:'AI：公平的 Token 排程',chapter:25,lesson:'c25-schedule',skill:'AI 數值與排程',level:'專題',minutes:35,
+ prompt:'實作 solve(lengths, budget)，回傳每輪產生 token 的請求索引陣列。初始依索引排隊，長度 0 的請求略過；每輪從隊首取最多 budget 個「不同的活躍請求」，各產生一個 token，未完成者依序排回尾端。',
+ constraints:'0 ≤ 請求數 ≤ 100；0 ≤ 每個長度 ≤ 100；budget ≥ 1。每輪的處理數在該輪開始時決定，避免同一請求在同一輪重複取 token。',
+ starter:'function solve(lengths, budget) {\n  return [];\n}',
+ hints:['每輪 take = min(budget, 本輪開始時的 queue.length)。','出隊後減少剩餘長度，只有還沒完成的請求才排回。'],
+ solution:'function solve(lengths, budget) {\n  const remaining=lengths.slice(), queue=remaining.map((n,i)=>n>0?i:-1).filter(i=>i>=0), rounds=[];\n  while(queue.length){\n    const take=Math.min(budget,queue.length), batch=[];\n    for(let j=0;j<take;j++){\n      const id=queue.shift();batch.push(id);remaining[id]--;\n      if(remaining[id]>0) queue.push(id);\n    }\n    rounds.push(batch);\n  }\n  return rounds;\n}',
+ python:'from collections import deque\n\ndef solve(lengths, budget):\n    remaining = list(lengths)\n    queue = deque(i for i, n in enumerate(remaining) if n > 0)\n    rounds = []\n    while queue:\n        take = min(budget, len(queue))\n        batch = []\n        for _ in range(take):\n            index = queue.popleft()\n            batch.append(index)\n            remaining[index] -= 1\n            if remaining[index] > 0:\n                queue.append(index)\n        rounds.append(batch)\n    return rounds\n',
+ pythonStarter:'def solve(lengths, budget):\n    return []\n',
+ explanation:'先固定本輪的人數，再回填佇列；這樣短請求會及早離開，長請求也有固定的服務機會。把 budget、總 token 與每輪等待拆開觀察。',
+ tests:[t([[2,1,3],2],[[0,1],[2,0],[2],[2]],'不同長度'),t([[3],5],[[0],[0],[0]],'同輪不重複'),t([[],2],[],'沒有請求'),t([[0,0],1],[],'全都已完成'),t([[1,1,1],2],[[0,1],[2]],'尾端未滿批次'),t([[2,2],1],[[0],[1],[0],[1]],'輪流服務'),t([[0,2,0,1],3],[[1,3],[1]],'跳過零長度'),t([[2,1],9],[[0,1],[0]],'預算大於活躍數')]});
+add({id:'diverse-ranking',title:'專題：有類別配額的推薦排序',chapter:8,lesson:'c08-choice',skill:'貪婪與反例',level:'專題',minutes:30,
+ prompt:'實作 solve(items, k, perCategory)。每項為 {id,score,category}，依 score 降序、id 升序掃描；同類別最多選 perCategory 項，直到選滿 k 或沒有候選。回傳選中 id。',
+ constraints:'id 為不同整數，score 是有限數字，category 是字串。k、perCategory ≥ 0。此題的規則是依序挑選，不加入其他重排條件。',
+ starter:'function solve(items, k, perCategory) {\n  return [];\n}',
+ hints:['先排序，再用字典保存各類別已選數。','k=0 或 perCategory=0 時，任何候選都不應進入結果。'],
+ solution:'function solve(items, k, perCategory) {\n  const counts=new Map(), result=[];\n  for(const item of [...items].sort((a,b)=>b.score-a.score||a.id-b.id)){\n    if(result.length>=k) break;\n    const used=counts.get(item.category)||0;\n    if(used<perCategory){result.push(item.id);counts.set(item.category,used+1);}\n  }\n  return result;\n}',
+ python:'def solve(items, k, perCategory):\n    counts = {}\n    result = []\n    for item in sorted(items, key=lambda x: (-x["score"], x["id"])):\n        if len(result) >= k:\n            break\n        category = item["category"]\n        if counts.get(category, 0) < perCategory:\n            result.append(item["id"])\n            counts[category] = counts.get(category, 0) + 1\n    return result\n',
+ pythonStarter:'def solve(items, k, perCategory):\n    return []\n',
+ explanation:'排序決定優先序，配額檢查決定可選性。先定義規則與端點，再用小案例測試：全同類、平手、零配額及不足 k 項。',
+ tests:[t([[{id:1,score:9,category:'a'},{id:2,score:8,category:'a'},{id:3,score:7,category:'b'}],2,1],[1,3],'類別配額'),t([[{id:2,score:8,category:'b'},{id:1,score:8,category:'a'}],2,1],[1,2],'分數平手'),t([[],3,1],[],'空輸入'),t([[{id:1,score:2,category:'a'}],0,1],[],'k 為零'),t([[{id:1,score:2,category:'a'}],2,0],[],'配額為零'),t([[{id:1,score:5,category:'a'},{id:2,score:4,category:'a'},{id:3,score:3,category:'a'}],3,2],[1,2],'同類不足'),t([[{id:5,score:-1,category:'x'},{id:3,score:-2,category:'y'}],3,1],[5,3],'負分'),t([[{id:3,score:4,category:'__proto__'},{id:1,score:5,category:'constructor'}],2,1],[1,3],'任意類別名稱')]});
+
+function equal(actual, expected, tolerance=0) {
+ if(typeof expected==='number') return typeof actual==='number' && Number.isFinite(actual) && Math.abs(actual-expected)<=tolerance;
+ if(Array.isArray(expected)) return Array.isArray(actual)&&actual.length===expected.length&&expected.every((v,i)=>equal(actual[i],v,tolerance));
+ if(expected && typeof expected==='object') return actual&&typeof actual==='object'&&!Array.isArray(actual)&&Object.keys(actual).length===Object.keys(expected).length&&Object.keys(expected).every(k=>Object.prototype.hasOwnProperty.call(actual,k)&&equal(actual[k],expected[k],tolerance));
+ return actual===expected;
+}
+function workerSource(source) {
+ return '"use strict";\n'+source+'\n;const __candidate = typeof solve === "function" ? solve : null;\n'+
+ 'const __equal='+equal.toString()+';\n'+
+ 'self.onmessage=async function(event){if(!__candidate){self.postMessage({fatal:"請保留 solve 函式名稱。"});return;}const results=[];for(const test of event.data.tests){try{const actual=await __candidate(...test.args);results.push({passed:__equal(actual,test.expected,test.tolerance||0),actual});}catch(error){results.push({passed:false,error:String(error&&error.message||error)});}}self.postMessage({results});};';
+}
+function loadState() {try{const data=JSON.parse(localStorage.getItem(storageKey)||'{}');return data&&typeof data==='object'&&!Array.isArray(data)?data:{};}catch(_){return {};}}
+function dayKey(date=new Date()){return [date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-');}
+function snapshot(){return JSON.parse(JSON.stringify(liveState||loadState()));}
+function saveState(state) {try{localStorage.setItem(storageKey,JSON.stringify(state));return true;}catch(_){return false;}}
+function format(value) {if(value===undefined)return 'undefined';try{return JSON.stringify(value);}catch(_){return String(value);}}
+function escape(value){return String(value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
+function mount(container) {
+ if(!container||container.dataset.arenaMounted)return;
+ container.dataset.arenaMounted='true';container.classList.add('code-arena');
+ let state=loadState(), current=challenges.find(c=>c.id===state.selected)||challenges[0], worker=null, timer=null, serial=0, assisted=false;
+ liveState=state;
+ container.innerHTML='<div class="arena-top"><label>實作題目<select class="arena-select" aria-label="實作題目"></select></label><p class="arena-progress"></p></div><div class="arena-body"><section class="arena-brief"><div class="arena-level"></div><h3 class="arena-title"></h3><p class="arena-prompt"></p><p class="arena-constraints"></p><a class="arena-lesson">回到相關單元</a><div class="arena-examples"></div><details class="arena-hints"><summary>需要一點提示</summary><ol></ol></details><details class="arena-solution"><summary>參考解法</summary><p class="arena-explanation"></p><label>語言<select class="arena-solution-language" aria-label="參考解法語言"><option value="js">JavaScript</option><option value="py">Python</option></select></label><pre><code></code></pre></details></section><section class="arena-work"><div class="arena-editor-header"><label for="arena-editor">JavaScript 實作</label><span class="arena-saved">草稿自動保存</span></div><textarea id="arena-editor" class="arena-editor" aria-label="JavaScript 程式碼" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"></textarea><div class="arena-actions"><button class="arena-run" type="button">執行評測</button><button class="arena-stop" type="button" hidden>停止</button><button class="arena-reset" type="button">還原起始碼</button></div><p class="arena-shortcut">Ctrl／⌘ + Enter 執行。Tab 插入兩個空白。</p><div class="arena-results" role="status" aria-live="polite"></div><button class="arena-next" type="button" hidden>下一個挑戰 →</button><details class="arena-python"><summary>用 Python 完成這題</summary><p>下載後直接執行，會逐一檢查相同案例。</p><button class="arena-download" type="button">下載 Python 練習檔</button><code class="arena-command"></code><label class="arena-import-label">匯入 Python 評測結果<input class="arena-import" type="file" accept=".json,application/json"></label></details></section></div>';
+ const $=s=>container.querySelector(s), select=$('.arena-select'), editor=$('.arena-editor'), results=$('.arena-results');
+ for(const level of ['基礎','進階','專題']) {
+  const group=document.createElement('optgroup');group.label=level;
+  challenges.filter(c=>c.level===level).forEach(c=>{const option=document.createElement('option');option.value=c.id;option.textContent=c.title;group.append(option);});select.append(group);
+ }
+ function persist() {state.selected=current.id;$('.arena-saved').textContent=saveState(state)?'草稿已保存':'目前瀏覽器無法保存草稿';}
+ function saveDraft() {state.drafts=state.drafts||{};state.drafts[current.id]=editor.value;persist();}
+ function cancel() {serial++;if(worker){worker.terminate();worker=null;}if(timer){clearTimeout(timer);timer=null;}$('.arena-run').disabled=false;$('.arena-stop').hidden=true;}
+ function progress() {const count=challenges.filter(c=>state.passed&&state.passed[c.id]).length;$('.arena-progress').textContent=count+' / '+challenges.length+' 題獨立通過';}
+ function render() {
+  cancel();assisted=Boolean(state.assisted&&state.assisted[current.id]);select.value=current.id;
+  $('.arena-level').textContent=current.level+' · 約 '+current.minutes+' 分鐘';$('.arena-title').textContent=current.title;$('.arena-prompt').textContent=current.prompt;$('.arena-constraints').textContent=current.constraints;$('.arena-lesson').href='#'+current.lesson;
+  editor.value=state.drafts&&typeof state.drafts[current.id]==='string'?state.drafts[current.id]:current.starter;
+  $('.arena-hints').open=false;$('.arena-hints ol').innerHTML=current.hints.map(h=>'<li>'+escape(h)+'</li>').join('');
+  $('.arena-solution').open=false;$('.arena-solution-language').value='js';$('.arena-solution code').textContent=current.solution;$('.arena-explanation').textContent=current.explanation;
+  $('.arena-examples').innerHTML='<h4>先看兩個案例</h4>'+current.examples.map((test,i)=>'<div><strong>案例 '+(i+1)+' · '+escape(test.label)+'</strong><pre>solve('+escape(test.args.map(format).join(', '))+')\n→ '+escape(format(test.expected))+'</pre></div>').join('');
+  results.replaceChildren();$('.arena-next').hidden=true;$('.arena-command').textContent='python '+current.id+'.py → '+current.id+'.result.json';progress();persist();
+ }
+ function finish(payload,runId) {
+  if(runId!==serial)return;cancel();const items=payload.results||[];const passed=items.filter(x=>x.passed).length;const all=passed===current.tests.length&&items.length===current.tests.length;
+  results.replaceChildren();
+  const heading=document.createElement('h4');heading.textContent=payload.fatal?payload.fatal:(all?(assisted?'全部通過 · 已參考解法':'全部通過'):'通過 '+passed+' / '+current.tests.length+' 個案例');results.append(heading);
+  if(payload.fatal){const p=document.createElement('p');p.textContent=payload.guidance||'檢查 solve 函式與錯誤訊息後再執行。';results.append(p);}
+  if(items.length){
+   const list=document.createElement('ol');list.className='arena-test-list';
+   items.forEach((result,i)=>{const li=document.createElement('li');li.className=result.passed?'arena-pass':'arena-fail';const label=document.createElement('strong');label.textContent=(result.passed?'通過':'未通過')+' · '+current.tests[i].label;li.append(label);
+    if(!result.passed){const pre=document.createElement('pre');pre.textContent='輸入：'+format(current.tests[i].args)+'\n預期：'+format(current.tests[i].expected)+'\n實際：'+(result.error||format(result.actual));li.append(pre);}
+    list.append(li);});results.append(list);
+  }
+  if(all){state.passed=state.passed||{};if(!assisted)state.passed[current.id]=true;$('.arena-next').hidden=current===challenges[challenges.length-1];const p=document.createElement('p');p.textContent=assisted?'關閉解法後，另找一天從起始碼再做一次，檢查是否能獨立完成。':current.explanation;results.append(p);}
+  persist();progress();
+  window.dispatchEvent(new CustomEvent('course:attempt',{detail:{id:current.id,skill:current.skill,chapter:current.chapter,lesson:current.lesson,score:passed/current.tests.length,passed:all,kind:'code',assisted}}));
+ }
+ function run() {
+  cancel();saveDraft();const runId=serial;results.textContent='正在執行 '+current.tests.length+' 個案例…';$('.arena-run').disabled=true;$('.arena-stop').hidden=false;
+  const url=URL.createObjectURL(new Blob([workerSource(editor.value)],{type:'text/javascript'}));
+  try{
+   worker=new Worker(url);
+   worker.onmessage=event=>finish(event.data,runId);
+   worker.onerror=event=>{event.preventDefault();finish({fatal:'程式無法執行',guidance:event.message||'請檢查語法與 solve 函式名稱。'},runId);};
+   timer=setTimeout(()=>finish({fatal:'執行超過 2 秒，已停止',guidance:'檢查迴圈是否會結束，以及每一輪是否縮小問題。'},runId),2000);
+   worker.postMessage({tests:current.tests});
+  }catch(error){finish({fatal:'無法啟動評測',guidance:String(error.message||error)},runId);}
+  finally{URL.revokeObjectURL(url);}
+ }
+ select.addEventListener('change',()=>{saveDraft();current=challenges.find(c=>c.id===select.value);render();});
+ function editDraft(){cancel();saveDraft();results.textContent='程式已修改，重新執行評測。';$('.arena-next').hidden=true;}
+ editor.addEventListener('input',editDraft);
+ editor.addEventListener('keydown',event=>{
+  if(event.key==='Enter'&&(event.ctrlKey||event.metaKey)){event.preventDefault();run();}
+  if(event.key==='Tab'){event.preventDefault();const a=editor.selectionStart,b=editor.selectionEnd;editor.setRangeText('  ',a,b,'end');editDraft();}
+ });
+ $('.arena-run').addEventListener('click',run);$('.arena-stop').addEventListener('click',()=>{cancel();results.textContent='已停止，可修改程式後再執行。';});
+ $('.arena-reset').addEventListener('click',()=>{cancel();editor.value=current.starter;state.assisted=state.assisted||{};const viewed=state.assisted[current.id];if(typeof viewed==='string'&&viewed<dayKey())delete state.assisted[current.id];assisted=Boolean(state.assisted[current.id]);$('.arena-solution').open=false;saveDraft();results.textContent='已還原起始碼。';$('.arena-next').hidden=true;});
+ function markAssisted(){assisted=true;state.assisted=state.assisted||{};state.assisted[current.id]=dayKey();persist();}
+ $('.arena-solution summary').addEventListener('click',()=>{if(!$('.arena-solution').open)markAssisted();});
+ $('.arena-solution').addEventListener('toggle',()=>{if($('.arena-solution').open)markAssisted();});
+ $('.arena-solution-language').addEventListener('change',()=>{$('.arena-solution code').textContent=$('.arena-solution-language').value==='py'?current.python:current.solution;});
+ $('.arena-next').addEventListener('click',()=>{saveDraft();const i=challenges.indexOf(current);if(i+1<challenges.length){current=challenges[i+1];render();select.focus();}});
+ $('.arena-download').addEventListener('click',()=>{const blob=new Blob([pythonExercise(current)],{type:'text/x-python;charset=utf-8'}),url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download=current.id+'.py';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});
+ $('.arena-import').addEventListener('change',async event=>{
+  const file=event.target.files[0];if(!file)return;
+  try{
+   const imported=validatePythonReport(JSON.parse(await file.text()));
+   saveDraft();current=imported.challenge;render();
+   finish({results:imported.results},serial);
+   const note=document.createElement('p');note.textContent='已匯入 Python 評測結果。';results.prepend(note);
+  }catch(error){results.textContent='匯入失敗：'+error.message;}
+  event.target.value='';
+ });
+ window.addEventListener('hashchange',()=>{if(!location.hash.startsWith('#engineering-workshop')){if(worker){cancel();results.textContent='已停止，可修改程式後再執行。';}}});
+ window.addEventListener('course:import',()=>{cancel();state=loadState();liveState=state;current=challenges.find(c=>c.id===state.selected)||current;render();});
+ render();
+ return {select(id){const found=challenges.find(c=>c.id===id);if(found){saveDraft();current=found;render();}},cancel};
+}
+function validatePythonReport(report){
+ if(!report||report.format!=='course-python-result-v1'||report.course!=='dsa')throw new Error('請選擇本課程產生的 Python 評測紀錄。');
+ const challenge=challenges.find(c=>c.id===report.id);
+ if(!challenge||report.total!==challenge.tests.length||!Array.isArray(report.results)||report.results.length!==challenge.tests.length)throw new Error('題目或案例數量與目前版本不符。');
+ const results=report.results.map((item,i)=>{if(!item||typeof item!=='object')throw new Error('案例格式不完整。');return {passed:!item.error&&equal(item.actual,challenge.tests[i].expected,challenge.tests[i].tolerance),actual:item.actual,error:item.error?String(item.error):undefined};});
+ return {challenge,results};
+}
+function pythonExercise(challenge,reference=false) {
+ const cases=JSON.stringify(challenge.tests);
+ return '# -*- coding: utf-8 -*-\n# '+challenge.title+'\n# '+challenge.prompt+'\n# 執行：python '+challenge.id+'.py\n\n'+(reference?challenge.python:challenge.pythonStarter)+`
+
+if __name__ == "__main__":
+    import json, math
+    from pathlib import Path
+    from datetime import datetime, timezone
+    cases = json.loads(${JSON.stringify(cases)})
+    def equal(actual, expected, tolerance=0):
+        if isinstance(expected, bool):
+            return type(actual) is bool and actual == expected
+        if isinstance(expected, (int, float)):
+            return type(actual) in (int, float) and math.isfinite(actual) and abs(actual-expected) <= tolerance
+        if isinstance(expected, list):
+            return isinstance(actual, list) and len(actual) == len(expected) and all(equal(a, b, tolerance) for a, b in zip(actual, expected))
+        return actual == expected
+    results = []
+    for case in cases:
+        try:
+            actual = solve(*case["args"])
+            ok = equal(actual, case["expected"], case.get("tolerance", 0))
+            json.dumps(actual, allow_nan=False)
+            results.append({"passed": ok, "actual": actual})
+            print(("PASS " if ok else "FAIL ") + case["label"])
+            if not ok:
+                print("  input:", case["args"], "\\n  expected:", case["expected"], "\\n  actual:", actual)
+        except Exception as error:
+            results.append({"passed": False, "error": type(error).__name__ + ": " + str(error)})
+            print("FAIL", case["label"], type(error).__name__, str(error))
+    passed = sum(item["passed"] for item in results)
+    report = {"format": "course-python-result-v1", "course": "dsa", "id": ${JSON.stringify(challenge.id)}, "passed": passed, "total": len(cases), "results": results, "at": datetime.now(timezone.utc).isoformat()}
+    output = Path(__file__).with_suffix(".result.json")
+    output.write_text(json.dumps(report, ensure_ascii=False, indent=2, default=str), encoding="utf-8")
+    print(str(passed) + "/" + str(len(cases)) + " passed")
+    print("匯入網頁：", output)
+    raise SystemExit(0 if passed == len(cases) else 1)
+`;
+}
+return {mount,snapshot,dayKey,challenges,storageKey,storageKeys:[storageKey],equal,workerSource,pythonExercise,validatePythonReport};
+});
+
+/* Practice, review, notebook and engineering portfolio UI. */
+(function () {
+  'use strict';
+  const core = window.TrainingCore, data = window.CoursePractice, hub = document.getElementById('learning-hub');
+  if (!core || !data || !hub) return;
+  const $ = id => document.getElementById(id);
+  const questions = data.questions, byQuestion = new Map(questions.map(q => [q.id, q]));
+  const meta = JSON.parse($('course-meta').textContent);
+  const storageKey = data.course + '-training-v1';
+  const workshopStorageKey = data.course === 'dsa' ? 'dsa-code-arena-v1' : 'sd-design-studio-v1';
+  const readerStorageKey = data.course === 'sd' ? 'system-design-textbook-v1' : 'dsa-course-state-v1';
+  let state = core.initial(data.course), workshopMounted = false, activePane = 'learning-today';
+  let restoreCandidate = null, activeLesson = null;
+  function el(tag, text, className) {
+    const node = document.createElement(tag);
+    if (text !== undefined && text !== null) node.textContent = text;
+    if (className) node.className = className;
+    return node;
+  }
+  function button(text, action, className) {
+    const node = el('button', text, className || 'button secondary');
+    node.type = 'button'; node.addEventListener('click', action); return node;
+  }
+  function link(text, id) { const node = el('a', text); node.href = '#' + id; return node; }
+  function storageMessage(text) {
+    $('training-storage-status').hidden = !text; $('training-storage-status').textContent = text || '';
+  }
+  try {
+    const saved = localStorage.getItem(storageKey);
+    if (saved) state = core.restore(JSON.parse(saved), data.course, questions);
+  } catch (error) { storageMessage('這次先在頁面中保留進度；可到「我的進展」匯出。' + (error instanceof SyntaxError ? ' 儲存的進度檔格式有誤。' : '')); }
+  function save() {
+    try { localStorage.setItem(storageKey, JSON.stringify(state)); storageMessage(''); return true; }
+    catch (_) { storageMessage('瀏覽器未能保存這次進度。請到「我的進展」匯出，保留作答與筆記。'); return false; }
+  }
+  function formatDue(time) {
+    const diff = time - Date.now();
+    if (diff <= 0) return '現在';
+    if (diff < 3600000) return Math.ceil(diff / 60000) + ' 分鐘後';
+    const days = Math.ceil(diff / core.DAY);
+    return days === 1 ? '明天' : days + ' 天後';
+  }
+  function metric(label, value) {
+    const item = el('div', null, 'training-metric'); item.append(el('strong', value), el('span', label)); return item;
+  }
+  function setHash(id) {
+    if (location.hash === '#' + id) route($(id), null);
+    else location.hash = id;
+  }
+  function start(mode, chapter, resume) {
+    if (!(resume && state.session && state.session.cursor < state.session.ids.length)) {
+      const ids = core.select(questions, state, {mode: mode, chapter: chapter, track: chapter ? 'all' : state.settings.track}, Date.now());
+      state.session = {ids: ids, cursor: 0, mode: mode || 'daily', started: Date.now(), answers: {}};
+      save();
+    }
+    setHash('practice-session'); renderPractice();
+    $('practice-session').scrollIntoView({block: 'start'}); $('practice-session').focus({preventScroll: true});
+  }
+  function renderDashboard() {
+    const now = Date.now(), summary = core.summary(questions, state, now);
+    $('training-day').textContent = new Date().toLocaleDateString('zh-TW', {month: 'long', day: 'numeric', weekday: 'short'});
+    $('training-metrics').replaceChildren(metric('到期複習', summary.due), metric('練過的題目', summary.practiced + ' / ' + questions.length), metric('工程挑戰通過', summary.projects));
+    const ongoing = state.session && state.session.cursor < state.session.ids.length;
+    $('training-plan-title').textContent = ongoing ? '接著完成這一組' : summary.due ? '把上次學的，再解一次' : '從一小組題目開始';
+    $('training-plan-copy').textContent = ongoing ? '已完成 ' + state.session.cursor + ' / ' + state.session.ids.length + ' 題，答案與草稿已保留。' : summary.repair ? '先練尚未解開的觀念，再穿插新的應用題。每題都有推導和對應單元。' : '作答後看推導、回到實驗驗證；到期的題目會優先出現。';
+    $('training-start').textContent = ongoing ? '繼續這一組' : '開始今天的訓練';
+    $('training-minutes').value = String(state.settings.minutes); $('training-track').value = state.settings.track;
+    const future = Object.values(state.cards).filter(c => c.due > now).sort((a, b) => a.due - b.due);
+    $('training-next-review').textContent = summary.due ? summary.due + ' 題已到複習時間。' : future.length ? '下一次複習：' + formatDue(future[0].due) + '。' : '做完第一組，就會排好下次複習。';
+    const week = [];
+    for (let i = 6; i >= 0; i--) {
+      const date = new Date(now); date.setDate(date.getDate() - i);
+      const key = core.dayKey(date.getTime());
+      const count = state.history.filter(h => core.dayKey(h.when) === key).length;
+      const work = (state.workHistory || []).filter(w => core.dayKey(w.when) === key).length;
+      const cell = el('div', null, 'training-day-cell');
+      cell.setAttribute('aria-label', date.toLocaleDateString('zh-TW') + '，' + count + ' 次作答，' + work + ' 個工程練習');
+      const bar = el('div', null, 'training-day-bar'); bar.style.setProperty('--activity', String(Math.min(100, (count + work) * 12.5)) + '%');
+      cell.append(el('span', ['日', '一', '二', '三', '四', '五', '六'][date.getDay()]), bar, el('strong', count + work)); week.push(cell);
+    }
+    $('training-week').replaceChildren(...week);
+    const weak = questions.filter(q => state.cards[q.id]?.lastScore === 0).sort((a, b) => (state.cards[b.id].confidence === 'sure') - (state.cards[a.id].confidence === 'sure') || state.cards[a.id].due - state.cards[b.id].due).slice(0, 3);
+    $('training-weak').replaceChildren(...(weak.length ? weak.map(q => {
+      const row = el('div', null, 'training-weak-row');
+      row.append(link(q.skill, q.lesson), button('再練', () => start('wrong', q.chapter), 'small-button'));
+      return row;
+    }) : [el('p', summary.practiced ? '目前沒有待修正的題目。試試工程挑戰，把解題方法接成完整功能。' : '做一次能力診斷，就能從最值得補強的地方開始。', 'training-small')]));
+  }
+  function answerFeedback(q, answer) {
+    const panel = el('section', null, 'practice-feedback ' + (answer.correct ? 'is-correct' : 'is-repair'));
+    panel.setAttribute('role', 'status'); panel.setAttribute('aria-live', 'polite');
+    panel.append(el('h3', answer.correct ? (answer.assisted ? '看過提示後答對了' : '答對了') : '這裡需要再想一步'));
+    if (q.type === 'choice' && q.choices[Number(answer.response)]) {
+      panel.append(el('p', q.choices[Number(answer.response)].feedback));
+    }
+    if (!answer.correct) {
+      const expected = q.type === 'choice' ? q.choices[q.answer].text : String(q.answer);
+      panel.append(el('p', '答案：' + expected, 'practice-answer'));
+    }
+    panel.append(el('p', q.explanation));
+    const footer = el('div', null, 'training-actions');
+    footer.append(link('回到這個單元', q.lesson));
+    const c = state.cards[q.id];
+    footer.append(el('span', '下次複習：' + formatDue(c?.due || Date.now()), 'training-small'));
+    panel.append(footer); return panel;
+  }
+  function renderPractice() {
+    const body = $('practice-content'), s = state.session;
+    body.replaceChildren();
+    if (!s) {
+      body.append(el('p', '選一個起點。每次作答都會保留推導、錯題與下次複習時間。'));
+      const actions = el('div', null, 'training-actions');
+      actions.append(button('開始今天的訓練', () => start('daily'), 'button primary'), button('到期複習', () => start('due')), button('重練錯題', () => start('wrong')), button('能力診斷', () => start('diagnostic')));
+      body.append(actions);
+      const list = el('div', null, 'practice-chapter-list');
+      for (const chapter of meta) list.append(button(chapter.number + ' ' + chapter.short, () => start('chapter', chapter.id), 'practice-chapter-button'));
+      body.append(el('h3', '按章練習'), list); return;
+    }
+    if (s.cursor >= s.ids.length || !s.ids.length) {
+      const answers = Object.values(s.answers), independent = answers.filter(a => !a.assisted);
+      body.append(el('h3', s.ids.length ? '這一組完成了' : '目前沒有符合的題目'));
+      body.append(el('p', s.ids.length ? '作答 ' + answers.length + ' 題，其中 ' + independent.filter(a => a.correct).length + ' 題獨立答對。' : '可以改練新題，或到工作室做一個完整的工程挑戰。'));
+      if (answers.some(a => a.assisted)) body.append(el('p', '看過提示的題目已排入短期複習。', 'training-small'));
+      const actions = el('div', null, 'training-actions');
+      actions.append(button('看看我的進展', () => setHash('learning-progress'), 'button primary'), button('選其他練習', () => {state.session = null; save(); renderPractice();}), link('做工程挑戰', 'engineering-workshop'));
+      body.append(actions);
+      for (const id of s.ids.filter(id => s.answers[id] && !s.answers[id].correct)) {
+        const q = byQuestion.get(id), row = el('div', null, 'practice-recap');
+        row.append(el('strong', q.skill), el('p', q.explanation), link('複習原理', q.lesson)); body.append(row);
+      }
+      return;
+    }
+    const q = byQuestion.get(s.ids[s.cursor]), answered = s.answers[q.id], draft = s.draft || {};
+    const position = el('div', null, 'practice-position');
+    position.append(el('span', (s.cursor + 1) + ' / ' + s.ids.length), el('span', q.skill), el('span', ['基礎', '應用', '整合'][(q.difficulty || 1) - 1]));
+    const progress = el('progress'); progress.max = s.ids.length; progress.value = s.cursor; progress.setAttribute('aria-label', '本組練習進度');
+    const form = el('form', null, 'practice-form'); form.noValidate = true;
+    const prompt = el('h3', q.prompt); prompt.id = 'practice-prompt'; form.setAttribute('aria-labelledby', prompt.id);
+    form.append(prompt);
+    const inputs = el('fieldset', null, 'practice-inputs'); inputs.append(el('legend', '你的答案', 'sr-only'));
+    if (q.type === 'choice') {
+      s.orders = s.orders || {};
+      if (!s.orders[q.id]) {s.orders[q.id] = core.choiceOrder(q.choices.length); save();}
+      s.orders[q.id].forEach(index => {
+        const choice = q.choices[index];
+        const label = el('label', null, 'practice-choice'), input = el('input');
+        input.type = 'radio'; input.name = 'answer'; input.value = String(index);
+        input.checked = String(answered ? answered.response : draft.response) === String(index);
+        input.disabled = !!answered;
+        label.append(input, el('span', choice.text)); inputs.append(label);
+      });
+    } else {
+      const label = el('label', '計算結果', 'practice-number-label'), input = el('input');
+      input.type = 'text'; input.inputMode = 'decimal'; input.name = 'answer'; input.id = 'practice-number-answer';
+      input.autocomplete = 'off'; input.value = String(answered ? answered.response : draft.response ?? '');
+      input.disabled = !!answered; label.htmlFor = input.id;
+      inputs.append(label, input);
+      if (q.tolerance) inputs.append(el('p', '可接受誤差：±' + q.tolerance, 'training-small'));
+    }
+    form.append(inputs);
+    const confidence = el('label', '把握程度', 'practice-confidence'), confidenceInput = el('select');
+    confidenceInput.id = 'practice-confidence'; confidence.htmlFor = confidenceInput.id;
+    for (const [value, text] of [['unsure', '還在推理'], ['sure', '有把握']]) { const option = el('option', text); option.value = value; confidenceInput.append(option); }
+    confidenceInput.value = answered?.confidence || draft.confidence || 'unsure'; confidenceInput.disabled = !!answered;
+    confidence.append(confidenceInput); form.append(confidence);
+    const hint = el('details', null, 'practice-hint'); hint.append(el('summary', '需要提示'), el('p', q.hint || '先回想這個方法保證的不變量，再代入題目的數字。'));
+    hint.open = !!draft.hint || !!answered?.assisted;
+    let assisted = hint.open;
+    const error = el('p', '', 'practice-error'); error.setAttribute('role', 'alert'); error.hidden = true;
+    const controls = el('div', null, 'training-actions');
+    const submit = el('button', '送出答案', 'button primary'); submit.type = 'submit'; submit.disabled = !!answered;
+    controls.append(submit);
+    if (!answered) controls.append(button('稍後再練', () => {s.cursor++; delete s.draft; save(); renderPractice();}, 'text-button'));
+    form.append(hint, error, controls);
+    function currentResponse() {
+      return q.type === 'choice' ? form.querySelector('input[name="answer"]:checked')?.value ?? '' : form.querySelector('input[name="answer"]').value;
+    }
+    function saveDraft() {
+      if (s.answers[q.id]) return;
+      s.draft = {response: currentResponse(), confidence: confidenceInput.value, hint: assisted}; save();
+    }
+    form.addEventListener('input', saveDraft); form.addEventListener('change', saveDraft);
+    hint.querySelector('summary').addEventListener('click', () => { if (!hint.open) {assisted = true; saveDraft();} });
+    hint.addEventListener('toggle', () => { if (hint.open) {assisted = true; saveDraft();} });
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      if (s.answers[q.id]) return;
+      const result = core.grade(q, currentResponse());
+      if (!result.valid) {error.textContent = result.message; error.hidden = false; return;}
+      result.assisted = assisted; result.confidence = confidenceInput.value;
+      state = core.record(state, q, result, Date.now());
+      s.answers[q.id] = {correct: result.correct, assisted: assisted, response: result.answer, confidence: result.confidence};
+      delete s.draft; state.session = s; save(); renderDashboard(); renderPractice();
+      body.querySelector('.practice-feedback')?.scrollIntoView({block: 'nearest'});
+    });
+    body.append(position, progress, form);
+    if (answered) {
+      body.append(answerFeedback(q, answered));
+      const next = button(s.cursor + 1 === s.ids.length ? '完成這一組' : '下一題', () => {s.cursor++; delete s.draft; save(); renderPractice(); $('practice-session').scrollIntoView({block: 'start'});}, 'button primary practice-next');
+      body.append(next); next.focus({preventScroll: true});
+    }
+  }
+  function renderProgress() {
+    const summary = core.summary(questions, state, Date.now());
+    $('learning-progress-summary').replaceChildren(metric('已練題目', summary.practiced + ' / ' + questions.length), metric('間隔複習通過', summary.retained), metric('獨立作答正確率', summary.accuracy === null ? '—' : summary.accuracy + '%'));
+    const names = {new: '未練習', repair: '再練一次', due: '到期複習', learning: '學習中', retained: '間隔複習通過'};
+    $('training-chapter-progress').replaceChildren(...meta.map(chapter => {
+      const qs = questions.filter(q => q.chapter === chapter.id), practiced = qs.filter(q => state.cards[q.id]), correct = qs.filter(q => state.cards[q.id]?.lastScore === 1), retained = qs.filter(q => core.status(state.cards[q.id], Date.now()) === 'retained');
+      const row = el('div', null, 'training-chapter-row'), info = el('div');
+      info.append(link(chapter.number + ' ' + chapter.short, chapter.id));
+      const statuses = [...new Set(qs.map(q => names[core.status(state.cards[q.id], Date.now())]))];
+      info.append(el('span', statuses.join(' · '), 'training-small'));
+      const progress = el('progress'); progress.max = qs.length || 1; progress.value = correct.length; progress.setAttribute('aria-label', chapter.short + '，最近獨立答對 ' + correct.length + ' / ' + qs.length);
+      row.append(info, progress, el('span', practiced.length + ' / ' + qs.length, 'training-small'), button(practiced.length ? '再練' : '開始', () => start('chapter', chapter.id), 'small-button')); return row;
+    }));
+    const work = Object.values(state.work).sort((a, b) => b.last - a.last);
+    $('training-work-progress').replaceChildren(...(work.length ? work.map(item => {
+      const row = el('div', null, 'training-work-row');
+      row.append(el('strong', item.skill || item.id), el('span', (item.passed ? '通過' : '繼續調整') + (item.assisted ? ' · 參考解答後' : '') + ' · ' + Math.round(item.score * 100) + '%'), link('開啟工作室', 'engineering-workshop'));
+      return row;
+    }) : [el('p', '從第一個工程挑戰開始，通過的案例和最近一次評分會出現在這裡。')]));
+  }
+  function download(filename, text, type) {
+    const blob = new Blob([text], {type: type || 'text/plain;charset=utf-8'}), url = URL.createObjectURL(blob);
+    const anchor = el('a'); anchor.href = url; anchor.download = filename; document.body.append(anchor); anchor.click(); anchor.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+  function exportProgress() {
+    const bundle = {format: 'course-learning-progress', version: 1, course: data.course, exportedAt: new Date().toISOString(), training: state, storage: {}};
+    const liveWorkshop = (window.CodeArena || window.DesignStudio)?.snapshot?.();
+    const liveReader = window.CourseReaderState?.snapshot?.();
+    for (const [key, live] of [[workshopStorageKey, liveWorkshop], [readerStorageKey, liveReader]]) {
+      if (live) bundle.storage[key] = live;
+      else {try { const value = localStorage.getItem(key); if (value) bundle.storage[key] = JSON.parse(value); } catch (_) {}}
+    }
+    download(data.course + '-learning-progress.json', JSON.stringify(bundle, null, 2), 'application/json');
+    $('training-import-status').textContent = '已匯出練習、複習時間、筆記與工作室草稿。';
+  }
+  function portfolio() {
+    const summary = core.summary(questions, state, Date.now());
+    const lines = ['# ' + (data.course === 'dsa' ? '演算法' : '系統設計') + '學習成果', '', '匯出日期：' + new Date().toLocaleDateString('zh-TW'), '', '已練 ' + summary.practiced + ' / ' + questions.length + ' 題；間隔複習通過 ' + summary.retained + ' 題。', '', '## 工程挑戰', ''];
+    for (const work of Object.values(state.work)) lines.push('### ' + (work.skill || work.id), '', '最近評分：' + Math.round(work.score * 100) + '%；' + (work.passed ? '通過' : '待修正') + (work.assisted ? '；參考解答後作答' : '') + '。練習 ' + work.attempts + ' 次。', '');
+    if (!Object.keys(state.work).length) lines.push('尚未提交工程挑戰。', '');
+    lines.push('## 學習筆記', '');
+    for (const [id, text] of Object.entries(state.notes)) {
+      if (!text.trim()) continue;
+      lines.push('### ' + ($(id)?.textContent || id), '', text, '');
+    }
+    lines.push('## 待複習', '');
+    for (const q of questions.filter(q => state.cards[q.id]?.lastScore === 0)) lines.push('- ' + q.skill + '：' + q.prompt);
+    download(data.course + '-learning-portfolio.md', lines.join('\n'), 'text/markdown;charset=utf-8');
+  }
+  function route(target, chapter) {
+    const inHub = target === hub || hub.contains(target);
+    hub.hidden = !!chapter || (!inHub && target.id !== 'course-home');
+    if (!hub.hidden) {
+      const pane = target.closest('.training-pane');
+      activePane = pane?.id || 'learning-today';
+      for (const p of hub.querySelectorAll(':scope > .training-pane')) p.hidden = p.id !== activePane;
+      for (const a of hub.querySelectorAll('.training-nav a')) {
+        const current = a.hash === '#' + (activePane === 'learning-today' ? 'learning-hub' : activePane);
+        if (current) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+      }
+      if (activePane === 'learning-today') renderDashboard();
+      if (activePane === 'practice-session') renderPractice();
+      if (activePane === 'learning-progress') renderProgress();
+      if (activePane === 'engineering-workshop' && !workshopMounted) {
+        (window.CodeArena || window.DesignStudio)?.mount($('workshop-content')); workshopMounted = true;
+      }
+    }
+    const tools = $('reader-practice');
+    if (tools) {
+      tools.hidden = !chapter;
+      if (chapter) {
+        activeLesson = target.closest('.lesson-unit')?.dataset.lesson || (target.closest('article')?.querySelector('.lesson-unit')?.dataset.lesson);
+        $('reader-practice-button').onclick = () => start('chapter', chapter.id);
+        $('reader-return-practice').hidden = !state.session || state.session.cursor >= state.session.ids.length;
+        $('reader-return-practice').onclick = () => setHash('practice-session');
+        $('reader-note').value = state.notes[activeLesson] || '';
+        $('reader-note-status').textContent = '';
+      }
+    }
+  }
+  $('hero-training-start')?.addEventListener('click', event => {event.preventDefault(); start('daily', null, true);});
+  $('training-start').addEventListener('click', () => start('daily', null, true));
+  $('training-diagnostic').addEventListener('click', () => start('diagnostic'));
+  $('training-minutes').addEventListener('change', event => {state.settings.minutes = Number(event.target.value); save(); renderDashboard();});
+  $('training-track').addEventListener('change', event => {state.settings.track = event.target.value; save(); renderDashboard();});
+  $('practice-pause').addEventListener('click', () => {save(); setHash('learning-hub');});
+  $('training-export').addEventListener('click', exportProgress);
+  $('training-portfolio').addEventListener('click', portfolio);
+  $('training-import-file').addEventListener('change', async event => {
+    const file = event.target.files[0]; event.target.value = ''; if (!file) return;
+    const output = $('training-import-status'), preview = $('training-import-preview');
+    preview.hidden = true; preview.replaceChildren(); restoreCandidate = null;
+    try {
+      const bundle = JSON.parse(await file.text());
+      if (bundle.format !== 'course-learning-progress' || bundle.version !== 1 || bundle.course !== data.course) throw new Error('請選擇本課程匯出的進度檔。');
+      const candidate = core.restore(bundle.training, data.course, questions);
+      restoreCandidate = {state: candidate, storage: bundle.storage || {}};
+      const count = core.summary(questions, candidate, Date.now());
+      output.textContent = '檔案包含 ' + count.practiced + ' 題練習與 ' + Object.keys(candidate.notes).length + ' 則筆記。';
+      preview.append(el('p', '匯入後會以這份檔案取代目前的學習進度與草稿。'), button('匯入這份進度', () => {
+        if (!restoreCandidate) return;
+        const candidate = restoreCandidate, keys = [storageKey, workshopStorageKey, readerStorageKey], original = {}, changed = [];
+        let keyInProgress = storageKey;
+        try {
+          for (const key of keys) original[key] = localStorage.getItem(key);
+          const writes = {[storageKey]: JSON.stringify(candidate.state)};
+          for (const key of [workshopStorageKey, readerStorageKey]) writes[key] = Object.prototype.hasOwnProperty.call(candidate.storage, key) ? JSON.stringify(candidate.storage[key]) : null;
+          for (const key of keys) {
+            keyInProgress = key;
+            if (writes[key] === null) localStorage.removeItem(key); else localStorage.setItem(key, writes[key]);
+            changed.push(key);
+          }
+        } catch (error) {
+          let restored = true;
+          for (const key of changed.reverse()) {
+            try { if (original[key] === null) localStorage.removeItem(key); else localStorage.setItem(key, original[key]); } catch (_) { restored = false; }
+          }
+          const label = keyInProgress === workshopStorageKey ? '工作室草稿' : keyInProgress === readerStorageKey ? '閱讀進度' : '訓練進度';
+          output.textContent = '匯入未完成：瀏覽器未能保存' + label + '。' + (restored ? '原有進度已保留，可重新嘗試。' : '目前頁面仍保留原有練習；請先匯出進度，再重試。');
+          return;
+        }
+        state = candidate.state; preview.hidden = true; restoreCandidate = null;
+        window.dispatchEvent(new CustomEvent('course:import'));
+        location.reload();
+      }, 'button primary'), button('取消', () => {restoreCandidate = null; preview.hidden = true; output.textContent = '已取消匯入。';}));
+      preview.hidden = false;
+    } catch (error) { output.textContent = '匯入失敗：' + error.message; }
+  });
+  if ($('reader-note')) $('reader-note').addEventListener('input', event => {
+    if (!activeLesson) return;
+    state.notes[activeLesson] = event.target.value.slice(0, 12000); const saved = save();
+    $('reader-note-status').textContent = saved ? '已保存' : '暫存於本頁';
+  });
+  document.addEventListener('course:route', event => {
+    if (!event.detail?.chapter || !event.detail?.unit || !$('reader-note')) return;
+    activeLesson = event.detail.unit; $('reader-note').value = state.notes[activeLesson] || ''; $('reader-note-status').textContent = '';
+  });
+  window.addEventListener('course:attempt', event => {state = core.recordWork(state, event.detail, Date.now()); save(); renderDashboard();});
+  window.CourseTraining = {route, start, snapshot: () => JSON.parse(JSON.stringify(state)), exportProgress};
+  renderDashboard();
+})();
+</script>
 <script>/* Unit navigation shared by the two standalone courses. */
 (function () {
   'use strict';
@@ -13748,11 +14831,12 @@ return models;
       const lab = target.closest('[data-sd-lab], [data-lab]');
       if (lab && gallery.contains(lab)) activeLab = lab.id;
       const inGallery = gallery === target || gallery.contains(target);
+      const inTraining = !!target.closest('#learning-hub');
       const categories = byId('topic-categories');
       const inCategories = !!categories && (target === categories || categories.contains(target));
       if (categories) categories.hidden = !inCategories;
-      document.querySelectorAll('[data-home-overview]').forEach(node => { node.hidden = inGallery || inCategories; });
-      const showPreview = !!studio && !inGallery && !inCategories;
+      document.querySelectorAll('[data-home-overview]').forEach(node => { node.hidden = inGallery || inCategories || inTraining; });
+      const showPreview = !!studio && !inGallery && !inCategories && !inTraining;
       gallery.hidden = !inGallery && !showPreview;
       gallery.classList.toggle('gallery-preview', showPreview);
       gallery.querySelectorAll('[data-sd-lab], [data-lab]').forEach(panel => { panel.hidden = panel.id !== activeLab; });
@@ -13762,7 +14846,7 @@ return models;
       });
       document.querySelectorAll('.sidebar-links a').forEach(link => {
         const active = inGallery ? link.hash === '#' + gallery.id : inCategories ? link.hash === '#topic-categories' : link.hash === '#course-home';
-        if (active) link.setAttribute('aria-current', 'page'); else link.removeAttribute('aria-current');
+        if (inTraining ? link.hash === (target.closest('#engineering-workshop') ? '#engineering-workshop' : '#learning-hub') : active) link.setAttribute('aria-current', 'page'); else link.removeAttribute('aria-current');
       });
       document.dispatchEvent(new CustomEvent('course:route', {detail: {chapter: null, unit: null}}));
       return target;
@@ -13968,6 +15052,7 @@ return models;
       target = window.CourseReader.show(current, target);
       if (current) { state.last = target.id || target.closest('.lesson-unit')?.dataset.lesson || current.id; save(); }
     }
+    window.CourseTraining?.route(target, current);
     refreshProgress();
     if ($('sidebar').classList.contains('is-open')) setDrawer(false, false);
     if (target.id === 'course-home') {
@@ -14077,6 +15162,7 @@ return models;
   window.addEventListener('resize', () => {if (!window.matchMedia('(max-width: 900px)').matches && $('sidebar').classList.contains('is-open')) setDrawer(false, false);});
   window.addEventListener('beforeprint', beforePrint);
   window.addEventListener('afterprint', afterPrint);
+  window.CourseReaderState = {snapshot: () => JSON.parse(JSON.stringify(state))};
   document.body.classList.remove('no-js'); document.body.classList.add('js');
   setTheme(); save(); route();
   window.DSALabs.init(document);

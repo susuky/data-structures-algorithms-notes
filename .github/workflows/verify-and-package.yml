@@ -8,6 +8,8 @@ on:
       - 'source/**'
       - 'build.py'
       - 'tests/**'
+      - 'practice/**'
+      - 'docs/**'
       - '.github/workflows/verify-and-package.yml'
   workflow_dispatch:
 permissions:
@@ -32,6 +34,7 @@ jobs:
           python tests/test_build.py
           python tests/test_category_coverage.py
           for f in tests/examples_*.py; do python "$f"; done
+          python tests/test_python_judge.py
       - name: Run JavaScript tests
         run: |
           node --check source/reader.js
@@ -42,8 +45,21 @@ jobs:
           node --check source/exploration-studio.js
           node tests/test_exploration_studio.js
           node tests/test_dom.mjs
+          node tests/test_training.js
+          node tests/test_code_arena.js
           for f in source/models-*.js source/topic-labs.js source/category-ui.js; do node --check "$f"; done
           for f in tests/test_models_*.js; do node "$f"; done
+      - name: Verify learning flows in Chromium
+        env:
+          NODE_PATH: ${{ runner.temp }}/notes-browser/node_modules
+        run: |
+          npm install --prefix "$RUNNER_TEMP/notes-browser" --no-package-lock --no-audit --no-fund playwright@1.65.1
+          node "$RUNNER_TEMP/notes-browser/node_modules/playwright/cli.js" install --with-deps chromium
+          node tests/test_training_browser.js
+          node tests/test_training_storage_browser.js
+          node tests/test_code_arena_browser.js index.html
+          node tests/test_browser.js
+          node tests/test_topic_browser.js
       - name: Pack current source files
         run: |
           python - <<'PY'
@@ -51,7 +67,7 @@ jobs:
           from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
           root = Path('.')
           paths = [Path('README.md'), Path('build.py')]
-          for name in ('chapters', 'source', 'tests'):
+          for name in ('chapters', 'source', 'tests', 'practice', 'docs'):
               paths += sorted(Path(name).rglob('*'))
           paths = [p for p in paths if p.is_file() and not p.name.startswith('.') and '__pycache__' not in p.parts]
           with ZipFile('data-structures-algorithms-source.zip', 'w') as z:

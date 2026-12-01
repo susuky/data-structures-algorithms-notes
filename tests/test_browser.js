@@ -23,7 +23,7 @@ async function run(){
  const kind=await page.locator('body').getAttribute('data-course');
  const chapters=await page.locator('#course-meta').evaluate(e=>JSON.parse(e.textContent));
  const topics=chapters.flatMap(c=>c.topics);
- const count=kind==='sd'?16:24;
+ const count=kind==='sd'?24:25;
  const gallery=kind==='sd'?'system-labs':'algorithm-labs';
  if(screenshots)fs.mkdirSync(screenshots,{recursive:true});
  const shot=async name=>{if(screenshots)await page.screenshot({path:path.join(screenshots,kind+'-'+name+'.png'),fullPage:false});};

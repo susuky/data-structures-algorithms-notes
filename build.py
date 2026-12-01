@@ -67,6 +67,9 @@ KEYWORDS = [
     'enumeration meet in the middle simulation event',
 ]
 
+CHAPTERS.append(("AI 系統演算法", "BPE、向量近鄰、Online Softmax、Token 排程", "AI 工程"))
+KEYWORDS.append("AI LLM tokenizer BPE vector retrieval exact top k ANN softmax FlashAttention continuous batching round robin token scheduling")
+
 LABS = [
     ('two-pointers', '雙指標', '找出有序陣列中總和等於目標的一組索引。', 'chapter-02',
      [('array', '有序整數（2–12 個，逗號分隔）', '1, 3, 4, 6, 8, 11', 'text'), ('target', '目標總和', '10', 'number')],
@@ -269,6 +272,11 @@ def build(root: Path = ROOT, output: Path | None = None):
         'CATEGORY_JS': (source / 'category-ui.js').read_text(encoding='utf-8'),
         'EXPLORATION_STUDIO_JS': (source / 'exploration-studio.js').read_text(encoding='utf-8'),
     })
+    replacements.update({
+        'TRAINING_HTML': (source / 'training.html').read_text(encoding='utf-8'),
+        'TRAINING_JS': chr(10).join((source / name).read_text(encoding='utf-8') for name in ['training-core.js', 'practice-data.js', 'code-arena.js', 'training-ui.js']),
+    })
+    replacements['STYLES'] += chr(10) + chr(10).join((source / name).read_text(encoding='utf-8') for name in ['training.css', 'code-arena.css'])
     rendered = (source / 'shell.html').read_text(encoding='utf-8')
     for key, value in replacements.items():
         rendered = rendered.replace('{{' + key + '}}', value)

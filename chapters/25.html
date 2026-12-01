@@ -1,0 +1,61 @@
+<article id="chapter-25" data-title="AI 系統背後的演算法"><h2>25 · AI 系統背後的演算法</h2><p class="chapter-intro">把字串、堆積、數值計算與佇列組成現代 LLM 系統。學完這一章，再到 <a href="../system-design-notes/index.html#chapter-17">大型 AI 系統設計</a>，從演算法走向整個服務架構。</p><section class="lesson-unit" data-lesson="c25-bpe"><h3 id="c25-bpe" data-syllabus="BPE tokenizer frequency greedy merge">Tokenization：從字元到常見子詞</h3><p class="lesson-question">輸入 banana，先數相鄰 token pair 的頻率，再猜哪一對會合併。</p><div class="topic-lab" data-model="ai-bpe"></div><p>BPE 訓練先統計相鄰符號對，選頻率最高者合併，再重複。這裡以單字元、整段文字為簡化模型；真實 byte-level BPE 以 bytes 起步、可先切分文字並跨語料計數。相同頻率按 Unicode code point 的 token tuple 字典序打破平手，避免結果不穩定。每輪從左至右非重疊合併；例如 aaa 的 aa 出現兩次，但同一輪只能合併一次。每次掃描 O(n)，m 次合併上界 O(mn)，可用倒排索引與優先佇列維護受影響的 pair 計數。推論時依訓練好的合併順位分詞，不重新從輸入估計頻率。</p><pre><code class="language-python">from collections import Counter
+
+def bpe_steps(text, merges):
+    tokens = list(text)
+    history = [tokens[:]]
+    for _ in range(merges):
+        pairs = Counter(zip(tokens, tokens[1:]))
+        if not pairs:
+            break
+        pair = min(pairs, key=lambda p: (-pairs[p], p))
+        output = []
+        i = 0
+        while i &lt; len(tokens):
+            if tuple(tokens[i:i+2]) == pair:
+                output.append(tokens[i] + tokens[i+1])
+                i += 2
+            else:
+                output.append(tokens[i])
+                i += 1
+        tokens = output
+        history.append(tokens[:])
+    return history</code></pre><div class="check-yourself"><p>為何 aaa 不會在一次合併中變成一個 aaa token？</p><details><summary>看推理</summary><p>兩個 aa 共用中間字元；由左向右非重疊合併後，只剩 aa 與 a。</p></details></div><p class="unit-sources">延伸閱讀：<a href="https://huggingface.co/learn/llm-course/chapter6/5" target="_blank" rel="noopener">Hugging Face：BPE 訓練與分詞</a></p><h4>把分詞器當作可重現的工程元件</h4><p>本實驗與 Python 都以 Unicode code point 比較 token：先比第一個 token，平手再比第二個。把引號、換行、重複字與 emoji 加進測試，檢查每一輪合併後串回原文、token 數不增加、相同輸入得到相同步驟。訓練好的 merge ranks、normalizer、pre-tokenizer 與特殊 token 必須和模型版本一起部署；改 tokenizer 後，同一句文字的 token IDs、context 長度與成本都可能改變。</p></section>
+<section class="lesson-unit" data-lesson="c25-vector"><h3 id="c25-vector" data-syllabus="Vector retrieval exact top k nearest neighbor heap ANN">向量檢索：用 Top-K 建立召回基準</h3><p class="lesson-question">將查詢座標改成 (2,2)，先猜哪些點會留在前 K 名，再觀察逐步更新。</p><div class="topic-lab" data-model="ai-nearest"></div><p>精確近鄰以平方歐氏距離 sum((x-q)²) 排序，平方根不改變順序。對 n 個 d 維向量逐一計分為 O(nd)，用大小 k 的最大堆維護最接近候選，更新成本 O(n log k)，額外記憶體 O(k)。實驗以小型排序視覺化候選集合，Python 使用 nsmallest。cosine similarity 需注意零向量；單位向量的平方歐氏距離等於 2−2cos。ANN 以 IVF 分桶、HNSW 圖遍歷或 PQ 壓縮換取延遲與記憶體，使用 exact Top-K 作為 ground truth，Recall@K = 交集筆數/K。評估須同時考慮查詢延遲、召回與索引更新。</p><pre><code class="language-python">from heapq import nsmallest
+from math import isfinite
+
+def nearest_k(points, query, k):
+    if type(k) is not int or not 0 &lt;= k &lt;= len(points):
+        raise ValueError('k must be an integer from 0 to len(points)')
+    if not query or any(len(point) != len(query) for point in points):
+        raise ValueError('all vectors must have the same nonzero dimension')
+    if not all(isfinite(x) for vector in [query, *points] for x in vector):
+        raise ValueError('coordinates must be finite')
+    return nsmallest(k, range(len(points)),
+                     key=lambda i: (sum((a-b)**2 for a,b in zip(points[i],query)),i))</code></pre><div class="check-yourself"><p>ANN 返回 A、B、C，精確答案為 A、B、D，Recall@3 是多少？</p><details><summary>看推理</summary><p>2/3；C 不在精確前 3 名，D 未被召回。</p></details></div><p class="unit-sources">延伸閱讀：<a href="https://faiss.ai/" target="_blank" rel="noopener">Faiss：向量搜尋</a></p><h4>先修正資料契約，再量 ANN</h4><p>二維查詢 (0,0) 與三維點 (0,0,100) 若直接用 zip，第三維會被忽略而得到距離 0。實作會先檢查維度與有限數值。測試再加入重複向量、距離平手、k=0 與 k=n，固定以索引打破平手；ANN 和 exact ground truth 也使用相同 metric、正規化與可見資料集合。</p><p>工程作業：抽一批 query，保存 exact Top-K，對至少三組索引參數量 recall@K 與 p95 latency。找出第一個滿足 recall 門檻的設定，再測索引更新後是否仍達標。</p></section>
+<section class="lesson-unit" data-lesson="c25-softmax"><h3 id="c25-softmax" data-syllabus="Online softmax numerical stability FlashAttention">Online Softmax：串流更新正規化</h3><p class="lesson-question">將分數改為 1000,1001,1002，直接 exp 會溢位，如何保持數值穩定？</p><div class="topic-lab" data-model="ai-softmax"></div><p>Softmax 定義為 exp(xᵢ)/Σexp(xⱼ)。所有分數減同一常數，機率保持不變。逐步維護目前最大值 m 與 z=Σexp(x−m)：遇到較大值時，舊的 z 乘 exp(m−new_m) 後再加新項。每個分數只需常數工作，O(n) 時間、正規化狀態 O(1)；輸出全向量仍需讀取 scores 並配置 O(n) 結果。Attention 可將分子與分母一起分塊更新，避免寫出完整 attention matrix；FlashAttention 也利用 IO-aware tiling，不只是換一個 softmax 公式。</p><pre><code class="language-python">from math import exp
+
+def online_softmax(scores):
+    if not scores:
+        return []
+    m, z = float('-inf'), 0.0
+    for x in scores:
+        new_m = max(m, x)
+        z = z * exp(m - new_m) + exp(x - new_m)
+        m = new_m
+    return [exp(x - m) / z for x in scores]</code></pre><div class="check-yourself"><p>若所有 score 都加上 10000，機率會改變嗎？</p><details><summary>看推理</summary><p>不會；每個 x−m 保持原值，所以機率相同（浮點誤差除外）。</p></details></div><p class="unit-sources">延伸閱讀：<a href="https://arxiv.org/abs/1805.02867" target="_blank" rel="noopener">Online normalizer calculation for softmax</a></p><h4>合併兩塊 attention 狀態</h4><p>區塊 A 的狀態為 (m₁,z₁)，區塊 B 為 (m₂,z₂)。令 m=max(m₁,m₂)，合併分母為 z=z₁exp(m₁−m)+z₂exp(m₂−m)。若同時累積加權 value 分子，也要使用相同倍率重縮放。以 [1000,1001] 與 [1002] 比較一次算完、逐項更新、分塊合併三種結果，確認機率總和與輸出一致。<a href="https://arxiv.org/abs/2205.14135">FlashAttention</a>將這種分塊計算配合 SRAM/HBM 的資料搬移安排。</p></section>
+<section class="lesson-unit" data-lesson="c25-schedule"><h3 id="c25-schedule" data-syllabus="Round robin token scheduling continuous batching queue">Token 排程：每輪公平推進活躍請求</h3><p class="lesson-question">三個請求需要 5、2、4 個輸出 token，每輪預算 2，預測哪個請求最先完成。</p><div class="topic-lab" data-model="ai-schedule"></div><p>以 deque 保存活躍序列，每輪最多選 budget 個不同序列，各生成一個 token。仍有 token 的序列回到隊尾，已完成者移除；不能在同一輪重複選同一序列。每個 token 恰好處理一次，總時間 O(Σlengths)，活躍佇列 O(n)，記錄所有 batch 另需 O(Σlengths)。實際 LLM continuous batching 還考慮新請求抵達、prefill 分塊、KV 空間、priority、deadline 和輸出終止。此模型可用於推導公平與吞吐的取捨。</p><pre><code class="language-python">from collections import deque
+
+def decode_round_robin(lengths, budget):
+    if budget &lt; 1 or any(n &lt; 0 for n in lengths):
+        raise ValueError('invalid budget or length')
+    pending = deque((i,n) for i,n in enumerate(lengths) if n)
+    batches = []
+    while pending:
+        batch = []
+        for _ in range(min(budget, len(pending))):
+            i,n = pending.popleft()
+            batch.append(i)
+            if n &gt; 1:
+                pending.append((i,n-1))
+        batches.append(batch)
+    return batches</code></pre><div class="check-yourself"><p>budget 大於活躍序列數時，一個請求本輪能生成兩個 token 嗎？</p><details><summary>看推理</summary><p>此輪模型每序列只執行一次，因為自回歸依賴前一步輸出。可另用 speculative decoding 改變每次模型呼叫的有效輸出數。</p></details></div><p class="unit-sources">延伸閱讀：<a href="https://docs.vllm.ai/" target="_blank" rel="noopener">vLLM：推論排程與服務</a></p><h4>從公平佇列走到推論服務</h4><p>以 [5,2,4]、budget=2 手算完成輪次，再比較依序跑完每個請求的 FIFO。Round-robin 會讓短請求提早結束；若每輪耗時因 batch 而變，需把輪次乘上實測 iteration time 才能比較延遲。延伸作業加入到達輪次與取消事件，驗收每輪每序列至多一個 token、總輸出數正確、取消後不再消耗預算，並和 <a href="../system-design-notes/index.html#c19-llm-scheduler">LLM admission control</a>一起檢查 KV 容量。</p></section></article>

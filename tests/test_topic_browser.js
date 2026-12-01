@@ -44,12 +44,12 @@ async function run() {
     await page.goto(pathToFileURL(file).href);
     const categories = await page.locator('#category-meta').evaluate(node => JSON.parse(node.textContent));
     const panels = await page.locator('.topic-lab').evaluateAll(nodes => nodes.map(node => ({id: node.id, key: node.dataset.model, lesson: node.closest('.lesson-unit').dataset.lesson})));
-    await check('Page identity, 73 categories and 56 initialized models', async () => {
+    await check('Page identity, 73 categories and 60 initialized models', async () => {
       assert.ok((await page.title()).includes('資料結構'));
       assert.equal(categories.length, 73);
       assert.equal(new Set(categories.map(item => item.name)).size, 73);
-      assert.equal(panels.length, 56);
-      assert.equal(await page.locator('.topic-lab.is-ready').count(), 56);
+      assert.equal(panels.length, 60);
+      assert.equal(await page.locator('.topic-lab.is-ready').count(), 60);
       assert.equal(await page.locator('.topic-error:not([hidden])').count(), 0);
       assert.equal(await page.locator('.category-link').count(), 73);
       assert.equal(await page.locator('vite-error-overlay, nextjs-portal').count(), 0);
@@ -105,7 +105,7 @@ async function run() {
       await page.evaluate(() => scrollTo(0, 0)); await overflow('desktop catalogue'); await shot('categories-desktop');
     });
 
-    await check('All 56 models: presets and every frame render without undefined or NaN', async () => {
+    await check('All 60 models: presets and every frame render without undefined or NaN', async () => {
       for (const [index, info] of panels.entries()) {
         await go(info.id);
         const panel = page.locator('#' + info.id);
@@ -141,7 +141,7 @@ async function run() {
       }
     });
 
-    await check('All 56 models: next, previous, reset, range, playback and route pause', async () => {
+    await check('All 60 models: next, previous, reset, range, playback and route pause', async () => {
       for (const [index, info] of panels.entries()) {
         await go(info.id); const panel = page.locator('#' + info.id);
         await panel.evaluate(panel => {

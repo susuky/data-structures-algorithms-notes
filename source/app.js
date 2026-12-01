@@ -123,6 +123,7 @@
       target = window.CourseReader.show(current, target);
       if (current) { state.last = target.id || target.closest('.lesson-unit')?.dataset.lesson || current.id; save(); }
     }
+    window.CourseTraining?.route(target, current);
     refreshProgress();
     if ($('sidebar').classList.contains('is-open')) setDrawer(false, false);
     if (target.id === 'course-home') {
@@ -232,6 +233,7 @@
   window.addEventListener('resize', () => {if (!window.matchMedia('(max-width: 900px)').matches && $('sidebar').classList.contains('is-open')) setDrawer(false, false);});
   window.addEventListener('beforeprint', beforePrint);
   window.addEventListener('afterprint', afterPrint);
+  window.CourseReaderState = {snapshot: () => JSON.parse(JSON.stringify(state))};
   document.body.classList.remove('no-js'); document.body.classList.add('js');
   setTheme(); save(); route();
   window.DSALabs.init(document);

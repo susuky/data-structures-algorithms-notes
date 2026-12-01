@@ -76,11 +76,12 @@
       const lab = target.closest('[data-sd-lab], [data-lab]');
       if (lab && gallery.contains(lab)) activeLab = lab.id;
       const inGallery = gallery === target || gallery.contains(target);
+      const inTraining = !!target.closest('#learning-hub');
       const categories = byId('topic-categories');
       const inCategories = !!categories && (target === categories || categories.contains(target));
       if (categories) categories.hidden = !inCategories;
-      document.querySelectorAll('[data-home-overview]').forEach(node => { node.hidden = inGallery || inCategories; });
-      const showPreview = !!studio && !inGallery && !inCategories;
+      document.querySelectorAll('[data-home-overview]').forEach(node => { node.hidden = inGallery || inCategories || inTraining; });
+      const showPreview = !!studio && !inGallery && !inCategories && !inTraining;
       gallery.hidden = !inGallery && !showPreview;
       gallery.classList.toggle('gallery-preview', showPreview);
       gallery.querySelectorAll('[data-sd-lab], [data-lab]').forEach(panel => { panel.hidden = panel.id !== activeLab; });
@@ -90,7 +91,7 @@
       });
       document.querySelectorAll('.sidebar-links a').forEach(link => {
         const active = inGallery ? link.hash === '#' + gallery.id : inCategories ? link.hash === '#topic-categories' : link.hash === '#course-home';
-        if (active) link.setAttribute('aria-current', 'page'); else link.removeAttribute('aria-current');
+        if (inTraining ? link.hash === (target.closest('#engineering-workshop') ? '#engineering-workshop' : '#learning-hub') : active) link.setAttribute('aria-current', 'page'); else link.removeAttribute('aria-current');
       });
       document.dispatchEvent(new CustomEvent('course:route', {detail: {chapter: null, unit: null}}));
       return target;
