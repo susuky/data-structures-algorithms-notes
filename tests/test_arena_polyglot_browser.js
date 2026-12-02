@@ -15,11 +15,7 @@ const {chromium}=require('playwright'),arena=require('../source/code-arena.js');
  try{
   await page.addInitScript(()=>{window.attempts=[];window.addEventListener('course:attempt',e=>attempts.push(e.detail));});
   let target=pathToFileURL(file).href;
-  if(process.argv[2]){
-   const built=fs.readFileSync(path.resolve(process.argv[2]),'utf8');
-   await page.route('http://course-polyglot.test/**',r=>r.fulfill({status:200,contentType:'text/html',body:built}));
-   target='http://course-polyglot.test/#engineering-workshop';
-  }
+  if(process.argv[2])target=pathToFileURL(path.resolve(process.argv[2])).href+'#engineering-workshop';
   await page.goto(target);await page.waitForSelector('.arena-editor');await page.locator('.arena-language').selectOption('py');
   const run=async source=>{
    const before=await page.evaluate(()=>attempts.length);await page.locator('.arena-editor').fill(source);await page.locator('.arena-run').click();
@@ -79,7 +75,7 @@ const {chromium}=require('playwright'),arena=require('../source/code-arena.js');
    const query=new URL(target);query.searchParams.set('challenge','code-retry-ledger');await page.goto(query.href);await page.waitForSelector('.arena-editor');assert.equal(await page.locator('.arena-select').inputValue(),'code-retry-ledger');
   }
   assert.deepEqual(errors,[],'no uncaught page errors');
-  assert.ok(requests.every(u=>u.startsWith('http://course-polyglot.test/')),'runtime performs no network requests: '+requests.join(','));
+  assert.deepEqual(requests,[],'offline runtime performs no network requests');
   console.log('PASS Python module Worker: 39 browser solutions, standard library, logarithmic/linear probes, custom input, syntax/error/timeout/cancel/stale editing, separate persisted drafts and timestamps, JavaScript interoperability, assistance, deep links, 1280/390/320, no external runtime requests');
  }finally{await browser.close();fs.rmSync(temporary,{recursive:true,force:true});}
 })().catch(e=>{console.error(e);process.exitCode=1;});

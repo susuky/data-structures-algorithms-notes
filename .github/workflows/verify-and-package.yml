@@ -62,6 +62,7 @@ jobs:
           node tests/test_transfer_lab.js
           node tests/test_engineering_path.js
           node tests/test_growth_path.js
+          node tests/test_engineering_review.js
           node tests/test_curriculum_expansion.js
           node tests/test_code_arena.js
           node tests/test_arena_polyglot.js
@@ -73,6 +74,7 @@ jobs:
         env:
           NODE_PATH: ${{ runner.temp }}/notes-browser/node_modules
         run: |
+          python -m pip install playwright==1.60.0
           npm install --prefix "$RUNNER_TEMP/notes-browser" --no-package-lock --no-audit --no-fund playwright@1.65.1
           node "$RUNNER_TEMP/notes-browser/node_modules/playwright/cli.js" install --with-deps chromium
           export CHROMIUM_PATH="$(node -e 'console.log(require("playwright").chromium.executablePath())')"
@@ -91,6 +93,9 @@ jobs:
           node tests/test_learning_extensions_browser.js
           node tests/test_transfer_lab_browser.js
           node tests/test_course_sync_browser.js
+          python tests/test_adaptive_goal_browser.py --local-only
+          python tests/test_engineering_review_browser.py --integrated
+          python tests/test_engineering_projects.py --browser EngineeringDownloadsTests.test_downloaded_lessons_mobile_and_dark
           node tests/test_engineering_browser.js
           node tests/test_engineering_storage_browser.js
           node tests/test_growth_browser.js
@@ -102,11 +107,10 @@ jobs:
           python - <<'PY'
           from pathlib import Path
           from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
-          root = Path('.')
-          paths = [Path('README.md'), Path('build.py')]
-          for name in ('chapters', 'source', 'tests', 'practice', 'docs', 'tools', 'vendor'):
-              paths += sorted(Path(name).rglob('*'))
-          paths = [p for p in paths if p.is_file() and not p.name.startswith('.') and '__pycache__' not in p.parts]
+          from subprocess import check_output
+          excluded = {'index.html', 'data-structures-algorithms-source.zip'}
+          tracked = check_output(['git', 'ls-files', '-z']).decode('utf-8').split(chr(0))
+          paths = [Path(name) for name in tracked if name and name not in excluded]
           with ZipFile('data-structures-algorithms-source.zip', 'w') as z:
               for path in paths:
                   info = ZipInfo(path.as_posix(), date_time=(2020, 1, 1, 0, 0, 0))
