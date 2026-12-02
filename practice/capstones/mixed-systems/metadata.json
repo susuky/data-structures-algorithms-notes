@@ -1,0 +1,104 @@
+{
+  "id": "capstone-mixed-systems",
+  "title": "四場混合題實戰",
+  "subtitle": "從需求選狀態，拿新輸入與反例檢驗解法",
+  "level": "Mid → Senior",
+  "minutes": 180,
+  "prerequisites": [
+    "Python 與複雜度",
+    "圖搜尋、二分搜尋、動態規劃",
+    "佇列與 Union-Find"
+  ],
+  "outcomes": [
+    "完成四種混合題並通過未用過的 seed",
+    "說明狀態不變量與複雜度",
+    "把失敗輸入縮成能解釋原因的反例"
+  ],
+  "commands": [
+    "Copy-Item starter.py learner.py",
+    "python evaluate.py --module learner --seed 1000 --cases 80 --report result.json",
+    "python test_project.py"
+  ],
+  "references": [
+    {
+      "title": "MIT 6.006",
+      "url": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/"
+    },
+    {
+      "title": "Princeton Algorithms",
+      "url": "https://algs4.cs.princeton.edu/home/"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "route-state",
+      "title": "最便宜的中繼點",
+      "prompt": "到同一節點有 8 秒／1 元與 1 秒／5 元兩條路，終點還要 2 秒／1 元。時間上限 4 秒時，搜尋該保留什麼？",
+      "hint": "未來的可行性會依哪個已消耗的資源改變？",
+      "answer": "保留 (節點,時間) 狀態。較貴但較快的到達方式是唯一可行解，總費用 6 元。可以刪去同節點上同時更慢、更貴的狀態。"
+    },
+    {
+      "id": "reservation",
+      "title": "高價長工作還是短工作組合",
+      "prompt": "工作 (0,2,6)、(3,4,7)、(0,4,10)，最多兩份、冷卻 1。最大收益是多少？",
+      "hint": "半開區間與冷卻條件是 end+1<=next start。",
+      "answer": "前兩份相容，收益 13；單看個別最高收益會選 10 而錯過最佳組合。"
+    },
+    {
+      "id": "rejected-retry",
+      "title": "拒絕後隔五秒重送",
+      "prompt": "同租戶同 ID 第一次因超額拒絕，額度恢復後又送一次。此題契約應回什麼？",
+      "hint": "重試是同一次操作，還是新的業務請求？",
+      "answer": "回傳第一次的拒絕；若要重新競爭額度，應使用新 ID。同一 ID 不重複消耗額度，租戶之間隔離。"
+    },
+    {
+      "id": "parallel-edges",
+      "title": "刪掉一條線就斷線嗎",
+      "prompt": "0 與 1 間有兩份活躍邊，remove 一次後要怎麼更新連通區間？",
+      "hint": "只在活躍數量跨過零時改變連通性。",
+      "answer": "計數由 2 降到 1 時仍連通。0→1 開啟區間，1→0 關閉；其他計數變化保留區間。"
+    }
+  ],
+  "checkpoints": [
+    {
+      "id": "implement",
+      "title": "完成四個獨立解法",
+      "deliverable": "learner.py 與新 seed 的 result.json",
+      "criteria": [
+        "四題全部通過 200 個未用過 seed",
+        "起點終點相同、相等邊界、拒絕重送與平行邊正確",
+        "不用 reference.py 產生 learner 結果"
+      ]
+    },
+    {
+      "id": "counterexamples",
+      "title": "用反例解釋選擇",
+      "deliverable": "每題一個最小失敗輸入與修正理由",
+      "criteria": [
+        "能手算輸出",
+        "指出錯誤不變量",
+        "說明為何修正涵蓋同一類輸入"
+      ]
+    },
+    {
+      "id": "transfer",
+      "title": "七天後重新解題",
+      "deliverable": "新規格、新 seed 的限時紀錄",
+      "criteria": [
+        "45 分鐘內完成一題未知變體",
+        "不使用解答與提示",
+        "說明哪項假設改變了資料結構選擇"
+      ]
+    },
+    {
+      "id": "review",
+      "title": "接受需求變更審查",
+      "deliverable": "reviewer 的規格變更與第二版實作",
+      "criteria": [
+        "reviewer 可重跑 CLI",
+        "比較規模增加後的時間與空間",
+        "能說出線上／離線的取捨"
+      ]
+    }
+  ]
+}

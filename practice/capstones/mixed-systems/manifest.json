@@ -1,0 +1,19 @@
+{
+  "id": "mixed-systems",
+  "title": "混合題實戰",
+  "description": "把圖搜尋、動態規劃、滑動視窗與回滾資料結構用在四個完整需求。每次用新資料驗收。",
+  "minutes": 180,
+  "command": "python evaluate.py --module starter --seed 7000 --cases 200 --report result.json",
+  "skills": [
+    "資源受限路由",
+    "預約與冷卻排程",
+    "租戶冪等額度",
+    "動態連通與回滾"
+  ],
+  "phases": [
+    "45 分鐘獨立實作",
+    "最小反例與複雜度",
+    "七天後新 seed 重測"
+  ],
+  "checks": 4
+}
