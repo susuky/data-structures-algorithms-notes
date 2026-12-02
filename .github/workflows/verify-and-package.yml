@@ -94,6 +94,7 @@ jobs:
           node tests/test_engineering_browser.js
           node tests/test_engineering_storage_browser.js
           node tests/test_growth_browser.js
+          node tests/test_advanced_curriculum_browser.js
           node tests/test_interview_browser.js
           node tests/test_ux_review_browser.js
       - name: Pack current source files
@@ -123,3 +124,19 @@ jobs:
             git commit -m 'build: refresh generated textbook and source archive [skip ci]'
             git push
           fi
+
+  autograd-cpu:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install numerical reference runtimes
+        run: |
+          python -m pip install numpy
+          python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - name: Verify autodiff, finite differences and actual learner training
+        run: |
+          python build.py
+          python tests/test_autograd_engine.py
