@@ -1,0 +1,19 @@
+{
+  "id": "autograd-engine",
+  "title": "從計算圖寫出自動微分引擎",
+  "description": "用圖演算法、數值梯度與真實訓練驗證每一條反向路徑",
+  "minutes": 480,
+  "command": "python evaluate.py --module learner --seed 17 --report gradients.json",
+  "skills": [
+    "完成張量 reverse-mode engine 與共享圖梯度",
+    "以有限差分和 PyTorch 逐參數對照",
+    "訓練非線性分類器並加入一個可審查的新運算"
+  ],
+  "phases": [
+    "寫出共享 DAG 的反向遍歷",
+    "讓所有形狀通過梯度對照",
+    "用自己的引擎訓練模型",
+    "加入新運算並接受反例"
+  ],
+  "checks": 8
+}

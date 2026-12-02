@@ -1,0 +1,93 @@
+{
+  "format": "course-capstone-result",
+  "version": 1,
+  "course": "dsa",
+  "project": "autograd-engine",
+  "stage": "training",
+  "implementation": "reference",
+  "seed": 17,
+  "generatedAt": "2026-12-02T12:23:22.032843+00:00",
+  "checks": [
+    {
+      "name": "runner-owned nonlinear task and independent loss oracle",
+      "passed": true
+    },
+    {
+      "name": "held-out loss decreased",
+      "passed": true
+    },
+    {
+      "name": "held-out accuracy >= 0.80",
+      "passed": true
+    }
+  ],
+  "passed": true,
+  "metrics": {
+    "task": "x0*x1>0",
+    "history": [
+      {
+        "step": 0,
+        "train_loss": 0.8256538903615187,
+        "validation_loss": 0.8743687029812444,
+        "validation_accuracy": 0.53125
+      },
+      {
+        "step": 20,
+        "train_loss": 0.6687810506365508,
+        "validation_loss": 0.6907524620242922,
+        "validation_accuracy": 0.5390625
+      },
+      {
+        "step": 40,
+        "train_loss": 0.6546995720738902,
+        "validation_loss": 0.6783841008548117,
+        "validation_accuracy": 0.5625
+      },
+      {
+        "step": 60,
+        "train_loss": 0.6316923088981325,
+        "validation_loss": 0.6559322619118018,
+        "validation_accuracy": 0.61328125
+      },
+      {
+        "step": 80,
+        "train_loss": 0.5944200883872774,
+        "validation_loss": 0.6169865844267743,
+        "validation_accuracy": 0.67578125
+      },
+      {
+        "step": 100,
+        "train_loss": 0.5416735958304978,
+        "validation_loss": 0.5592405892515285,
+        "validation_accuracy": 0.76171875
+      },
+      {
+        "step": 120,
+        "train_loss": 0.48086337504237164,
+        "validation_loss": 0.491189044096069,
+        "validation_accuracy": 0.83984375
+      },
+      {
+        "step": 140,
+        "train_loss": 0.4236263444036904,
+        "validation_loss": 0.4274924414268847,
+        "validation_accuracy": 0.87109375
+      },
+      {
+        "step": 160,
+        "train_loss": 0.376200432851335,
+        "validation_loss": 0.37627946394438117,
+        "validation_accuracy": 0.875
+      },
+      {
+        "step": 180,
+        "train_loss": 0.33859098680791805,
+        "validation_loss": 0.3375909840857839,
+        "validation_accuracy": 0.8828125
+      }
+    ],
+    "steps": 180,
+    "train_examples": 128,
+    "heldout_examples": 256
+  }
+}

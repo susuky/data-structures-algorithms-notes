@@ -1,0 +1,133 @@
+{
+  "id": "capstone-autograd-engine",
+  "title": "從計算圖寫出自動微分引擎",
+  "subtitle": "用圖演算法、數值梯度與真實訓練驗證每一條反向路徑",
+  "level": "Senior → Research Engineer",
+  "minutes": 480,
+  "prerequisites": [
+    "Python 與 NumPy",
+    "拓撲排序與矩陣乘法",
+    "鏈式法則、反向傳播"
+  ],
+  "outcomes": [
+    "完成張量 reverse-mode engine 與共享圖梯度",
+    "以有限差分和 PyTorch 逐參數對照",
+    "訓練非線性分類器並加入一個可審查的新運算"
+  ],
+  "commands": [
+    "Copy-Item starter.py learner.py",
+    "python evaluate.py --module learner --seed 17 --report gradients.json",
+    "python train.py --module learner --steps 180 --report training.json",
+    "python test_project.py"
+  ],
+  "references": [
+    {
+      "title": "PyTorch Autograd mechanics",
+      "url": "https://docs.pytorch.org/docs/stable/notes/autograd.html"
+    },
+    {
+      "title": "PyTorch Broadcasting semantics",
+      "url": "https://docs.pytorch.org/docs/stable/notes/broadcasting.html"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "shared-node",
+      "title": "同一個節點走兩條路",
+      "prompt": "q=x²，z=q+qx，x=3。逐條路徑計算 dz/dx。",
+      "hint": "q 收到 1+x；x 還有 qx 的直接路徑。",
+      "answer": "q 的 upstream=4，經 q→x 得24，加上直接路徑9，總梯度33。"
+    },
+    {
+      "id": "broadcast-vjp",
+      "title": "Broadcast 應加總哪個軸",
+      "prompt": "a=(2,1,3)、b=(1,4,1)，upstream 全1。a、b 的梯度每格多少？",
+      "hint": "每個原始元素在輸出被使用幾次？",
+      "answer": "a 每格4，b 每格6；scalar bias 的梯度則是24。"
+    },
+    {
+      "id": "batch-matmul",
+      "title": "批次矩陣的轉置",
+      "prompt": "A=(2,1,2,3)、B=(1,4,3,2)，輸出與 dA/dB 的形狀如何？",
+      "hint": "只交換最後兩維，再把被 broadcast 的 batch 軸加總。",
+      "answer": "Y=(2,4,2,2)，dA、dB 最後回到各自輸入形狀。"
+    },
+    {
+      "id": "vjp-vector",
+      "title": "非純量輸出",
+      "prompt": "y=x²，x=[2,3]，backward seed=[4,5]。dx 是多少？",
+      "hint": "它對應 4y₀+5y₁。",
+      "answer": "[16,30]，不能忽略 seed 而固定傳全1。"
+    },
+    {
+      "id": "stable-loss",
+      "title": "Logits 加上一千",
+      "prompt": "所有 logits 加1000，cross entropy 和梯度應如何變化？",
+      "hint": "softmax 對同一列共同位移不變。",
+      "answer": "兩者保持相同；用 max-shift logsumexp 避免 exp 溢位。"
+    },
+    {
+      "id": "accumulation",
+      "title": "連續 backward",
+      "prompt": "同一圖 backward 兩次後 leaf gradient 為何加倍，中間值卻不能沿用舊總和？",
+      "hint": "每次 backward 從本次 seed vector 重新展開。",
+      "answer": "本次中間梯度重新計算，leaf 接收本次增量；否則舊 upstream 會被重複傳播。"
+    },
+    {
+      "id": "finite-diff",
+      "title": "誤差剛好差 batch_size",
+      "prompt": "finite difference 與你的梯度方向一致，但相差12倍。先查哪裡？",
+      "hint": "這次 batch size=12。",
+      "answer": "檢查 mean loss 是否除以12，以及 reduction 軸的元素數。"
+    },
+    {
+      "id": "checkpoint-tradeoff",
+      "title": "重算換記憶體",
+      "prompt": "深層圖保留每層activation太大，checkpointing改變什麼？",
+      "hint": "考慮保存節點與重算FLOPs。",
+      "answer": "保存較少邊界activation，backward重算區段forward；比較記憶體節省和計算時間增加。"
+    }
+  ],
+  "checkpoints": [
+    {
+      "id": "graph",
+      "title": "寫出共享 DAG 的反向遍歷",
+      "deliverable": "learner.py 與共享節點手算",
+      "criteria": [
+        "共享邊累積正確",
+        "1500層圖可執行",
+        "非純量 seed vector 正確"
+      ]
+    },
+    {
+      "id": "gradients",
+      "title": "讓所有形狀通過梯度對照",
+      "deliverable": "gradients.json 和最小反例",
+      "criteria": [
+        "8組驗收全部通過",
+        "至少兩個未見seed",
+        "解釋broadcast與batched matmul VJP"
+      ]
+    },
+    {
+      "id": "training",
+      "title": "用自己的引擎訓練模型",
+      "deliverable": "training.json、loss曲線與設定",
+      "criteria": [
+        "held-out loss下降",
+        "兩個seed accuracy達0.80",
+        "參數更新全部使用自己的grad"
+      ]
+    },
+    {
+      "id": "extension-review",
+      "title": "加入新運算並接受反例",
+      "deliverable": "新運算推導、數值測試與review回覆",
+      "criteria": [
+        "finite difference與framework對照",
+        "含重複索引或非連續shape",
+        "提出checkpoint成本取捨"
+      ]
+    }
+  ]
+}
