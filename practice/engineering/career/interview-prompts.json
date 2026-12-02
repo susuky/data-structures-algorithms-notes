@@ -1,0 +1,80 @@
+[
+  {
+    "id": "deadline-queue",
+    "title": "限額內選出可完成的工作",
+    "minutes": 35,
+    "prompt": "輸入工作 (id, arrival, duration, deadline, tenant)。只有一個 worker，工作可拒絕但不能搶占。請先定義「最早 deadline」排程的資料結構與邊界，再用一個反例說明它何時不會得到最多完成數。",
+    "hint": "分開處理還沒抵達的工作、已就緒工作與正在執行的工作。用一個長工作擋住數個短工作構造反例。",
+    "answer": "以 arrival 排序事件，把已到達工作放進依 deadline、穩定 id 排序的 heap；worker 空閒時取出工作，完成時間若超過 deadline 就依拒絕政策處理。排序和 heap 操作為 O(n log n)。反例：所有工作在 t=0 到達，A 的 duration=9、deadline=9；B、C、D 各自 duration=1、deadline=10。EDF 先做 A，再做一件短工，共完成 2 件；先做三件短工則完成 3 件，A 之後已趕不上期限。選擇排程策略時，要先確定產品更重視最早期限、完成數、價值或公平性。",
+    "followups": [
+      "資料一次到一千萬筆，不能全部放進記憶體。",
+      "同一租戶連續送短工，如何避免別人永久等待？",
+      "取消正在執行的工作，誰負責清掉已取得的資源？"
+    ]
+  },
+  {
+    "id": "cache-review",
+    "title": "Review 一個多租戶快取",
+    "minutes": 30,
+    "prompt": "服務用 cache[query] 保存搜尋結果；資料更新後清空該 query。請找出兩個使用者可觀察到的錯誤，寫出最小交錯，再提出測試與修正。",
+    "hint": "先換租戶，再把一次慢讀取移到清空快取之後。",
+    "answer": "錯誤一：不同租戶相同 query 共用結果；快取 key 要包含資料授權的範圍。錯誤二：讀取取得舊資料，更新清空快取，慢讀取才把舊值寫回。可以讓資料與快取有版本，發布快取前確認版本仍相同，或在同一臨界區處理相關狀態。測試用 barrier 控制 read→update→publish 順序，再測權限撤銷與刪除。",
+    "followups": [
+      "key 加 tenant 後，使用者角色改變時會發生什麼？",
+      "你會把修正放在 repository、service 還是 cache？",
+      "哪個測試可以排除「碰巧沒遇到競爭」？"
+    ]
+  },
+  {
+    "id": "stream-topk",
+    "title": "串流資料的 Top K",
+    "minutes": 30,
+    "prompt": "十億筆事件含 user_id。先設計精確找出最常出現 K 個使用者的方法，再討論記憶體只容納一百萬個 counter 時的選擇。",
+    "hint": "「最大 K 個值」與「最常出現的 K 個 id」需要保存的資訊不同。",
+    "answer": "精確頻次可用字典計數，再以大小 K 的 min-heap 取前 K；若有 U 個不同 id，成本 O(n+U log K)，記憶體 O(U+K)。記憶體不足時可按 id 分區寫磁碟，各分區做精確計數再合併候選。若允許近似，可討論 heavy-hitter sketch 的誤差與是否需要第二輪驗證；要明確定義 ties、事件去重、時間窗和可接受誤差。",
+    "followups": [
+      "現在要求最近 10 分鐘，而非全部歷史。",
+      "事件會遲到 2 分鐘，何時發布結果？",
+      "一個 user_id 占了 80% 流量，分區會怎麼失衡？"
+    ]
+  },
+  {
+    "id": "english-decision",
+    "title": "English technical deep dive",
+    "minutes": 15,
+    "prompt": "Explain a performance decision from your project in English. Describe the workload, the invariant you preserved, the evidence, and a tradeoff. Use your actual measurements.",
+    "hint": "Use five short parts: context, constraint, decision, evidence, next experiment.",
+    "answer": "A strong explanation identifies the bottleneck and names a competing option. For example: “I chose a bounded queue because downstream capacity was fixed. Extra workers increased waiting time in our test. Admission reduced timeouts at the cost of more immediate rejections. I would measure the retry traffic before expanding the rollout.” Replace the example with your own conditions and measurements.",
+    "followups": [
+      "Why did you reject the alternative?",
+      "The workload is ten times larger. Which assumption breaks first?",
+      "How would you explain the same choice to a product manager?"
+    ]
+  },
+  {
+    "id": "disagreement",
+    "title": "意見不同時，怎麼推動決策？",
+    "minutes": 15,
+    "prompt": "選一個你實際參與的技術分歧。用 STAR 說明背景、你的責任、你的行動與結果；讓評審知道哪一步是你做的。",
+    "hint": "找出雙方真正不同的假設，再描述你如何驗證。",
+    "answer": "有力的回答會呈現雙方成立的條件、你補上的資料或實驗、決定如何形成，以及後來是否需要調整。結果可以包含「放棄我的原方案」，只要你能說明什麼證據改變了判斷。回答追問時，指出你會提早做的具體動作。",
+    "followups": [
+      "如果對方描述這件事，會和你哪裡不同？",
+      "若當時只剩兩天，你會怎麼縮小決策？",
+      "你後來如何知道團隊確實採用了這個決定？"
+    ]
+  },
+  {
+    "id": "principal-investment",
+    "title": "共用平台值得做嗎？",
+    "minutes": 25,
+    "prompt": "三個團隊想統一推論平台。開發需 12 工程師週，遷移需 4 工程師週；預估每週省 18 小時維護工作。寫出投資、試點與停止條件，並說明採用率只有一半、每週節省工時也減半時怎麼調整。",
+    "hint": "先計算工時回收，再把事故風險、交付速度與採用成本放進決策。",
+    "answer": "初始 16×40=640 小時；省 18 小時／週時約 35.6 週回收，若採用率一半使節省工時降為 9 小時／週，則約 71.1 週。可先挑一組試點，量接入時間、部署／回復流程和實際省下的工時。若共用介面讓另外兩組成本大增，縮小共用層或停止擴張。季度計畫要給出負責人、試點期限、擴大條件與退出成本。",
+    "followups": [
+      "產品團隊要求兩週內上線，你會刪掉什麼？",
+      "第一組說很好用，第二組不願採用；先驗證哪件事？",
+      "當季事故數增加但開發速度提升，怎麼決定下一季預算？"
+    ]
+  }
+]

@@ -129,7 +129,7 @@
     $('reading-progress').style.width = percentage + '%';
   }
   function route() {
-    const hash = safeHash();
+    const hash = safeHash(), routeURL = location.href;
     let target = $(hash || 'learning-hub');
     if (!target || target.closest('dialog')) target = $('course-home');
     const article = target.closest('article');
@@ -177,6 +177,10 @@
       let ancestor = target.parentElement;
       while (ancestor && ancestor !== document.body) { if (ancestor.tagName === 'DETAILS') ancestor.open = true; ancestor = ancestor.parentElement; }
       requestAnimationFrame(() => {
+        if (location.href !== routeURL) return;
+        const active = document.activeElement;
+        const editing = active?.matches('input, textarea, select') || active?.isContentEditable;
+        if (editing && target.contains(active)) return;
         target.scrollIntoView({block: 'start'});
         if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
         target.focus({preventScroll: true});
@@ -243,7 +247,7 @@
   function beforePrint() {
     if (printing) return;
     printing = true;
-    document.querySelectorAll('#chapters details').forEach(detail => { if (!detail.open) { printDetails.push(detail); detail.open = true; } });
+    document.querySelectorAll('#chapters details, #engineering-reading details').forEach(detail => { if (!detail.open) { printDetails.push(detail); detail.open = true; } });
   }
   function afterPrint() { printDetails.splice(0).forEach(detail => { detail.open = false; }); printing = false; }
   document.querySelector('.skip-link').addEventListener('click', event => { event.preventDefault(); $('main-content').focus({preventScroll: true}); });

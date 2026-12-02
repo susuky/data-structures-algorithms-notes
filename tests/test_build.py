@@ -76,14 +76,22 @@ class BuildTests(unittest.TestCase):
 
 
 class CodeBlocks(HTMLParser):
-    def __init__(self, python_only=False):
+    def __init__(self, python_only=False, within_id=None):
         super().__init__()
         self.current = None
         self.blocks = []
         self.python_only = python_only
         self.is_python = False
+        self.within_id = within_id
+        self.scope_tag = None
+        self.scope_depth = 0
     def handle_starttag(self, tag, attrs):
-        if tag == 'pre':
+        attributes = dict(attrs)
+        if self.within_id and attributes.get('id') == self.within_id:
+            self.scope_tag, self.scope_depth = tag, 1
+        elif self.scope_depth and tag == self.scope_tag:
+            self.scope_depth += 1
+        if tag == 'pre' and (self.within_id is None or self.scope_depth):
             self.current = []
             self.is_python = False
         if tag == 'code' and self.current is not None:
@@ -96,6 +104,8 @@ class CodeBlocks(HTMLParser):
             if not self.python_only or self.is_python:
                 self.blocks.append(''.join(self.current))
             self.current = None
+        if self.scope_depth and tag == self.scope_tag:
+            self.scope_depth -= 1
 
 
 class ChapterExamplesTests(unittest.TestCase):
@@ -107,11 +117,23 @@ class ChapterExamplesTests(unittest.TestCase):
             output = Path(directory) / 'index.html'
             builder.build(output=output)
             rendered = output.read_text(encoding='utf-8')
-        actual = CodeBlocks()
+        # Engineering readings have their own pre blocks outside #chapters.
+        # Preserve exact decoded text and whitespace for every chapter example.
+        actual = CodeBlocks(within_id='chapters')
         actual.feed(rendered)
         self.assertEqual(actual.blocks, expected.blocks)
         self.assertIn('<span class="token keyword">def</span>', rendered)
         self.assertIn('<span class="token string">', rendered)
+        # Check the added readings against their own sources, without mixing
+        # their RFC/code examples into the chapter sequence.
+        for metadata_path in sorted((ROOT / 'practice' / 'engineering').glob('*/metadata.json')):
+            module = json.loads(metadata_path.read_text(encoding='utf-8'))
+            with self.subTest(engineering_module=module['id']):
+                expected_lesson = CodeBlocks()
+                expected_lesson.feed(metadata_path.with_name('lesson.html').read_text(encoding='utf-8'))
+                actual_lesson = CodeBlocks(within_id='eng-lesson-' + module['id'])
+                actual_lesson.feed(rendered)
+                self.assertEqual(actual_lesson.blocks, expected_lesson.blocks)
 
     def test_displayed_python_matches_executable_examples(self):
         for chapter in sorted((ROOT / 'chapters').glob('*.html')):
