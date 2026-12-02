@@ -1,0 +1,21 @@
+REJECT code-work-count · 每層向上取整
+REJECT code-deduplicate · 次數上限
+REJECT code-reverse-links · 編號不是串列順序
+REJECT code-combination-once · 同值不同位置
+REJECT code-wall-route · 兩格牆無法通行
+REJECT code-inversion-count · 相等不計數
+REJECT code-mod-power · 大整數乘法
+REJECT code-kmp-matches · 重疊匹配
+REJECT code-reservoir · 固定抽樣歷程 4
+REJECT code-range-add-sum · 整段更新後局部查詢
+REJECT code-bridges · 平行邊互為替代路線
+REJECT code-segment-intersection · 共線重疊
+REJECT code-subtraction-game · 留下四顆給對手
+REJECT code-build-schedule · 等最慢的前置工作
+REJECT code-nqueens · 棋盤 n=4
+REJECT code-fft-convolution · 一次多項式相乘
+REJECT code-distinct-substrings · 重複前後綴
+REJECT code-max-flow · 終點不可達
+REJECT code-fenwick-orders · 平手與先後順序
+REJECT code-stable-sort · 平手不依 id 排序
+PASS 20 realistic buggy implementations rejected; all 25 chapter/variant links; exhaustive reservoir uniformity

@@ -1,0 +1,92 @@
+[
+  {
+    "test": "test_arena_polyglot_browser.js",
+    "exit": 0,
+    "seconds": 140.36,
+    "log": "D:\\course-materials\\learn_cs\\.acceptance-6b8d9e48\\upgrade\\data-structures-algorithms-notes\\browser\\test_arena_polyglot_browser.js.log"
+  },
+  {
+    "test": "test_browser.js",
+    "exit": 0,
+    "seconds": 36.86,
+    "log": "D:\\course-materials\\learn_cs\\.acceptance-6b8d9e48\\upgrade\\data-structures-algorithms-notes\\browser\\test_browser.js.log"
+  },
+  {
+    "test": "test_code_arena_browser.js",
+    "exit": 0,
+    "seconds": 12.38,
+    "log": "D:\\course-materials\\learn_cs\\.acceptance-6b8d9e48\\upgrade\\data-structures-algorithms-notes\\browser\\test_code_arena_browser.js.log"
+  },
+  {
+    "test": "test_course_sync_browser.js",
+    "exit": 0,
+    "seconds": 1.03,
+    "log": "D:\\course-materials\\learn_cs\\.acceptance-6b8d9e48\\upgrade\\data-structures-algorithms-notes\\browser\\test_course_sync_browser.js.log"
+  },
+  {
+    "test": "test_curriculum_browser.js",
+    "exit": 0,
+    "seconds": 27.16,
+    "log": "D:\\course-materials\\learn_cs\\.acceptance-6b8d9e48\\upgrade\\data-structures-algorithms-notes\\browser\\test_curriculum_browser.js.log"
+  },
+  {
+    "test": "test_exploration_browser.js",
+    "exit": 0,
+    "seconds": 8.19,
+    "log": "D:\\course-materials\\learn_cs\\.acceptance-6b8d9e48\\upgrade\\data-structures-algorithms-notes\\browser\\test_exploration_browser.js.log"
+  },
+  {
+    "test": "test_first_action_browser.js",
+    "exit": 0,
+    "seconds": 4.61,
+    "log": "D:\\course-materials\\learn_cs\\.acceptance-6b8d9e48\\upgrade\\data-structures-algorithms-notes\\browser\\test_first_action_browser.js.log"
+  },
+  {
+    "test": "test_learning_coach_browser.js",
+    "exit": 0,
+    "seconds": 29.45,
+    "log": "D:\\course-materials\\learn_cs\\.acceptance-6b8d9e48\\upgrade\\data-structures-algorithms-notes\\browser\\test_learning_coach_browser.js.log"
+  },
+  {
+    "test": "test_learning_experience.js",
+    "exit": 1,
+    "seconds": 2.22,
+    "log": "D:\\course-materials\\learn_cs\\.acceptance-6b8d9e48\\upgrade\\data-structures-algorithms-notes\\browser\\test_learning_experience.js.log"
+  },
+  {
+    "test": "test_learning_extensions_browser.js",
+    "exit": 0,
+    "seconds": 14.2,
+    "log": "D:\\course-materials\\learn_cs\\.acceptance-6b8d9e48\\upgrade\\data-structures-algorithms-notes\\browser\\test_learning_extensions_browser.js.log"
+  },
+  {
+    "test": "test_recall_browser.js",
+    "exit": 0,
+    "seconds": 9.25,
+    "log": "D:\\course-materials\\learn_cs\\.acceptance-6b8d9e48\\upgrade\\data-structures-algorithms-notes\\browser\\test_recall_browser.js.log"
+  },
+  {
+    "test": "test_topic_browser.js",
+    "exit": 0,
+    "seconds": 94.55,
+    "log": "D:\\course-materials\\learn_cs\\.acceptance-6b8d9e48\\upgrade\\data-structures-algorithms-notes\\browser\\test_topic_browser.js.log"
+  },
+  {
+    "test": "test_training_browser.js",
+    "exit": 0,
+    "seconds": 24.69,
+    "log": "D:\\course-materials\\learn_cs\\.acceptance-6b8d9e48\\upgrade\\data-structures-algorithms-notes\\browser\\test_training_browser.js.log"
+  },
+  {
+    "test": "test_training_storage_browser.js",
+    "exit": 0,
+    "seconds": 12.16,
+    "log": "D:\\course-materials\\learn_cs\\.acceptance-6b8d9e48\\upgrade\\data-structures-algorithms-notes\\browser\\test_training_storage_browser.js.log"
+  },
+  {
+    "test": "test_transfer_lab_browser.js",
+    "exit": 0,
+    "seconds": 14.06,
+    "log": "D:\\course-materials\\learn_cs\\.acceptance-6b8d9e48\\upgrade\\data-structures-algorithms-notes\\browser\\test_transfer_lab_browser.js.log"
+  }
+]

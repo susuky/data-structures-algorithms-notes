@@ -43,6 +43,7 @@ jobs:
           for f in tests/examples_*.py; do python "$f"; done
           python tests/test_python_judge.py
           python tests/test_transfer_projects.py
+          python tests/test_engineering_projects.py
       - name: Run JavaScript tests
         run: |
           node --check source/reader.js
@@ -58,6 +59,7 @@ jobs:
           node tests/test_progress_transfer.js
           node tests/test_recall_practice.js
           node tests/test_transfer_lab.js
+          node tests/test_engineering_path.js
           node tests/test_curriculum_expansion.js
           node tests/test_code_arena.js
           node tests/test_arena_polyglot.js
@@ -87,6 +89,8 @@ jobs:
           node tests/test_learning_extensions_browser.js
           node tests/test_transfer_lab_browser.js
           node tests/test_course_sync_browser.js
+          node tests/test_engineering_browser.js
+          node tests/test_engineering_storage_browser.js
       - name: Pack current source files
         run: |
           python - <<'PY'

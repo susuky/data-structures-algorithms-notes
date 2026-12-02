@@ -1,0 +1,16 @@
+test_aho_against_overlapping_naive_search (__main__.CurriculumExamples.test_aho_against_overlapping_naive_search) ... ok
+test_all_pairs_and_astar_against_bellman_ford (__main__.CurriculumExamples.test_all_pairs_and_astar_against_bellman_ford) ... ok
+test_convex_hull_trick_against_quadratic_dp (__main__.CurriculumExamples.test_convex_hull_trick_against_quadratic_dp) ... ok
+test_differential_audit_rejects_upper_bound_mutation (__main__.CurriculumExamples.test_differential_audit_rejects_upper_bound_mutation) ... ok
+test_digit_dp_exhaustive_small_bounds (__main__.CurriculumExamples.test_digit_dp_exhaustive_small_bounds) ... ok
+test_fft_against_direct_convolution (__main__.CurriculumExamples.test_fft_against_direct_convolution) ... ok
+test_max_flow_against_all_cuts (__main__.CurriculumExamples.test_max_flow_against_all_cuts) ... ok
+test_sparse_table_against_all_ranges (__main__.CurriculumExamples.test_sparse_table_against_all_ranges) ... ok
+test_suffix_automaton_against_substring_set (__main__.CurriculumExamples.test_suffix_automaton_against_substring_set) ... ok
+test_tree_queries_against_parent_walk (__main__.CurriculumExamples.test_tree_queries_against_parent_walk) ... ok
+test_vertex_cover_against_independent_set (__main__.CurriculumExamples.test_vertex_cover_against_independent_set) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 0.163s
+
+OK

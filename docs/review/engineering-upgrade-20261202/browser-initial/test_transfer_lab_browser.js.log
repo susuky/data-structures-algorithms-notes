@@ -1,0 +1,9 @@
+{"viewport":320,"theme":"light","minimumTextContrast":6.2567162305644635,"css":"built index"}
+{"viewport":320,"theme":"dark","minimumTextContrast":7.450391770454197,"css":"built index"}
+{"viewport":320,"tests":"deep-link open/dropdown/reload, counterexample, next variant, reload draft, assisted provenance, reasoning, mutation tests, import, offline project download, overflow, keyboard"}
+{"viewport":390,"theme":"light","minimumTextContrast":6.2567162305644635,"css":"built index"}
+{"viewport":390,"theme":"dark","minimumTextContrast":7.450391770454197,"css":"built index"}
+{"viewport":390,"tests":"deep-link open/dropdown/reload, counterexample, next variant, reload draft, assisted provenance, reasoning, mutation tests, import, offline project download, overflow, keyboard"}
+{"viewport":1440,"theme":"light","minimumTextContrast":6.2567162305644635,"css":"built index"}
+{"viewport":1440,"theme":"dark","minimumTextContrast":7.450391770454197,"css":"built index"}
+{"viewport":1440,"tests":"deep-link open/dropdown/reload, counterexample, next variant, reload draft, assisted provenance, reasoning, mutation tests, import, offline project download, overflow, keyboard"}

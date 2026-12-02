@@ -1,0 +1,14 @@
+{
+  "models": 8,
+  "cases": {
+    "pair-count": 10,
+    "hash-lookup": 605,
+    "linked-reverse": 121,
+    "monotonic-stack": 121,
+    "heap-top-k": 1641,
+    "interval-greedy": 1023,
+    "label-window": 1452,
+    "union-find": 1025
+  },
+  "total": 5998
+}

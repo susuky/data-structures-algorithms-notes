@@ -1,12 +1,26 @@
 # 資料結構與演算法
 
-[完整升級與驗收 · 2026-12-02](docs/principal-upgrade-2026-12-02.md) · [先前升級紀錄 · 2026-12-02](docs/product-upgrade-2026-12-02.md)
+[工程實戰與再審驗收 · 2026-12-02](docs/engineering-upgrade-2026-12-02.md) · [完整升級與驗收 · 2026-12-02](docs/principal-upgrade-2026-12-02.md) · [先前升級紀錄 · 2026-12-02](docs/product-upgrade-2026-12-02.md)
 
-[線上閱讀](https://susuky.github.io/data-structures-algorithms-notes/) · [學習路徑](index.html#learning-path) · [實作評測](index.html#engineering-workshop) · [73 類索引](index.html#topic-categories) · [單檔 HTML](index.html) · [原始碼 ZIP](data-structures-algorithms-source.zip)
+[線上閱讀](https://susuky.github.io/data-structures-algorithms-notes/) · [學習路徑](index.html#learning-path) · [實作評測](index.html#engineering-workshop) · [73 類索引](index.html#topic-categories) · [工程實戰](index.html#engineering-path) · [單檔 HTML](index.html) · [原始碼 ZIP](data-structures-algorithms-source.zip)
 
 **25 章、177 個閱讀單元、190 道應用評量、39 道 Python／JavaScript 實作題。** 每個閱讀單元都有對應的自動評量；圖解包含 74 種逐步模型、6 個探索工作台，以及 14 個進階互動實驗。從陣列、雜湊與搜尋，學到字串索引、圖論、效能分析，再把演算法用進 RAG、推論排程與重試去重。
 
 下載 `index.html` 後直接開啟，就能離線閱讀、操作模型、寫程式並執行 Python 或 JavaScript。Python 使用隨教材封裝的正式 Pyodide 執行環境與標準函式庫。
+
+## 工程實戰：把程式交到別人手上
+
+從側欄或訓練導覽進入 [工程實戰](index.html#engineering-path)。每個專案都有「教學」「作品與評審」「推理練習」，可直接下載離線 ZIP。
+
+| 專案 | 實際操作與交付 |
+|---|---|
+| [執行緒、程序與記憶體](practice/engineering/runtime/README.md) | 重現 lost update、修有界佇列、取消與 deadline；實跑 socket、Windows spawn、串流與記憶體量測。 |
+| [接手查詢服務與大型程式庫](practice/engineering/codebase/README.md) | 沿 API 追到儲存與索引，修租戶隔離、版本與分頁；用獨立模型比對，閱讀本機 CPython executor 原始碼。 |
+| [面試與工程交付](practice/engineering/career/README.md) | 六週完成需求、實作、故障、效能、採用與交接；練排程反例、code review、串流 Top-K、英文技術說明與投資決策。 |
+
+共 14 個作品交付階段、16 道開放推理題。完成作品與條件自查後，可下載含該版本作品的評審 HTML；評審離線填寫並下載 JSON，再由作者匯回。修改作品會要求重新自查，前一版評語留在歷史紀錄。計時面試保存草稿、提示使用與每一輪結果；七天後回顧已交付的作品。
+
+工程進度接入「今天」「我的進展」、全站搜尋與 JSON／Markdown 匯出。課文另有靜態閱讀與列印入口。
 
 ## 陌生題、閉卷推理與可執行專題
 
@@ -364,6 +378,8 @@ node tests/test_curriculum_expansion.js
 node tests/test_training.js
 node tests/test_learning_coach.js
 node tests/test_progress_transfer.js
+node tests/test_engineering_path.js
+python tests/test_engineering_projects.py
 node tests/test_code_arena.js
 node tests/test_arena_polyglot.js
 node tests/test_arena_depth.js
@@ -403,6 +419,8 @@ node tests/test_code_arena_browser.js index.html
 node tests/test_arena_polyglot_browser.js index.html
 node tests/test_learning_experience.js
 node tests/test_course_sync_browser.js
+node tests/test_engineering_browser.js
+node tests/test_engineering_storage_browser.js
 ```
 
 | 測試 | 範圍 |

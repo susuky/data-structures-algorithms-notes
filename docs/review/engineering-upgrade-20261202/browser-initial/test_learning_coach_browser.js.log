@@ -1,0 +1,22 @@
+PASS 1440 daily action opens its exact suggested work
+PASS 1440 every chapter has a working engineering entry
+PASS 1440 AI dashboard counts and practice use the same scope
+PASS 1440 changing track preserves the draft until starting a new group
+PASS 1440 completing a quiz leads to a matching engineering task
+PASS 1440 historical achievements survive a later failed experiment and reload
+PASS 1440 readable theme and visible primary action after the full journey
+PASS 390 daily action opens its exact suggested work
+PASS 390 every chapter has a working engineering entry
+PASS 390 AI dashboard counts and practice use the same scope
+PASS 390 changing track preserves the draft until starting a new group
+PASS 390 completing a quiz leads to a matching engineering task
+PASS 390 historical achievements survive a later failed experiment and reload
+PASS 390 readable theme and visible primary action after the full journey
+PASS 320 daily action opens its exact suggested work
+PASS 320 every chapter has a working engineering entry
+PASS 320 AI dashboard counts and practice use the same scope
+PASS 320 changing track preserves the draft until starting a new group
+PASS 320 completing a quiz leads to a matching engineering task
+PASS 320 historical achievements survive a later failed experiment and reload
+PASS 320 readable theme and visible primary action after the full journey
+{"course":"dsa","checks":21,"errors":[],"shots":"D:\\course-materials\\learn_cs\\.audit-evidence-3db55f46\\upgrade"}

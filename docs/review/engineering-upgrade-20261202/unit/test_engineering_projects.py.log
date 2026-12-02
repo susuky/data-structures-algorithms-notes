@@ -1,0 +1,11 @@
+test_career_download_contains_worked_interview_prompts (__main__.EngineeringDownloadsTests.test_career_download_contains_worked_interview_prompts) ... ok
+test_codebase_download_runs_reference_suite (__main__.EngineeringDownloadsTests.test_codebase_download_runs_reference_suite) ... ok
+test_codebase_original_starter_exposes_tenant_leakage (__main__.EngineeringDownloadsTests.test_codebase_original_starter_exposes_tenant_leakage) ... ok
+test_downloads_contain_the_complete_projects (__main__.EngineeringDownloadsTests.test_downloads_contain_the_complete_projects) ... ok
+test_runtime_download_runs_reference_suite (__main__.EngineeringDownloadsTests.test_runtime_download_runs_reference_suite) ... ok
+test_runtime_original_starter_exposes_the_lost_update (__main__.EngineeringDownloadsTests.test_runtime_original_starter_exposes_the_lost_update) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 2.176s
+
+OK

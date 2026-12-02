@@ -1,0 +1,158 @@
+[
+  {
+    "test": "test_build.py",
+    "exit": 0,
+    "seconds": 12.22,
+    "log": "D:\\course-materials\\learn_cs\\.acceptance-6b8d9e48\\upgrade\\data-structures-algorithms-notes\\unit\\test_build.py.log"
+  },
+  {
+    "test": "test_category_coverage.py",
+    "exit": 0,
+    "seconds": 0.2,
+    "log": "D:\\course-materials\\learn_cs\\.acceptance-6b8d9e48\\upgrade\\data-structures-algorithms-notes\\unit\\test_category_coverage.py.log"
+  },
+  {
+    "test": "test_curriculum_expansion.py",
+    "exit": 0,
+    "seconds": 0.27,
+    "log": "D:\\course-materials\\learn_cs\\.acceptance-6b8d9e48\\upgrade\\data-structures-algorithms-notes\\unit\\test_curriculum_expansion.py.log"
+  },
+  {
+    "test": "test_engineering_projects.py",
+    "exit": 0,
+    "seconds": 2.3,
+    "log": "D:\\course-materials\\learn_cs\\.acceptance-6b8d9e48\\upgrade\\data-structures-algorithms-notes\\unit\\test_engineering_projects.py.log"
+  },
+  {
+    "test": "test_python_judge.py",
+    "exit": 0,
+    "seconds": 5.28,
+    "log": "D:\\course-materials\\learn_cs\\.acceptance-6b8d9e48\\upgrade\\data-structures-algorithms-notes\\unit\\test_python_judge.py.log"
+  },
+  {
+    "test": "test_transfer_projects.py",
+    "exit": 0,
+    "seconds": 1.91,
+    "log": "D:\\course-materials\\learn_cs\\.acceptance-6b8d9e48\\upgrade\\data-structures-algorithms-notes\\unit\\test_transfer_projects.py.log"
+  },
+  {
+    "test": "test_arena_depth.js",
+    "exit": 0,
+    "seconds": 0.06,
+    "log": "D:\\course-materials\\learn_cs\\.acceptance-6b8d9e48\\upgrade\\data-structures-algorithms-notes\\unit\\test_arena_depth.js.log"
+  },
+  {
+    "test": "test_arena_polyglot.js",
+    "exit": 0,
+    "seconds": 4.22,
+    "log": "D:\\course-materials\\learn_cs\\.acceptance-6b8d9e48\\upgrade\\data-structures-algorithms-notes\\unit\\test_arena_polyglot.js.log"
+  },
+  {
+    "test": "test_code_arena.js",
+    "exit": 0,
+    "seconds": 4.58,
+    "log": "D:\\course-materials\\learn_cs\\.acceptance-6b8d9e48\\upgrade\\data-structures-algorithms-notes\\unit\\test_code_arena.js.log"
+  },
+  {
+    "test": "test_curriculum_expansion.js",
+    "exit": 0,
+    "seconds": 0.08,
+    "log": "D:\\course-materials\\learn_cs\\.acceptance-6b8d9e48\\upgrade\\data-structures-algorithms-notes\\unit\\test_curriculum_expansion.js.log"
+  },
+  {
+    "test": "test_dom.mjs",
+    "exit": 0,
+    "seconds": 21.89,
+    "log": "D:\\course-materials\\learn_cs\\.acceptance-6b8d9e48\\upgrade\\data-structures-algorithms-notes\\unit\\test_dom.mjs.log"
+  },
+  {
+    "test": "test_engineering_path.js",
+    "exit": 0,
+    "seconds": 0.05,
+    "log": "D:\\course-materials\\learn_cs\\.acceptance-6b8d9e48\\upgrade\\data-structures-algorithms-notes\\unit\\test_engineering_path.js.log"
+  },
+  {
+    "test": "test_exploration_studio.js",
+    "exit": 0,
+    "seconds": 0.05,
+    "log": "D:\\course-materials\\learn_cs\\.acceptance-6b8d9e48\\upgrade\\data-structures-algorithms-notes\\unit\\test_exploration_studio.js.log"
+  },
+  {
+    "test": "test_extended_labs.js",
+    "exit": 0,
+    "seconds": 0.16,
+    "log": "D:\\course-materials\\learn_cs\\.acceptance-6b8d9e48\\upgrade\\data-structures-algorithms-notes\\unit\\test_extended_labs.js.log"
+  },
+  {
+    "test": "test_labs.js",
+    "exit": 0,
+    "seconds": 0.09,
+    "log": "D:\\course-materials\\learn_cs\\.acceptance-6b8d9e48\\upgrade\\data-structures-algorithms-notes\\unit\\test_labs.js.log"
+  },
+  {
+    "test": "test_learning_coach.js",
+    "exit": 0,
+    "seconds": 0.05,
+    "log": "D:\\course-materials\\learn_cs\\.acceptance-6b8d9e48\\upgrade\\data-structures-algorithms-notes\\unit\\test_learning_coach.js.log"
+  },
+  {
+    "test": "test_models_ai.js",
+    "exit": 0,
+    "seconds": 0.12,
+    "log": "D:\\course-materials\\learn_cs\\.acceptance-6b8d9e48\\upgrade\\data-structures-algorithms-notes\\unit\\test_models_ai.js.log"
+  },
+  {
+    "test": "test_models_algorithms.js",
+    "exit": 0,
+    "seconds": 0.25,
+    "log": "D:\\course-materials\\learn_cs\\.acceptance-6b8d9e48\\upgrade\\data-structures-algorithms-notes\\unit\\test_models_algorithms.js.log"
+  },
+  {
+    "test": "test_models_applied.js",
+    "exit": 0,
+    "seconds": 0.31,
+    "log": "D:\\course-materials\\learn_cs\\.acceptance-6b8d9e48\\upgrade\\data-structures-algorithms-notes\\unit\\test_models_applied.js.log"
+  },
+  {
+    "test": "test_models_core.js",
+    "exit": 0,
+    "seconds": 0.2,
+    "log": "D:\\course-materials\\learn_cs\\.acceptance-6b8d9e48\\upgrade\\data-structures-algorithms-notes\\unit\\test_models_core.js.log"
+  },
+  {
+    "test": "test_models_structures.js",
+    "exit": 0,
+    "seconds": 0.11,
+    "log": "D:\\course-materials\\learn_cs\\.acceptance-6b8d9e48\\upgrade\\data-structures-algorithms-notes\\unit\\test_models_structures.js.log"
+  },
+  {
+    "test": "test_practice_package.js",
+    "exit": 0,
+    "seconds": 81.81,
+    "log": "D:\\course-materials\\learn_cs\\.acceptance-6b8d9e48\\upgrade\\data-structures-algorithms-notes\\unit\\test_practice_package.js.log"
+  },
+  {
+    "test": "test_progress_transfer.js",
+    "exit": 0,
+    "seconds": 0.05,
+    "log": "D:\\course-materials\\learn_cs\\.acceptance-6b8d9e48\\upgrade\\data-structures-algorithms-notes\\unit\\test_progress_transfer.js.log"
+  },
+  {
+    "test": "test_recall_practice.js",
+    "exit": 0,
+    "seconds": 0.09,
+    "log": "D:\\course-materials\\learn_cs\\.acceptance-6b8d9e48\\upgrade\\data-structures-algorithms-notes\\unit\\test_recall_practice.js.log"
+  },
+  {
+    "test": "test_training.js",
+    "exit": 0,
+    "seconds": 0.06,
+    "log": "D:\\course-materials\\learn_cs\\.acceptance-6b8d9e48\\upgrade\\data-structures-algorithms-notes\\unit\\test_training.js.log"
+  },
+  {
+    "test": "test_transfer_lab.js",
+    "exit": 0,
+    "seconds": 0.06,
+    "log": "D:\\course-materials\\learn_cs\\.acceptance-6b8d9e48\\upgrade\\data-structures-algorithms-notes\\unit\\test_transfer_lab.js.log"
+  }
+]

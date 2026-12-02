@@ -1,0 +1,12 @@
+{"lessons":177,"assessed":177,"questions":190}
+PASS every lesson has a gradeable retrieval question and valid in-course references
+PASS all 14 edited trace defaults produce independently checked answers
+PASS digit DP and suffix automaton match enumeration
+PASS CHT and FFT traces match direct quadratic calculations
+PASS Aho emits overlapping matches, repeated patterns and Unicode positions
+PASS tree traces and sparse minima agree with plain traversal
+PASS maximum flow equals the minimum among all cuts
+PASS Floyd and zero-heuristic A* agree with repeated edge relaxation
+PASS invalid editable inputs fail with an actionable message
+PASS mutation explorer catches upper-bound bug and accepts lower-bound
+{"checks":10,"cases":659,"models":14}
