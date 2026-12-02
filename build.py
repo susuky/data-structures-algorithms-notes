@@ -235,7 +235,7 @@ def engineering_assets(root, course):
     import zipfile
     base = root / 'practice' / 'engineering'
     order = {'runtime': 0, 'codebase': 1, 'raft_kv': 0, 'production_service': 1, 'ml_systems': 2, 'career': 10}
-    paths = sorted(base.glob('*/metadata.json'), key=lambda p: (order.get(p.parent.name, 9), p.parent.name))
+    paths = sorted([*base.glob('*/metadata.json'), *(root / 'practice' / 'capstones').glob('*/metadata.json')], key=lambda p: (order.get(p.parent.name, 9), p.parent.name))
     modules, sections, links = [], [], []
     for path in paths:
         item = json.loads(path.read_text(encoding='utf-8'))
@@ -251,7 +251,7 @@ def engineering_assets(root, course):
             for file in sorted(path.parent.rglob('*')):
                 if not file.is_file() or any(part in ('__pycache__', '.venv', 'outputs', 'runs', 'logs') for part in file.relative_to(path.parent).parts):
                     continue
-                if file.suffix.lower() not in ('.py', '.md', '.json', '.html', '.toml', '.yaml', '.yml', '.txt', '.sh', '.ps1', '.csv') and file.name not in ('Dockerfile', 'Makefile'):
+                if file.suffix.lower() not in ('.py', '.md', '.json', '.html', '.toml', '.yaml', '.yml', '.txt', '.sh', '.ps1', '.csv', '.cu', '.cuh') and file.name not in ('Dockerfile', 'Makefile'):
                     continue
                 info = zipfile.ZipInfo(str(Path(identifier) / file.relative_to(path.parent)).replace('\\', '/'), (2026, 1, 1, 0, 0, 0))
                 info.compress_type = zipfile.ZIP_DEFLATED
@@ -317,9 +317,9 @@ def build(root: Path = ROOT, output: Path | None = None):
     })
     replacements.update({
         'TRAINING_HTML': (source / 'training.html').read_text(encoding='utf-8').replace('<!-- ADVANCED_PANE -->', (source / 'transfer-lab.html').read_text(encoding='utf-8')),
-        'TRAINING_JS': chr(10).join((source / name).read_text(encoding='utf-8') for name in ['training-core.js', 'practice-data.js', 'recall-practice.js', 'curriculum-labs.js', 'progress-transfer.js', 'learning-path.js', 'course-sync.js', 'arena-evaluation.js', 'arena-projects.js', 'arena-python.js', 'code-arena.js', 'transfer-projects.js', 'transfer-lab.js', 'engineering-path.js', 'learning-extensions.js', 'training-ui.js']),
+        'TRAINING_JS': chr(10).join((source / name).read_text(encoding='utf-8') for name in ['training-core.js', 'practice-data.js', 'recall-practice.js', 'curriculum-labs.js', 'progress-transfer.js', 'learning-path.js', 'course-sync.js', 'arena-evaluation.js', 'arena-projects.js', 'arena-python.js', 'code-arena.js', 'transfer-projects.js', 'transfer-lab.js', 'engineering-path.js', 'growth-data.js', 'growth-path.js', 'learning-extensions.js', 'training-ui.js']),
     })
-    replacements['STYLES'] += chr(10) + chr(10).join((source / name).read_text(encoding='utf-8') for name in ['training.css', 'engineering-path.css', 'recall-practice.css', 'transfer-lab.css', 'learning-path.css', 'curriculum-labs.css', 'code-arena.css'])
+    replacements['STYLES'] += chr(10) + chr(10).join((source / name).read_text(encoding='utf-8') for name in ['training.css', 'growth-path.css', 'engineering-path.css', 'recall-practice.css', 'transfer-lab.css', 'learning-path.css', 'curriculum-labs.css', 'code-arena.css'])
     engineering_reading, engineering_data = engineering_assets(root, 'dsa')
     replacements['ENGINEERING_READING'] = engineering_reading
     replacements['TRAINING_JS'] = engineering_data + replacements['TRAINING_JS']

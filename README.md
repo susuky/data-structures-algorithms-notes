@@ -439,3 +439,13 @@ GitHub Actions 會依序建置、執行以上核心與瀏覽器回歸，再封�
 ## 參考
 
 逐步圖解與閱讀方式參考 [Designed to Scale](https://designed-to-scale.vercel.app/#/) 及同作者的 [Algo Lab](https://byte-sized-algorithms.vercel.app/)。各章的技術內容附原始文件、教材或論文連結。
+
+
+## 工程成長路徑與兩課學習護照
+
+在「學習路徑」選軟體工程、ML 系統或研究工程，以及 Junior 到 Principal 的練習階段。每個目標直接連到可執行專題與作品評審。
+
+「今天」會依實際錯題安排不同條件的追問；「我的進展」可以匯出兩課學習護照，合併作答、筆記、草稿、作品和共同目標。
+
+- [使用方式與驗收標準](docs/growth-path.md)
+- [新實作專案課程](docs/capstone-curriculum.md)
