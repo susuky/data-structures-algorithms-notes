@@ -5,6 +5,17 @@ const fs=require('node:fs');
 const {pathToFileURL}=require('node:url');
 const {chromium}=require('playwright');
 const target=path.resolve(process.argv[2]||path.join(__dirname,'../index.html'));
+const sourceCss=process.env.TRANSFER_TEST_SOURCE_CSS==='1';
+async function contrastReport(page) {
+ return page.evaluate(()=>{
+  const canvas=document.createElement('canvas');canvas.width=canvas.height=1;const ctx=canvas.getContext('2d',{willReadFrequently:true});
+  function paint(color){ctx.fillStyle=color;ctx.fillRect(0,0,1,1);}
+  function luminance(rgb){const linear=rgb.map(v=>{v/=255;return v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4);});return .2126*linear[0]+.7152*linear[1]+.0722*linear[2];}
+  const selectors=['.transfer-task','.transfer-task h3','.transfer-task>p','.transfer-form label','#transfer-format','#transfer-answer','#transfer-topic','.transfer-input','.transfer-reasoning summary','#transfer-reasoning','#transfer-evidence-0','#transfer-level'];
+  return selectors.map(selector=>{const el=document.querySelector(selector),style=getComputedStyle(el),chain=[];for(let node=el;node;node=node.parentElement)chain.unshift(node);ctx.clearRect(0,0,1,1);paint('#fff');for(const node of chain)paint(getComputedStyle(node).backgroundColor);const background=[...ctx.getImageData(0,0,1,1).data].slice(0,3);paint(style.color);const foreground=[...ctx.getImageData(0,0,1,1).data].slice(0,3),light=luminance(foreground),dark=luminance(background);return {selector,foreground,background,ratio:(Math.max(light,dark)+.05)/(Math.min(light,dark)+.05)};});
+ });
+}
+
 (async()=>{
  const browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_PATH||undefined});
  const errors=[];
@@ -15,8 +26,22 @@ const target=path.resolve(process.argv[2]||path.join(__dirname,'../index.html'))
    await page.goto(pathToFileURL(target).href+'?transfer=cost-model#transfer-lab');
    await page.waitForFunction(()=>window.TransferLab&&document.querySelector('#transfer-topic'));
    assert.equal(await page.locator('#transfer-topic').inputValue(),'cost-model');
-   await page.evaluate(()=>TransferLab.open('stable-priority'));await page.reload();await page.waitForSelector('#transfer-topic');assert.equal(await page.locator('#transfer-topic').inputValue(),'stable-priority','open updates deep-link selection');
-   await page.locator('#transfer-topic').selectOption('negative-window');await page.reload();await page.waitForSelector('#transfer-topic');assert.equal(await page.locator('#transfer-topic').inputValue(),'negative-window','dropdown survives old deep link and reload');
+   if(sourceCss)await page.addStyleTag({content:fs.readFileSync(path.join(__dirname,'../source/transfer-lab.css'),'utf8')});
+   await page.locator('.transfer-reasoning summary').click();
+   await page.locator('#transfer-answer').fill('文字對比 012');
+   await page.locator('#transfer-reasoning').fill('推導與證據在深色也要清楚。');
+   for(const theme of ['light','dark']){
+    await page.locator('.theme-control select').selectOption(theme);
+    await page.waitForFunction(value=>document.documentElement.dataset.theme===value,theme);
+    const report=await contrastReport(page);
+    for(const item of report)assert.ok(item.ratio>=4.5,theme+' '+width+' '+item.selector+' contrast '+item.ratio.toFixed(2)+' foreground '+item.foreground+' background '+item.background);
+    console.log(JSON.stringify({viewport:width,theme,minimumTextContrast:Math.min(...report.map(x=>x.ratio)),css:sourceCss?'source override':'built index'}));
+   }
+   await page.locator('.theme-control select').selectOption('light');
+   await page.locator('.transfer-reasoning summary').click();
+
+   await page.evaluate(()=>TransferLab.open('stable-priority'));await page.reload();await page.waitForSelector('#transfer-topic');if(sourceCss)await page.addStyleTag({content:fs.readFileSync(path.join(__dirname,'../source/transfer-lab.css'),'utf8')});assert.equal(await page.locator('#transfer-topic').inputValue(),'stable-priority','open updates deep-link selection');
+   await page.locator('#transfer-topic').selectOption('negative-window');await page.reload();await page.waitForSelector('#transfer-topic');if(sourceCss)await page.addStyleTag({content:fs.readFileSync(path.join(__dirname,'../source/transfer-lab.css'),'utf8')});assert.equal(await page.locator('#transfer-topic').inputValue(),'negative-window','dropdown survives old deep link and reload');
    for(const action of ['下載成果','下一個變式']){const box=await page.getByRole('button',{name:action,exact:true}).boundingBox();assert.ok(box.height>=44,action+' touch target');}
    await page.locator('#transfer-topic').selectOption('negative-window');
    await page.locator('#transfer-answer').fill('[1,1,1]');
@@ -28,7 +53,7 @@ const target=path.resolve(process.argv[2]||path.join(__dirname,'../index.html'))
    assert.match(await page.locator('#transfer-current-progress').textContent(),/1 個變式獨立通過/);let state=await page.evaluate(()=>TransferLab.snapshot());assert.equal(state.attempts.at(-1).passed,true);assert.equal(state.attempts.at(-1).assisted,false);
    await page.getByRole('button',{name:'下一個變式',exact:true}).click();
    await page.locator('#transfer-answer').fill('[-1,4]');
-   await page.reload();await page.waitForFunction(()=>document.querySelector('#transfer-answer')?.value==='[-1,4]');
+   await page.reload();await page.waitForFunction(()=>document.querySelector('#transfer-answer')?.value==='[-1,4]');if(sourceCss)await page.addStyleTag({content:fs.readFileSync(path.join(__dirname,'../source/transfer-lab.css'),'utf8')});
    await page.getByRole('button',{name:'給我一個提示',exact:true}).click();
    await page.getByRole('button',{name:'驗證答案',exact:true}).click();
    state=await page.evaluate(()=>TransferLab.snapshot());assert.equal(state.attempts.at(-1).assisted,true);

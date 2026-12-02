@@ -1,12 +1,30 @@
 # 資料結構與演算法
 
-[先前升級紀錄 · 2026-12-02](docs/product-upgrade-2026-12-02.md)
+[完整升級與驗收 · 2026-12-02](docs/principal-upgrade-2026-12-02.md) · [先前升級紀錄 · 2026-12-02](docs/product-upgrade-2026-12-02.md)
 
 [線上閱讀](https://susuky.github.io/data-structures-algorithms-notes/) · [學習路徑](index.html#learning-path) · [實作評測](index.html#engineering-workshop) · [73 類索引](index.html#topic-categories) · [單檔 HTML](index.html) · [原始碼 ZIP](data-structures-algorithms-source.zip)
 
 **25 章、177 個閱讀單元、190 道應用評量、39 道 Python／JavaScript 實作題。** 每個閱讀單元都有對應的自動評量；圖解包含 74 種逐步模型、6 個探索工作台，以及 14 個進階互動實驗。從陣列、雜湊與搜尋，學到字串索引、圖論、效能分析，再把演算法用進 RAG、推論排程與重試去重。
 
 下載 `index.html` 後直接開啟，就能離線閱讀、操作模型、寫程式並執行 Python 或 JavaScript。Python 使用隨教材封裝的正式 Pyodide 執行環境與標準函式庫。
+
+## 陌生題、閉卷推理與可執行專題
+
+[陌生題挑戰](index.html#transfer-lab) 覆蓋全部 25 章。每個題目家族可換變式：構造反例、重建結構、交付最優方案、設計測試，或推導並行與數值運算的狀態。題目會實際驗證答案，合法的不同拓樸順序、背包方案與反例都能通過。推理區再要求不變量、邊界證據與條件變更的說明。
+
+全部 177 個閱讀單元另有「閉卷說一遍」：先寫推理、條件改變後的做法與具體證據，再對照原題推導，自評後排入 1、3、7、14、30 天的回想練習。完成的回想與陌生題挑戰會出現在每日活動；草稿、提示紀錄、評量與合併時保留的版本都能匯出。
+
+陌生題頁面可離線下載三份完整 Python 專題。每份有待修的 starter、行為測試與 reference：
+
+| 專題 | 要交付的工程證據 |
+|---|---|
+| [查詢索引與效能](practice/projects/profile_index/README.md) | 半開區間查詢、操作量、重複量測及記憶體成本 |
+| [並行帳務與 Outbox](practice/projects/concurrent_ledger/README.md) | SQLite 交易、重送、並行不變量與提交後事件 |
+| [串流 Attention](practice/projects/attention_stream/README.md) | 穩定 softmax、因果遮罩、分塊合併及記憶體取捨 |
+
+進入解壓後的專題資料夾，執行 `python test_project.py`，依失敗案例修正 `starter.py`；`python test_project.py --module reference` 可對照參考實作。索引專題另有 `python benchmark.py --module reference`。
+
+完成實作與量測後，從「學習路徑」接到另一套教材的 [Principal Engineer](../system-design-notes/index.html#principal-lab)，把程式、容量與故障證據帶進跨團隊的技術決策。
 
 ## 從一節開始，學完就驗證
 
@@ -299,6 +317,7 @@ Python 範例使用 3.10 以上版本。第 23 章另附 SQL 與 Shell 範例；
 建置使用 **Python 3.10 以上**與標準函式庫；模型與介面測試使用 **Node.js 22 以上**。在完整原始碼資料夾執行：
 
 ```sh
+python practice/projects/build_downloads.py
 python build.py
 ```
 
