@@ -17,7 +17,8 @@
   "commands": [
     "python test_project.py",
     "python test_project.py --module reference",
-    "python benchmark.py --module reference --rows 12000 --cpu-limit 10000"
+    "python benchmark.py --module reference --rows 12000 --cpu-limit 10000",
+    "python source_demo.py"
   ],
   "references": [
     {
@@ -80,6 +81,13 @@
       "prompt": "streaming、row sequential、column sequential、column shuffled 各跑三種規模。你的效能報告應用哪些量測支持結論？",
       "hint": "區分 Python 配置、程序記憶體、CPU 硬體計數與總時間。",
       "answer": "用 tracemalloc 看 Python 配置峰值，程序工具看工作集，perf 看 cache misses/page faults，獨立計時比較中位數。說明物件數、欄位投影、順序與預熱如何影響結果，提出下一個可驗證假設。"
+    },
+    {
+      "id": "source-io",
+      "title": "來源卡在 next，誰檢查期限？",
+      "prompt": "generator 的 next 裡做一次 recv，發送端150 ms後才送資料，bounded_map timeout=20 ms。解釋為何外層期限延後才被發現，並改成可取消的來源。",
+      "hint": "讓來源拿到同一個stop event與remaining()，每次I/O設定有限timeout。",
+      "answer": "next在producer執行緒執行，阻塞recv期間外層沒有控制權。傳入factory(stop,remaining)，用min(10 ms,remaining())設定recv timeout，超時後檢查stop與剩餘budget；到期返回，主流程join workers後回報PipelineTimeout。source_demo.py提供可執行對照。"
     }
   ],
   "checkpoints": [
@@ -110,7 +118,8 @@
       "criteria": [
         "預先取消不執行工作",
         "只有一件工作也會逾時",
-        "離開函式前 join 全部 worker"
+        "離開函式前 join 全部 worker",
+        "合作式socket來源把剩餘budget傳入I/O，取消後無殘留執行緒"
       ]
     },
     {

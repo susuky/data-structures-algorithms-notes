@@ -15,14 +15,14 @@ python benchmark.py --module reference --documents 5000 --queries 300
 python source_walk.py
 ```
 
-原始 starter 在租戶快取、失效、分頁、物件別名與工作量測試失敗。修正 starter 後跑同一套測試；reference 通過 16 項，其中一項用 80 次 seeded 查詢與更新比對獨立掃描模型。
+原始 starter 在租戶快取、失效、分頁、物件別名與工作量測試失敗。修正 starter 後跑同一套測試；reference 通過 19 項，其中一項用 80 次 seeded 查詢與更新比對獨立掃描模型。
 
 CLI 也接受每行一個 JSON 請求。先 POST 文件，再 GET 搜尋；狀態碼與 body 由 catalog/api.py 產生。
 
 ## 請求契約
 
 - Document 的 tenant、id 是非空字串；version 是正整數；title、body 是字串。
-- 發佈同一 tenant/id 時 version 必須增加。一批有一筆失敗，整批維持原資料與 revision。
+- 發佈同一 tenant/id 時 version 必須增加；刪除後保留最高版本，舊事件重播會被拒絕，重建文件須使用更高版本。一批有一筆失敗，整批維持原資料與 revision。
 - 搜尋以 Unicode word tokens、casefold 正規化；多詞取 AND，空查詢選全部。
 - 結果按 id 字典序排列；after 是排他游標；limit 是 1 到 100 的整數。
 - 只有還有更多符合資料時才回傳 next_cursor。每次回傳新的容器。
@@ -47,7 +47,7 @@ rg -n "def search|def snapshot|class Query|def dispatch" .
 
 ## 快照與批次
 
-repository.apply 先建立 candidate，檢查完所有版本才換掉目前資料。每個受影響租戶的 revision 增加一次，並建立不可變文件 tuple；snapshot 只回傳這份 tuple，讀取不掃描全庫。
+repository.apply 先建立 candidate 與版本候選表，檢查完所有版本才一起發佈。刪除 version=3 後仍保留版本下限 3；延遲抵達的 version=1 或 3 不會讓文件復活，version=4 可以明確重建。批次失敗也不會提前提高版本下限。每個受影響租戶的 revision 增加一次，並建立不可變文件 tuple；snapshot 只回傳這份 tuple，讀取不掃描全庫。
 
 試著把 candidate 改為直接寫 _rows，執行 batch failure 測試，就能看到第二筆失敗時第一筆外洩。Document 是 frozen dataclass，內容是不可變字串與整數。參考 [dataclasses](https://docs.python.org/3.9/library/dataclasses.html)。
 

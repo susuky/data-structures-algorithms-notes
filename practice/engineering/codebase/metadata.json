@@ -95,12 +95,13 @@
     {
       "id": "repair",
       "title": "修復契約",
-      "deliverable": "starter 修正與 16 項測試結果",
+      "deliverable": "starter 修正與 19 項測試結果",
       "criteria": [
         "分頁排序、完整且不重複",
         "批次失敗保留原快照",
         "回傳容器互不污染",
-        "seeded oracle 比對通過"
+        "seeded oracle 比對通過",
+        "刪除後舊版本重播被拒絕，更高版本可重建"
       ]
     },
     {

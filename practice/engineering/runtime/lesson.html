@@ -14,6 +14,10 @@
 <p>在入口用 <code>time.monotonic() + timeout</code> 建立唯一 deadline，送入佇列與等待 worker 都比較同一個時間點。如果每一層重新給一個 200 ms timeout，五層就可能消耗一秒。測試特別包含「只有一個工作，producer 很快送完」：deadline 仍要在 worker 執行期間生效。</p>
 <p>取消由 Event 傳到 worker。工作函式使用 <code>stop.wait(seconds)</code> 或短運算區塊檢查 Event；同步 I/O 也要給有限的 I/O timeout。主執行緒停止提交、worker 結束目前可取消區塊、join 完所有執行緒，才回報取消或原始錯誤。觀察 <code>test_midflight_cancellation_joins_workers</code>：除了例外種類，它還確認沒有留下名為 bounded-map 的執行緒。</p>
 <p>不要用 <code>Future.result(timeout)</code> 當作已經停止底層工作；它對應的是等待結果的期限。這個專題把取消訊號交給實際執行的函式，讓生命週期可被測試。<a href="https://docs.python.org/3.9/library/concurrent.futures.html">Executor 與 Future 的等待、取消語意</a>。</p>
+<h3>輸入來源也要看得到剩餘時間</h3>
+<p>next(items) 會在 producer 所在的執行緒執行。若 generator 在這裡做阻塞讀取，外層迴圈會等到讀取返回才檢查期限。已備妥的資料可以直接傳 iterable；網路來源使用 <code>factory(stop_event, remaining)</code>，每次讀取把剩餘秒數傳給 I/O timeout，並回到取消點。</p>
+<p><code>python source_demo.py</code> 以真實 socket pair 對照兩種寫法：發送端延遲 150 ms，pipeline 期限 20 ms；直接 recv 的版本約 150 ms 才回報逾時，合作式來源以 min(10 ms, remaining()) 設定每次 recv 的 timeout，並在期限或取消後結束。正常情況會收到 7 並轉成 [49]；所有發送端與 worker 都在離開前 join。</p>
+<p>把同一個原則用在資料庫、HTTP client 和分塊檔案讀取：選擇有期限的讀取 API，或在每個短區塊後檢查取消。remaining() 回傳剩餘秒數，沒有期限時回傳 None。驗收時同時看回傳結果、反應時間與執行緒是否結束。</p>
 <h3>CPU、I/O 與程序邊界</h3>
 <p><code>count_primes</code> 是純 Python CPU 工作。benchmark 比較單執行緒、兩個 thread 與兩個 spawn process，且每個樣本包含 pool 建立與關閉。Windows／CPython 3.9.15 一次實跑四件 limit=10000 的工作，中位數分別為 29.5 ms、29.5 ms、137.2 ms；小工作量下，程序啟動花的時間超過平行化省下的時間。</p>
 <p>把 <code>--cpu-limit</code> 改為 100000，再比較重複使用 pool 的版本。用總時間 T = 啟動 + 序列化 + 運算 + 合併解釋拐點。CPython 3.9 的純 Python CPU 路徑受 GIL 影響；I/O 等待時使用 thread，可以讓其他工作前進。若主要運算在會釋放 GIL 的原生函式中，重新量測相同選項。Windows 的 spawn 會重新載入模組，因此 worker 函式放在模組頂層，啟動程序放在 <code>if __name__ == "__main__"</code> 內。<a href="https://docs.python.org/3.9/library/multiprocessing.html">multiprocessing 的啟動方式與程序池</a>。</p>

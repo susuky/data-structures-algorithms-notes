@@ -6,6 +6,7 @@ from .models import Document
 class Repository:
     def __init__(self):
         self._rows = {}
+        self._versions = {}  # Highest accepted version survives deletion.
         self._revisions = {}
         self._snapshots = {}
         self._lock = threading.RLock()
@@ -14,17 +15,19 @@ class Repository:
         documents = list(documents)
         with self._lock:
             candidate = dict(self._rows)
+            versions = dict(self._versions)
             affected = set()
             for doc in documents:
                 if not isinstance(doc, Document):
                     raise ValueError("expected Document")
                 key = (doc.tenant, doc.id)
-                old = candidate.get(key)
-                if old is not None and doc.version <= old.version:
-                    raise ValueError("version must increase")
+                if doc.version <= versions.get(key, 0):
+                    raise ValueError("version must increase, including after deletion")
                 candidate[key] = doc
+                versions[key] = doc.version
                 affected.add(doc.tenant)
             self._rows = candidate
+            self._versions = versions
             for tenant in affected:
                 self._revisions[tenant] = self._revisions.get(tenant, 0) + 1
                 self._snapshots[tenant] = tuple(doc for (owner, _), doc in self._rows.items() if owner == tenant)

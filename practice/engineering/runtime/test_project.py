@@ -126,6 +126,28 @@ class RuntimeTests(unittest.TestCase):
             impl.bounded_map(lambda x, stop: x, broken())
         self.assertFalse(any(t.name.startswith("bounded-map-") for t in threading.enumerate()))
 
+    def test_cooperative_socket_source_honors_deadline(self):
+        from source_demo import run_example
+        result = run_example(delay=0.35, timeout=0.02, map_fn=impl.bounded_map)
+        self.assertEqual(result["outcome"], "PipelineTimeout")
+        self.assertLess(result["elapsed_seconds"], 0.2)
+        self.assertFalse(any(t.name == "source-demo-writer" for t in threading.enumerate()))
+
+    def test_cooperative_socket_source_honors_cancellation(self):
+        from source_demo import run_example
+        result = run_example(delay=0.35, timeout=1, cancel_after=0.02, map_fn=impl.bounded_map)
+        self.assertEqual(result["outcome"], "PipelineCancelled")
+        self.assertLess(result["elapsed_seconds"], 0.2)
+        self.assertFalse(any(t.name == "source-demo-writer" for t in threading.enumerate()))
+
+    def test_cooperative_socket_source_delivers_values(self):
+        from source_demo import run_example
+        for attempt in range(8):
+            with self.subTest(attempt=attempt):
+                result = run_example(delay=0.005, timeout=0.5, map_fn=impl.bounded_map)
+                self.assertEqual(result["outcome"], "completed")
+                self.assertEqual(result["values"], [49])
+
     def test_empty_and_generator(self):
         self.assertEqual(impl.bounded_map(lambda x, stop: x, []), [])
         self.assertEqual(impl.bounded_map(lambda x, stop: x + 1, (i for i in range(3))),

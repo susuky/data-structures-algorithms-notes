@@ -9,6 +9,7 @@
 <p>starter 用 query.text 當快取 key。alpha 搜尋 report 後，beta 用同樣文字就取得同一份結果。即使補上 tenant，文件更新、刪除、limit 與 after 都會改變結果。你可以快取完整結果並包含所有條件，也可以像參考解，快取每個租戶、每個 revision 的索引，查詢條件在索引上執行。</p>
 <p>Repository 把一批文件先套用到 candidate，全部版本檢查通過才發佈新快照。每個受影響租戶的 revision 增加一次；其他租戶保留原快照。snapshot 回傳既有 tuple，重複查詢不掃描整份資料。若先逐筆修改原字典，最後一筆遇到舊版本才失敗，前面的新文件已外洩成半完成批次。test_batch_failure_is_atomic 用這個反例守住行為。</p>
 <p>索引快取用 OrderedDict 做 LRU，容量以租戶數計算。這次只保留兩份測試索引，第三個租戶進來會淘汰最久未使用的一份。若租戶大小差距很大，下一版改成 byte 預算，並說明估算方法與淘汰粒度。<a href="https://docs.python.org/3.9/library/collections.html#collections.OrderedDict">OrderedDict 的移動與淘汰操作</a>。</p>
+<p>刪除資料時保留該 tenant/id 已接受的最高版本。version=3 的文件刪除後，重播 version=1 或 3 會被拒絕，version=4 才能重建。測試同時檢查版本下限與資料的原子性：一批先嘗試 version=4、接著撞上舊版本而失敗後，下一次合法 version=4 仍可成功。</p>
 <h3>分頁要在篩選之後</h3>
 <p>文件 ID 依序為 a、b、c、d、e，每頁兩筆，結果應是 [a,b]、[c,d]、[e]，最後一頁的 next_cursor 為 null。每次先取符合所有詞的文件，按 ID 排序，用 bisect_right 找 after 後的第一筆，再多讀一筆判斷是否還有下一頁。</p>
 <p>「先取兩筆再搜尋」會漏掉排在後面的符合文件；「有回傳資料就給 cursor」會讓最後一頁仍顯示下一頁。測試檢查順序、重複、完整性與空結果。每頁回傳新的 list 和 dict，避免呼叫者改了標題後污染索引。跨頁期間若允許資料更新，新增在 cursor 之前的項目可能不出現在這次走訪；要提供固定版本快照，就把 revision 放進 cursor 契約並決定保留期限。</p>

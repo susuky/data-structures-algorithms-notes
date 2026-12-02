@@ -94,6 +94,36 @@ class CatalogTests(unittest.TestCase):
             self.repo.apply([Document("a", "2", 1, "new"), Document("a", "1", 1, "stale")])
         self.assertEqual(self.repo.snapshot("a"), before)
 
+    def test_deleted_document_rejects_old_replays(self):
+        self.add("a", "1", "current", version=3)
+        self.assertTrue(self.repo.delete("a", "1", expected_version=3))
+        before = self.repo.snapshot("a")
+        for version in (1, 2, 3):
+            with self.assertRaisesRegex(ValueError, "version must increase"):
+                self.repo.apply([Document("a", "1", version, "stale replay")])
+            self.assertEqual(self.repo.snapshot("a"), before)
+        self.assertEqual(self.service.search("a")["items"], [])
+
+    def test_deleted_document_can_be_recreated_with_higher_version(self):
+        self.add("a", "1", "old", version=3)
+        self.service.search("a")
+        self.repo.delete("a", "1", expected_version=3)
+        self.assertEqual(self.service.search("a")["items"], [])
+        self.add("a", "1", "recreated", version=4)
+        result = self.service.search("a")["items"]
+        self.assertEqual(result, [{"id": "1", "title": "recreated", "version": 4}])
+
+    def test_failed_batch_does_not_advance_deleted_version(self):
+        self.add("a", "1", "old", version=3)
+        self.repo.delete("a", "1", expected_version=3)
+        before = self.repo.snapshot("a")
+        with self.assertRaises(ValueError):
+            self.repo.apply([Document("a", "1", 4, "candidate"),
+                             Document("a", "1", 3, "stale")])
+        self.assertEqual(self.repo.snapshot("a"), before)
+        self.add("a", "1", "valid retry", version=4)
+        self.assertEqual(self.service.search("a")["items"][0]["version"], 4)
+
     def test_version_conflict_does_not_delete(self):
         self.add("a", "1", "original", version=3)
         with self.assertRaises(ValueError):

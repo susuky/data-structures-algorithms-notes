@@ -41,6 +41,8 @@ def bounded_map(fn, items, workers=3, capacity=4, timeout=None, cancel=None, sta
     fn must cooperate with stop_event and finish each computation/I/O chunk.
     capacity bounds queued input, not the returned result list.
     A single monotonic deadline covers submission and execution.
+    items is a promptly advancing iterable, or a factory(stop, remaining).
+    The factory must bound each blocking read by remaining() and check stop.
     """
     if workers < 1 or capacity < 1 or (timeout is not None and timeout < 0):
         raise ValueError("workers/capacity must be positive; timeout must be nonnegative")
@@ -48,6 +50,10 @@ def bounded_map(fn, items, workers=3, capacity=4, timeout=None, cancel=None, sta
     if stop.is_set():
         raise PipelineCancelled("cancelled before submission")
     deadline = None if timeout is None else time.monotonic() + timeout
+
+    def remaining():
+        return None if deadline is None else max(0.0, deadline - time.monotonic())
+
     pending = Queue(maxsize=capacity)
     producer_done = threading.Event()
     lock = threading.Lock()
@@ -97,7 +103,8 @@ def bounded_map(fn, items, workers=3, capacity=4, timeout=None, cancel=None, sta
         thread.start()
     producer_error = None
     try:
-        for index, item in enumerate(items):
+        source = items(stop, remaining) if callable(items) else items
+        for index, item in enumerate(source):
             while True:
                 check_deadline()
                 if stop.is_set():

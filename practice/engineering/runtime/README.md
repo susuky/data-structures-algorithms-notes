@@ -13,7 +13,7 @@ python benchmark.py --module starter --rows 12000 --cpu-limit 10000
 python benchmark.py --module reference --rows 12000 --cpu-limit 10000
 ```
 
-第一個指令測你修改的 starter；原始 starter 會重現競爭、無界緩存、取消與 deadline 的錯誤。reference 應通過 14 項測試。benchmark 先預熱，每項取三次中位數，另量配置峰值。
+第一個指令測你修改的 starter；原始 starter 會重現競爭、無界緩存、取消與 deadline 的錯誤。reference 應通過 17 項測試。benchmark 先預熱，每項取三次中位數，另量配置峰值。
 
 ## 今天先完成哪一段？
 
@@ -49,6 +49,27 @@ reference 在 Barrier 後取得 Lock，完成一次讀改寫才釋放。若先�
 入口只建立一次 monotonic deadline。producer 等待佇列空位、主執行緒等待 worker 都比較它。單一工作也會逾時；不會因為提交已完成就失去期限。
 
 Future.result 的 timeout 控制等待時間。要讓執行工作停下，工作函式讀取 Event，並在函式返回後 join worker。測試同時確認例外種類與 thread 清單。參考 [concurrent.futures](https://docs.python.org/3.9/library/concurrent.futures.html)。
+
+### 輸入來源也要交還控制權
+
+一般 iterable 的 next(items) 在呼叫 bounded_map 的執行緒上執行。當 next 裡面做一次阻塞 recv，迴圈要等 recv 返回才能檢查期限。輸入是已備妥的資料時直接傳 iterable；讀取網路或其他會等待的來源時，傳入 factory(stop_event, remaining)，讓來源取得同一個取消訊號與剩餘秒數。
+
+執行下列真實 socket 對照：
+
+```shell
+python source_demo.py
+```
+
+發送端會等 150 ms 才傳數字 7。blocking 模式直接 recv，20 ms 的 pipeline 期限在約 150 ms 後才被發現；cooperative 模式每次 recv 的 timeout 取 min(10 ms, remaining())，回到取消點後即時結束。另有正常輸出 [49] 與中途取消的案例，結束前會 join 發送端與所有 worker。
+
+```python
+def source(stop, remaining):
+    yield from socket_lines(connection, stop, remaining)
+
+results = bounded_map(transform, source, timeout=0.02)
+```
+
+socket_lines 的完整實作在 source_demo.py。remaining() 回傳本次工作的剩餘秒數；無期限時回傳 None。每次 I/O 都重新取得 budget，超時後回到迴圈檢查 stop。資料庫查詢或 HTTP client 把剩餘時間傳給各自的 timeout API；檔案讀取採分塊，於短區塊之間檢查取消，並依平台選擇可取消的 I/O。回傳已備妥的輸入、合作式來源和 worker 都有自己的返回控制點；這些點共同決定取消的反應時間。
 
 ## 量測與作業系統
 
