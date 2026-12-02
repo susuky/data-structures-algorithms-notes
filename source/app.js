@@ -176,15 +176,18 @@
       // Reveal an anchored answer if a deep link points inside a closed details element.
       let ancestor = target.parentElement;
       while (ancestor && ancestor !== document.body) { if (ancestor.tagName === 'DETAILS') ancestor.open = true; ancestor = ancestor.parentElement; }
-      requestAnimationFrame(() => {
+      const focusRoute = () => {
         if (location.href !== routeURL) return;
         const active = document.activeElement;
         const editing = active?.matches('input, textarea, select') || active?.isContentEditable;
         if (editing && target.contains(active)) return;
+        if (window.EngineeringPath?.focusCheckpoint(target)) return;
         target.scrollIntoView({block: 'start'});
         if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
         target.focus({preventScroll: true});
-      });
+      };
+      if (document.readyState === 'complete') requestAnimationFrame(focusRoute);
+      else window.addEventListener('load', () => requestAnimationFrame(focusRoute), {once: true});
     }
     updateReadingProgress();
   }

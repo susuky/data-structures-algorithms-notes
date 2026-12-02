@@ -97,6 +97,20 @@
         "共享邊累積正確",
         "1500層圖可執行",
         "非純量 seed vector 正確"
+      ],
+      "reviewChallenges": [
+        {
+          "prompt": "同一個 Tensor 同時走過三條路徑，其中一條再次重用中間節點。",
+          "questions": [
+            "畫出反向順序，指出每次梯度累加的位置，再用小數值驗證。"
+          ]
+        },
+        {
+          "prompt": "連續呼叫 backward 兩次；第二次前只清掉部分 leaf 的梯度。",
+          "questions": [
+            "你承諾覆寫還是累加？讓程式輸出與這份契約一致。"
+          ]
+        }
       ]
     },
     {
@@ -107,6 +121,20 @@
         "8組驗收全部通過",
         "至少兩個未見seed",
         "解釋broadcast與batched matmul VJP"
+      ],
+      "reviewChallenges": [
+        {
+          "prompt": "把原本兩維輸入換成 (2,1,3)，與 (1,4,1) 相加後取總和。",
+          "questions": [
+            "各輸入梯度的形狀與值應如何還原？"
+          ]
+        },
+        {
+          "prompt": "讓 softmax 輸入同時含 1000 與 -1000，再對重複索引做 gather。",
+          "questions": [
+            "各步如何避免溢位，重複索引的梯度如何合併？"
+          ]
+        }
       ]
     },
     {
@@ -117,6 +145,20 @@
         "held-out loss下降",
         "兩個seed accuracy達0.80",
         "參數更新全部使用自己的grad"
+      ],
+      "reviewChallenges": [
+        {
+          "prompt": "同一個初始模型，改用每次一半 batch、累積兩次再更新。",
+          "questions": [
+            "比較一次更新後的參數，說明 reduction 與正則化應放在哪裡。"
+          ]
+        },
+        {
+          "prompt": "訓練中插入空 batch，再恢復正常資料。",
+          "questions": [
+            "應拒絕、略過還是產生梯度？請以明確契約及測試回答。"
+          ]
+        }
       ]
     },
     {
@@ -127,6 +169,21 @@
         "finite difference與framework對照",
         "含重複索引或非連續shape",
         "提出checkpoint成本取捨"
+      ],
+      "reviewChallenges": [
+        {
+          "prompt": "評審選一個未教過的可微運算；先給有限差分反例，再請你實作。",
+          "questions": [
+            "如何處理邊界、共享節點，以及不連續點附近的對照？"
+          ]
+        },
+        {
+          "prompt": "讓另一人只依你的操作說明加入一個運算。",
+          "questions": [
+            "哪段說明造成誤解？讓對方先提出修正，再重跑驗收。"
+          ],
+          "application": "觀察接手者是否能自行定位梯度錯誤，保留其操作與需要幫忙的位置。"
+        }
       ]
     }
   ]
