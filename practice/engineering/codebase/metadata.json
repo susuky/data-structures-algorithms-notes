@@ -1,0 +1,129 @@
+{
+  "id": "codebase-engineering",
+  "title": "接手查詢服務與大型程式庫",
+  "subtitle": "追出跨模組缺陷，用回歸與量測完成可審查的重構。",
+  "level": "Mid → Staff",
+  "minutes": 210,
+  "prerequisites": [
+    "Python 模組、例外與測試",
+    "雜湊、集合與排序",
+    "API 與快取基本概念"
+  ],
+  "outcomes": [
+    "從失敗請求追到共享狀態與資料發佈點",
+    "修復租戶快取、失效、分頁與物件別名",
+    "用獨立 oracle 與工作量支持效能重構",
+    "閱讀本機 CPython 的 executor 生命週期並設計審查"
+  ],
+  "commands": [
+    "python cli.py --demo",
+    "python test_project.py",
+    "python test_project.py --module reference",
+    "python benchmark.py --module reference --documents 5000 --queries 300",
+    "python source_walk.py"
+  ],
+  "references": [
+    {
+      "title": "Python dataclasses",
+      "url": "https://docs.python.org/3.9/library/dataclasses.html"
+    },
+    {
+      "title": "OrderedDict",
+      "url": "https://docs.python.org/3.9/library/collections.html#collections.OrderedDict"
+    },
+    {
+      "title": "CPython ThreadPoolExecutor 原始碼",
+      "url": "https://github.com/python/cpython/blob/main/Lib/concurrent/futures/thread.py"
+    },
+    {
+      "title": "Google：Small CLs",
+      "url": "https://google.github.io/eng-practices/review/developer/small-cls.html"
+    },
+    {
+      "title": "Google：Code Review",
+      "url": "https://google.github.io/eng-practices/review/reviewer/looking-for.html"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "ownership",
+      "title": "請求經過哪幾份狀態？",
+      "prompt": "從 beta 搜尋 report 卻看到 alpha 的文件開始，列出請求經過的模組、快取擁有者與最小重現步驟。",
+      "hint": "先對 alpha 查相同文字，再切 beta；追 key 是如何建立的。",
+      "answer": "API 建 Query，service 呼叫 Engine，Engine 從 repository 取 tenant 快照。starter.cache 只用文字當 key，因此第二次直接重用 alpha 結果。索引改以 tenant/revision 隔離，或完整結果 key 納入所有查詢條件。"
+    },
+    {
+      "id": "atomic",
+      "title": "第二筆失敗時第一筆在哪裡？",
+      "prompt": "一批先新增文件 2，再用舊版本覆寫文件 1。說明失敗後 rows、revision 與快照應呈現什麼狀態，如何避免半完成批次。",
+      "hint": "先在 candidate 上檢查，全部成功後才發佈。",
+      "answer": "整批失敗，文件 2 不可出現，文件 1 與 revision 都保留原狀。對 candidate 套用所有修改後，一次換掉資料並建立新快照。"
+    },
+    {
+      "id": "pagination",
+      "title": "最後一頁為什麼還有下一頁？",
+      "prompt": "插入 c,a,e,b,d；limit=2。列出所有頁與 cursor，並指出先 limit 再搜尋的反例。",
+      "hint": "每頁多取一個符合條件的項目，用它判斷是否還有資料。",
+      "answer": "頁面 a,b cursor=b；c,d cursor=d；e cursor=null。先 limit 會漏掉排在未截取區域的符合文件；after 用排他邊界，資料先篩選再排序與分頁。"
+    },
+    {
+      "id": "cost",
+      "title": "索引真的省下了什麼？",
+      "prompt": "N 份文件、q 個查詢，候選 K 筆。比較逐次原文掃描與倒排索引，說明讀多／寫多時各自的成本及量測。",
+      "hint": "把建置、失效、候選交集、排序與輸出拆開。",
+      "answer": "重複掃描約按 qN 原文工作成長；索引建一次讀 N 份文件，查詢做 posting 交集與 K log K 排序及頁面輸出。頻繁更新使重建成本上升；量 index_builds/documents_read、時間、配置峰值，評估增量索引或背景切換。"
+    },
+    {
+      "id": "review",
+      "title": "追進 CPython，再提出一份改動",
+      "prompt": "執行 source_walk.py，打開 submit、shutdown、_worker 的來源位置。解釋 pending 與 running 的取消結果，再寫一個關閉／提交交錯的測試構想。",
+      "hint": "觀察 Future 狀態、queue 及喚醒 worker 的路徑。",
+      "answer": "排隊 Future 尚未開始可取消；執行中 Future.cancel 回傳 false，需工作本身協作。shutdown 喚醒 worker 並依 wait 等待；之後提交被拒絕。用 Event 控制交錯，在關閉前後各提交，驗證被接納工作有確定終態、關閉後沒有新工作。"
+    }
+  ],
+  "checkpoints": [
+    {
+      "id": "map",
+      "title": "追出最小重現",
+      "deliverable": "程式碼地圖與三項客訴的請求序列",
+      "criteria": [
+        "指出快取與資料擁有者",
+        "原始 starter 確實失敗",
+        "包含跨租戶、更新與刪除"
+      ]
+    },
+    {
+      "id": "repair",
+      "title": "修復契約",
+      "deliverable": "starter 修正與 16 項測試結果",
+      "criteria": [
+        "分頁排序、完整且不重複",
+        "批次失敗保留原快照",
+        "回傳容器互不污染",
+        "seeded oracle 比對通過"
+      ]
+    },
+    {
+      "id": "performance",
+      "title": "效能重構",
+      "deliverable": "兩種規模與讀寫比下的量測",
+      "criteria": [
+        "重複查詢共用索引",
+        "快取容量有上限",
+        "交集、排序與輸出成本說清楚",
+        "列出改成增量索引的觸發條件"
+      ]
+    },
+    {
+      "id": "source-review",
+      "title": "原始碼閱讀與審查",
+      "deliverable": "本機 CPython 呼叫圖、生命週期測試與一頁 review",
+      "criteria": [
+        "找到 submit／worker／shutdown",
+        "解釋 pending 與 running 取消",
+        "三份改動各自可審查",
+        "回應審查者的成本與相容性追問"
+      ]
+    }
+  ]
+}

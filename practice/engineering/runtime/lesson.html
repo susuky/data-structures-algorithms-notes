@@ -1,0 +1,28 @@
+<section class="engineering-lesson">
+<h3>為什麼加了執行緒，服務反而更慢？</h3>
+<p>你接手一個事件匯入器：讀 JSONL、轉換紀錄、累加統計，再把結果交給查詢服務。尖峰時記憶體持續上升；加開 worker 後偶爾少算，關閉頁面也停不下來。這份專題把問題拆成共享狀態、排隊、執行方式與資料配置，讓每項改動都有可執行的反例。</p>
+<p>Python 3.9 以上即可執行。下載專題後進入資料夾，執行 <code>python test_project.py</code> 看 starter 的失敗，再修正 <code>starter.py</code>。<code>python test_project.py --module reference</code> 用同一組行為測試檢查參考解；<code>python benchmark.py --module reference</code> 產生你這台電腦的量測。</p>
+<h3>把競爭條件排出來</h3>
+<p>有六個執行緒，各做 25 次加一，預期結果是 150。starter 在每輪先讀 value，再用 Barrier 等全部讀完，接著寫回 old + 1；第二個 Barrier 確保這一輪全部寫完。六個人同時拿到同一份舊值，所以每輪只增加一，結果穩定是 25。這比在迴圈加 sleep 更適合當回歸測試，因為失敗來自已指定的交錯順序。</p>
+<table><thead><tr><th>時刻</th><th>執行緒 A</th><th>執行緒 B</th><th>共享值</th></tr></thead><tbody><tr><td>1</td><td>讀取 0</td><td>讀取 0</td><td>0</td></tr><tr><td>2</td><td>寫入 1</td><td>等待</td><td>1</td></tr><tr><td>3</td><td>完成</td><td>寫入 1</td><td>1</td></tr></tbody></table>
+<p>正確的臨界區包住整次 read-modify-write。把 Barrier 放在鎖外，讓大家同時競爭鎖；如果持鎖後等待其他執行緒通過 Barrier，其餘人拿不到鎖，就會形成死結。再問一次：真正要保護的是哪個不變量？這裡是「已完成的 increment 數量等於 value」，不是某一行語法看起來夠短。<a href="https://docs.python.org/3.9/library/threading.html">Python threading：Lock、Barrier 與 Event</a>。</p>
+<h3>用佇列容量回答記憶體預算</h3>
+<p><code>bounded_map(fn, items, workers, capacity)</code> 保留輸入順序，worker 可以亂序完成。每件工作帶序號，完成後依序號組回結果；<code>Queue(maxsize=capacity)</code> 滿時，producer 等待消費者取走項目，形成 backpressure。</p>
+<p>假設每件待處理資料保留 64 KiB，四個 worker、容量 32，排隊加上執行中的輸入約需 (32 + 4) × 64 KiB = 2.25 MiB。producer 迭代器可能另持有下一筆；回傳結果則隨完成筆數增加。如果輸出也很大，下一步是讓 consumer 把結果逐筆寫出，並訂出允許的亂序窗口。只改 Queue 容量，不會改變已保存全部輸出的成本。</p>
+<p>容量很大會把排隊時間藏在記憶體裡。到達率 120 件／秒、處理率 100 件／秒，連續 30 秒會累積 600 件；要持續服務，必須降低到達率、擴充處理率，或採明確拒絕／丟棄政策。這份實作選擇阻塞 producer，讓上游看見壓力。<a href="https://docs.python.org/3.9/library/queue.html">Queue 的容量、put、get 與 task_done 契約</a>。</p>
+<h3>Deadline 要涵蓋整趟工作</h3>
+<p>在入口用 <code>time.monotonic() + timeout</code> 建立唯一 deadline，送入佇列與等待 worker 都比較同一個時間點。如果每一層重新給一個 200 ms timeout，五層就可能消耗一秒。測試特別包含「只有一個工作，producer 很快送完」：deadline 仍要在 worker 執行期間生效。</p>
+<p>取消由 Event 傳到 worker。工作函式使用 <code>stop.wait(seconds)</code> 或短運算區塊檢查 Event；同步 I/O 也要給有限的 I/O timeout。主執行緒停止提交、worker 結束目前可取消區塊、join 完所有執行緒，才回報取消或原始錯誤。觀察 <code>test_midflight_cancellation_joins_workers</code>：除了例外種類，它還確認沒有留下名為 bounded-map 的執行緒。</p>
+<p>不要用 <code>Future.result(timeout)</code> 當作已經停止底層工作；它對應的是等待結果的期限。這個專題把取消訊號交給實際執行的函式，讓生命週期可被測試。<a href="https://docs.python.org/3.9/library/concurrent.futures.html">Executor 與 Future 的等待、取消語意</a>。</p>
+<h3>CPU、I/O 與程序邊界</h3>
+<p><code>count_primes</code> 是純 Python CPU 工作。benchmark 比較單執行緒、兩個 thread 與兩個 spawn process，且每個樣本包含 pool 建立與關閉。Windows／CPython 3.9.15 一次實跑四件 limit=10000 的工作，中位數分別為 29.5 ms、29.5 ms、137.2 ms；小工作量下，程序啟動花的時間超過平行化省下的時間。</p>
+<p>把 <code>--cpu-limit</code> 改為 100000，再比較重複使用 pool 的版本。用總時間 T = 啟動 + 序列化 + 運算 + 合併解釋拐點。CPython 3.9 的純 Python CPU 路徑受 GIL 影響；I/O 等待時使用 thread，可以讓其他工作前進。若主要運算在會釋放 GIL 的原生函式中，重新量測相同選項。Windows 的 spawn 會重新載入模組，因此 worker 函式放在模組頂層，啟動程序放在 <code>if __name__ == "__main__"</code> 內。<a href="https://docs.python.org/3.9/library/multiprocessing.html">multiprocessing 的啟動方式與程序池</a>。</p>
+<h3>追到配置、I/O 與資料排列</h3>
+<p><code>stream_total</code> 每次只解析一行。12,000 筆、約 1.57 MB 的測試資料，在上述 Windows 環境追蹤到約 34.9 KB Python 配置峰值。把列數放大十倍，總時間應隨輸入成長，工作記憶體主要由單行大小決定。starter 把每筆 dict 留在 list 中，測試的 10,000 筆資料會超過 300,000 bytes 的配置門檻。</p>
+<p>benchmark 把計時與 tracemalloc 分開執行；前者回答耗時，後者定位 Python 配置。<code>python -m cProfile -s cumulative benchmark.py --rows 20000</code> 用來找時間花在哪個函式。row-sequential 走訪三欄 tuple，column-sequential 只走訪需要的連續 double 陣列，column-shuffled 再把存取順序打散。比較結果時同時看欄位數、Python 物件數與迭代方式。</p>
+<p>要追到作業系統層，在 Linux 使用 <code>perf stat -e cycles,instructions,cache-misses,page-faults -- python benchmark.py --rows 200000</code>。page fault 是虛擬位址映射／頁面狀態造成的事件；cache miss 是 CPU 快取層級的存取事件。分別調整資料量、訪問順序與是否預熱，說明哪個計數跟著改變。Windows 可用程序效能工具觀察工作集與 I/O，再把熱點搬到相同工作負載比較。</p>
+<p>參考：<a href="https://docs.python.org/3.9/library/profile.html">cProfile</a>、<a href="https://docs.python.org/3.9/library/tracemalloc.html">tracemalloc</a>、<a href="https://man7.org/linux/man-pages/man1/perf-stat.1.html">perf stat 手冊</a>。</p>
+<h3>交付一份可以審查的改動</h3>
+<p>提交 starter 的修正、全部測試輸出、三個規模下的 benchmark，以及一頁決策說明。說明 producer、queue、worker、輸出各自持有多少記憶體；列出取消點；挑一個會讓最佳實作改變的工作負載。進階挑戰是把結果改為串流輸出，允許有限亂序，並在最慢的第一件工作卡住時維持明確的記憶體上限。</p>
+<p>審查者應能換一個輸入順序、縮短 deadline 或注入 worker 例外，仍得到相同契約。完成這個專題後，把量測帶到系統設計課的容量、排隊與可靠性演練，決定服務要排隊、拒絕、取消，還是擴容。</p>
+</section>

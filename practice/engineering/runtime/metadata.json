@@ -1,0 +1,128 @@
+{
+  "id": "runtime-engineering",
+  "title": "執行緒、程序與記憶體",
+  "subtitle": "修好競爭、排隊與取消，再用量測選擇執行方式。",
+  "level": "Junior → Senior",
+  "minutes": 180,
+  "prerequisites": [
+    "Python 函式與例外",
+    "時間／空間複雜度",
+    "佇列與共享狀態"
+  ],
+  "outcomes": [
+    "用 Barrier 穩定重現 lost update，選對臨界區",
+    "實作有容量上限、deadline、取消與錯誤傳遞的 worker pipeline",
+    "比較 spawn、執行緒、串流 I/O 與資料配置成本"
+  ],
+  "commands": [
+    "python test_project.py",
+    "python test_project.py --module reference",
+    "python benchmark.py --module reference --rows 12000 --cpu-limit 10000"
+  ],
+  "references": [
+    {
+      "title": "Python threading",
+      "url": "https://docs.python.org/3.9/library/threading.html"
+    },
+    {
+      "title": "Queue 的同步與容量",
+      "url": "https://docs.python.org/3.9/library/queue.html"
+    },
+    {
+      "title": "multiprocessing 與 spawn",
+      "url": "https://docs.python.org/3.9/library/multiprocessing.html"
+    },
+    {
+      "title": "Future 的取消語意",
+      "url": "https://docs.python.org/3.9/library/concurrent.futures.html"
+    },
+    {
+      "title": "tracemalloc",
+      "url": "https://docs.python.org/3.9/library/tracemalloc.html"
+    },
+    {
+      "title": "perf stat",
+      "url": "https://man7.org/linux/man-pages/man1/perf-stat.1.html"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "race",
+      "title": "六個人加一，為什麼只剩 25？",
+      "prompt": "六個執行緒各做 25 輪；每輪全部讀完才寫 old + 1。推導結果，畫出兩個執行緒的一輪交錯，並說明鎖與 Barrier 的位置。",
+      "hint": "第二個 Barrier 確保下一輪開始前，這一輪的寫入都完成。",
+      "answer": "每輪只增加一，25 輪得到 25。把 Barrier 放在鎖外；進鎖後才讀、加一、寫回，六人各 25 輪得到 150。持鎖等 Barrier 會阻止其他參與者抵達。"
+    },
+    {
+      "id": "budget",
+      "title": "容量 32 夠不夠？",
+      "prompt": "每筆 64 KiB，4 個 worker，queue 容量 32；到達率 120/s、服務率 100/s。算輸入工作記憶體與 30 秒積壓，提出可持續政策。",
+      "hint": "排隊與執行中的資料都還活著；輸出另算。",
+      "answer": "32+4 筆約 2.25 MiB，另加 producer 當前筆與輸出。30 秒累積 600 筆。選阻塞上游、明確拒絕或提高處理率；大 queue 只延後塞滿。"
+    },
+    {
+      "id": "deadline",
+      "title": "只有一件工作也要取消",
+      "prompt": "一件工作耗時 250 ms，deadline 20 ms；producer 已送完資料。主執行緒與 worker 各要做什麼，才能及時結束？",
+      "hint": "提交完成和工作完成有不同時刻。",
+      "answer": "入口建唯一 monotonic deadline；等待 worker 時持續檢查；到期設定 Event。worker 使用 Event.wait 或短運算區塊返回，主執行緒 join 完才回報 PipelineTimeout。"
+    },
+    {
+      "id": "spawn",
+      "title": "開程序更慢，要怎麼改？",
+      "prompt": "四件小工作 sequential 29.5 ms，兩個 spawn worker 137.2 ms。提出兩項實驗，判斷該用程序還是執行緒。",
+      "hint": "拆出啟動、序列化、運算與合併。",
+      "answer": "把運算規模放大並重用 pool，固定輸入比較中位數；再把工作改為 I/O 等待測 thread。純 Python CPU 可用 process 平行化，但小批次會被 spawn 成本主導。"
+    },
+    {
+      "id": "locality",
+      "title": "哪些數字能支持記憶體改動？",
+      "prompt": "streaming、row sequential、column sequential、column shuffled 各跑三種規模。你的效能報告應用哪些量測支持結論？",
+      "hint": "區分 Python 配置、程序記憶體、CPU 硬體計數與總時間。",
+      "answer": "用 tracemalloc 看 Python 配置峰值，程序工具看工作集，perf 看 cache misses/page faults，獨立計時比較中位數。說明物件數、欄位投影、順序與預熱如何影響結果，提出下一個可驗證假設。"
+    }
+  ],
+  "checkpoints": [
+    {
+      "id": "counter",
+      "title": "修復共享計數",
+      "deliverable": "starter 修正與兩個執行緒的交錯圖",
+      "criteria": [
+        "六人 × 25 輪回傳 150",
+        "鎖包住完整 read-modify-write",
+        "Barrier 不在鎖內"
+      ]
+    },
+    {
+      "id": "pipeline",
+      "title": "完成有界工作流程",
+      "deliverable": "工作佇列實作與行為測試輸出",
+      "criteria": [
+        "保留輸入順序",
+        "peak_queued 不超過 capacity",
+        "worker 例外回傳且沒有殘留執行緒"
+      ]
+    },
+    {
+      "id": "lifecycle",
+      "title": "取消與期限",
+      "deliverable": "取消／deadline／producer 例外的重現命令",
+      "criteria": [
+        "預先取消不執行工作",
+        "只有一件工作也會逾時",
+        "離開函式前 join 全部 worker"
+      ]
+    },
+    {
+      "id": "profile",
+      "title": "效能決策審查",
+      "deliverable": "三種規模的量測與一頁決策",
+      "criteria": [
+        "功能結果一致",
+        "計時與記憶體追蹤分開",
+        "解釋 spawn 拐點與資料配置",
+        "提出有界串流輸出的延伸設計"
+      ]
+    }
+  ]
+}
