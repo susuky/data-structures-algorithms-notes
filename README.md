@@ -420,6 +420,7 @@ node tests/test_arena_polyglot_browser.js index.html
 node tests/test_learning_experience.js
 node tests/test_course_sync_browser.js
 node tests/test_engineering_browser.js
+node tests/test_interview_browser.js
 node tests/test_engineering_storage_browser.js
 ```
 
