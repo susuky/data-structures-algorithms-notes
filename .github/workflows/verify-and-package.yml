@@ -29,6 +29,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Refresh executable project downloads
+        run: python practice/projects/build_downloads.py
       - name: Build offline textbook
         run: python build.py
       - name: Refresh offline Python exercises
@@ -40,6 +42,7 @@ jobs:
           python tests/test_curriculum_expansion.py
           for f in tests/examples_*.py; do python "$f"; done
           python tests/test_python_judge.py
+          python tests/test_transfer_projects.py
       - name: Run JavaScript tests
         run: |
           node --check source/reader.js
@@ -53,6 +56,8 @@ jobs:
           node tests/test_training.js
           node tests/test_learning_coach.js
           node tests/test_progress_transfer.js
+          node tests/test_recall_practice.js
+          node tests/test_transfer_lab.js
           node tests/test_curriculum_expansion.js
           node tests/test_code_arena.js
           node tests/test_arena_polyglot.js
@@ -78,6 +83,9 @@ jobs:
           node tests/test_curriculum_browser.js
           node tests/test_learning_experience.js
           node tests/test_first_action_browser.js
+          node tests/test_recall_browser.js
+          node tests/test_learning_extensions_browser.js
+          node tests/test_transfer_lab_browser.js
           node tests/test_course_sync_browser.js
       - name: Pack current source files
         run: |

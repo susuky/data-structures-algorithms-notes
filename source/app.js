@@ -195,6 +195,7 @@
     }
     searchIndex.push(section);
   }
+  searchIndex.push(...(window.CourseExtensions?.searchEntries() || []));
   function search() {
     const query = $('search-input').value.trim().toLocaleLowerCase();
     $('search-results').replaceChildren();
@@ -204,12 +205,13 @@
     $('search-status').textContent = results.length ? `${results.length} 筆結果${results.length > 40 ? '，顯示前 40 筆' : ''}` : '沒有找到相符內容。試試較短的關鍵字。';
     for (const result of results.slice(0, 40)) {
       const li = document.createElement('li'), a = document.createElement('a'), small = document.createElement('small'), strong = document.createElement('strong'), p = document.createElement('p');
-      a.className = 'search-result'; a.href = '#' + result.id;
+      a.className = 'search-result'; a.href = result.href || '#' + result.id;
       small.textContent = result.chapter; strong.textContent = result.title;
       const text = result.text.replace(/\s+/g, ' ').trim(), found = Math.max(0, text.toLocaleLowerCase().indexOf(terms[0])), start = Math.max(0, found - 35);
       p.textContent = (start ? '…' : '') + text.slice(start, start + 160) + (text.length > start + 160 ? '…' : '');
       a.append(small, strong, p); li.append(a); $('search-results').append(li);
-      a.addEventListener('click', () => {
+      a.addEventListener('click', event => {
+        if (result.activate && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) { event.preventDefault(); $('search-dialog').close(); result.activate(); return; }
         for (const node of result.nodes) if (terms.some(term => node.textContent.toLocaleLowerCase().includes(term))) { let ancestor = node.closest('details'); while (ancestor) { ancestor.open = true; ancestor = ancestor.parentElement?.closest('details'); } }
         $('search-dialog').close(); if (safeHash() === result.id) route();
       });

@@ -1,0 +1,61 @@
+'use strict';
+const assert=require('node:assert/strict');
+const T=require('../source/transfer-lab.js');
+const check=(id,v,answer,pass=true)=>assert.equal(T.evaluate(T.generate(id,v),answer).passed,pass,id+' variant '+v+' '+JSON.stringify(answer));
+assert.deepEqual(T.families.map(x=>x.chapter),Array.from({length:25},(_,i)=>i+1));
+for(const family of T.families)for(let v=0;v<40;v++){
+  const task=T.generate(family.id,v);
+  assert.equal(T.evaluate(task,task.answer).passed,true,family.id+' reference '+v);
+  if(['cost-model','negative-window','reverse-identity'].includes(family.id))assert.equal(task.format.includes(JSON.stringify(task.answer)),false,'format must not reveal '+family.id+' answer');
+  assert.equal(T.evaluate(task,undefined).passed,false,family.id+' rejects undefined');
+}
+for(let v=0;v<20;v++){
+  const task=T.generate('cost-model',v),{n,includeSelf}=task.input;let comparisons=0,moved=0;
+  for(let i=0;i<n;i++)for(let j=i+(includeSelf?0:1);j<n;j++){comparisons++;for(let k=0;k<=j;k++)moved++;}
+  assert.deepEqual(task.answer,[comparisons,moved]);
+}
+check('negative-window',0,[-2,3]);
+check('negative-window',0,[1,1,1],false);
+check('negative-window',0,[3],false);
+check('negative-window',0,[-1000,1003],false);
+check('dependency-order',0,[1,0,4,2,3]);
+check('dependency-order',0,[0,1,3,2,4],false);
+check('dependency-order',0,[0,1,2,3,3],false);
+check('dependency-order',3,[]);
+check('dependency-order',3,[0,1,2,3,4],false);
+check('greedy-breaker',0,6);
+check('greedy-breaker',0,4,false);
+check('mutation-tests',0,[{a:[],x:0,expected:0},{a:[2,2],x:2,expected:0}]);
+check('mutation-tests',0,[{a:[],x:0,expected:0}],false);
+check('mutation-tests',0,[{a:[2,1],x:1,expected:0}],false);
+check('mutation-tests',0,[{a:[1,2],x:2,expected:0}],false);
+check('mutation-tests',0,[{a:[2,2],x:2,expected:0},{a:[2,2],x:3,expected:2}]);
+check('race-schedule',0,['Br','Ar','Bw','Aw']);
+check('race-schedule',0,['Ar','Aw','Br','Bw'],false);
+check('race-schedule',0,['Aw','Ar','Br','Bw'],false);
+check('race-schedule',0,['Ar','Br','Aw','Aw'],false);
+const reverse=T.generate('reverse-identity',3);check('reverse-identity',3,{next:reverse.answer.next,head:reverse.answer.head});
+check('knapsack-plan',1,[],false);
+check('knapsack-plan',1,[0,0],false);
+check('subset-witness',0,[0,0],false);
+check('online-softmax',3,[Infinity,1,0],false);const soft=T.generate('online-softmax',3);check('online-softmax',3,[soft.answer[0]+1e-8,...soft.answer.slice(1)],false);check('online-softmax',3,[soft.answer[0],soft.answer[1]+2e-7,soft.answer[2]],false);
+check('segment-relation',0,'cross');
+check('segment-relation',1,'touch');
+check('segment-relation',2,'overlap');
+check('segment-relation',3,'disjoint');
+check('segment-relation',4,'overlap');
+assert.equal(T.models.relation([1,1],[1,1],[0,0],[2,2]),'touch');
+assert.equal(T.models.relation([3,1],[3,1],[0,0],[2,2]),'disjoint');
+assert.deepEqual(T.models.bridgeIds(3,[[0,1],[0,1],[1,2],[2,2]]),[2]);
+assert.deepEqual(T.models.distances(4,[[0,1,2],[0,2,5],[2,1,-4]]),[0,1,5,null]);
+assert.deepEqual(T.models.lruTrace(2,[[0,'put','a',1,3],[1,'put','b',2,10],[2,'get','a'],[2,'put','c',3,10],[2,'get','b'],[3,'get','a'],[3,'get','c']]),[1,null,null,3]);
+const state1={selected:'cost-model',updatedAt:1,variants:{'cost-model':1},drafts:{x:{answer:'old',assisted:true,updatedAt:1}},reviews:{x:{reasoning:'a',updatedAt:1}},attempts:[{id:'one',family:'cost-model',variant:0,at:1,passed:true,assisted:false,answer:'[1,1]'}]};
+const state2={selected:'negative-window',updatedAt:2,variants:{'cost-model':0,'negative-window':2},drafts:{x:{answer:'new',assisted:false,updatedAt:2}},reviews:{x:{reasoning:'b',updatedAt:2}},attempts:[{id:'two',family:'negative-window',variant:0,at:2,passed:false,assisted:true,answer:'[1,2]'}]};
+const merged=T.merge(state1,state2);
+assert.equal(merged.selected,'negative-window');assert.equal(merged.drafts.x.answer,'new');assert.equal(merged.drafts.x.assisted,true);assert.equal(merged.variants['cost-model'],1);assert.equal(merged.attempts.length,2);assert.equal(merged.drafts.x.alternatives[0].answer,'old');assert.equal(merged.reviews.x.alternatives[0].reasoning,'a');
+assert.deepEqual(T.merge(merged,merged),merged);const sameEditor=T.merge({drafts:{x:{answer:'a',updatedAt:1,editor:'one'}}},{drafts:{x:{answer:'ab',updatedAt:2,editor:'one'}}});assert.equal(sameEditor.drafts.x.alternatives.length,0);assert.deepEqual(T.merge(state2,state1),merged);
+assert.equal(T.reviewValid({level:3,reasoning:'',evidence:['a','b','c']}),false);
+assert.equal(T.reviewValid({level:3,reasoning:'invariant',evidence:['a','','c']}),false);
+assert.equal(T.reviewValid({level:2,reasoning:'invariant',evidence:['a','b','c']}),true);
+const markdown=T.exportMarkdown(merged);assert.match(markdown,/客觀作答/);assert.match(markdown,/未開啟解題提示/);assert.match(markdown,/變式/);assert.match(T.exportMarkdown({attempts:[],reviews:{},drafts:{'cost-model-0':{answer:'draft-only'}}}),/draft-only/);
+console.log('Transfer lab: 25 chapter families, 1000 generated references, independent cost oracle, legal alternative witnesses, invalid inputs, three mutation killers, concurrency/geometry/graph edge cases, state merge and self-review passed.');

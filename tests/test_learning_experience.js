@@ -72,6 +72,7 @@ const shots=path.join(root,'docs','review','upgrade-20261202');fs.mkdirSync(shot
  });
  await check('wrong-course import leaves the current work intact',async()=>{
    const before=await snapshot();await page.locator('#training-import-file').setInputFiles({name:'wrong.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify({format:'course-learning-progress',version:1,course:course==='dsa'?'sd':'dsa',training:{}}))});
+   await page.waitForFunction(()=>document.getElementById('training-import-status').textContent.includes('匯入失敗'));
    assert.match(await page.locator('#training-import-status').innerText(),/匯入失敗/);assert.deepEqual(await snapshot(),before);
  });
  await check('320px and 390px learning, roadmap, practice and reader stay usable',async()=>{
