@@ -1,0 +1,19 @@
+Command: node tests/test_exploration_browser.js
+Exit code: 1
+Seconds: 9.702
+
+STDOUT
+
+STDERR
+locator.waitFor: Timeout 8000ms exceeded.
+Call log:
+[2m  - waiting for locator('[data-explore-mode="sort"]') to be visible[22m
+[2m    19 × locator resolved to hidden <button role="tab" tabindex="0" type="button" aria-selected="true" data-explore-mode="sort" id="exploration-studio-1-tab-sort" aria-controls="exploration-studio-1-panel-sort">…</button>[22m
+
+    at D:\course-materials\learn_cs\data-structures-algorithms-notes\tests\test_exploration_browser.js:30:52 {
+  log: [
+    `  - waiting for locator('[data-explore-mode="sort"]') to be visible`,
+    '    19 × locator resolved to hidden <button role="tab" tabindex="0" type="button" aria-selected="true" data-explore-mode="sort" id="exploration-studio-1-tab-sort" aria-controls="exploration-studio-1-panel-sort">…</button>'
+  ],
+  name: 'TimeoutError'
+}

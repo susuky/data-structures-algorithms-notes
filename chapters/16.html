@@ -122,4 +122,101 @@ def rabin_karp(text, pattern, base=257, modulus=1_000_000_007):
 <div class="check-yourself"><p>為什麼只檢查排序後相鄰的後綴，就能找到最長重複片段？</p><details><summary>看推理</summary><p>所有以同一個片段開頭的後綴會形成連續區塊。只要該片段出現兩次，這個區塊至少有一對相鄰後綴；它們的共同字首至少包含這段片段。</p></details></div>
 <p class="unit-sources">延伸閱讀：<a href="https://algs4.cs.princeton.edu/63suffix/" target="_blank" rel="noopener">Princeton．Suffix Arrays</a></p>
 </section>
+
+<section class="lesson-unit" data-lesson="c16-multi-pattern">
+<h3 id="c16-multi-pattern">一趟文字掃描，同時找出多個關鍵字</h3>
+<p class="lesson-question">同一份紀錄要搜尋he、she、his、hers。每個詞各掃全文會重複工作；Aho–Corasick把所有詞放進Trie，再用失敗連結延續已讀過的共同尾段。</p>
+<p>先備：<a href="#c13-trie">Trie</a>、<a href="#c16-string-matching">KMP</a>。Trie狀態代表目前匹配到的字首。讀到無法延續的字元時，failure link跳到同時也是某個詞字首的最長真後綴。讀完she時，也應回報he，因此沿輸出連結找到所有在此結束的詞。</p>
+<p>對ushers搜尋上述四詞，會找到she的起點1、he的起點2、hers的起點2。匹配可以重疊；只回報最長詞會漏掉合法結果。下面保存每個詞的ID，因此輸入若有重複詞，會各自回報，便於對應不同規則。</p>
+<p>設Trie有S個狀態，詞總長度M，字母表大小A。下方先把轉移表補齊，建表時間O(M+SA)、空間O(SA+M)，掃描長度T的文字花O(T+匹配數)。大量Unicode字母表可改用稀疏轉移與失敗跳轉，以減少完整轉移表的成本。</p>
+<div class="curriculum-lab" data-curriculum-lab="aho"></div>
+<pre><code class="language-python">from collections import deque
+
+def aho_find(patterns, text):
+    assert all(patterns), &quot;每個模式至少有一個字元&quot;
+    go, fail, out, emit = [{}], [0], [[]], [0]
+    alphabet = set(&quot;&quot;.join(patterns))
+    for pid, word in enumerate(patterns):
+        node = 0
+        for char in word:
+            if char not in go[node]:
+                go[node][char] = len(go)
+                go.append({}); fail.append(0); out.append([]); emit.append(0)
+            node = go[node][char]
+        out[node].append(pid)
+    queue = deque()
+    for char in alphabet:
+        child = go[0].get(char)
+        if child is None:
+            go[0][char] = 0
+        else:
+            queue.append(child)
+    while queue:
+        node = queue.popleft()
+        for char in alphabet:
+            child = go[node].get(char)
+            if child is None:
+                go[node][char] = go[fail[node]][char]
+            else:
+                fail[child] = go[fail[node]][char]
+                f = fail[child]
+                emit[child] = f if out[f] else emit[f]
+                queue.append(child)
+    node, matches = 0, []
+    for index, char in enumerate(text):
+        node = go[node].get(char, 0)
+        current = node
+        while current:
+            for pid in out[current]:
+                matches.append((index-len(patterns[pid])+1, pid))
+            current = emit[current]
+    return sorted(matches)
+
+assert aho_find([&quot;he&quot;,&quot;she&quot;,&quot;his&quot;,&quot;hers&quot;], &quot;ushers&quot;) == [(1,1),(2,0),(2,3)]</code></pre>
+<div class="check-yourself"><p>在aaaa裡搜尋aa與aaa，允許重疊，共有幾次匹配？</p><details><summary>看推理</summary><p>aa有3次，aaa有2次，共5次。輸出量可能比文字長度大，因此時間分析要包含匹配數。</p></details></div>
+<p class="unit-sources">延伸閱讀：<a href="https://courses.cs.vt.edu/cs5124/Fall2001/lectures/AhoCorasick.html" target="_blank" rel="noopener">Virginia Tech：Aho–Corasick 講義</a>；<a href="https://xlinux.nist.gov/dads/HTML/ahoCorasick.html" target="_blank" rel="noopener">NIST：Aho–Corasick</a></p>
+</section>
+
+<section class="lesson-unit" data-lesson="c16-suffix-automaton">
+<h3 id="c16-suffix-automaton">把所有子字串的結尾位置濃縮成狀態</h3>
+<p class="lesson-question">字串長度n可能有n(n+1)/2個子字串，但許多子字串會在相同的位置結束。Suffix automaton用等價的endpos集合把它們合併，線性數量狀態就能查子字串。</p>
+<p>先備：<a href="#c16-suffix-array">後綴索引</a>、<a href="#c13-trie">字元轉移</a>。每個狀態v保存最長長度len[v]，suffix link指向更短的後綴等價類。同一狀態代表的長度範圍是 <code>len[link[v]]+1…len[v]</code>，所以不同非空子字串數為所有非根狀態的 <code>len[v]−len[link[v]]</code> 總和。</p>
+<p>加入新字元時，沿suffix link補上缺少的轉移。若已有轉移指向q，但q的長度跨過目前所需的邊界，就建立clone：複製q的轉移、縮短最長長度，再把相關舊轉移導向clone。clone拆開等價類，讓每條轉移與長度關係保持一致。</p>
+<p>固定或可常數時間查找的字母表下，建構時間與空間O(n)；Python字典的查找採平均成本分析。ababa共有9個不同非空子字串。從根依序走查詢字元，全部走得到就表示該字串出現在原文，查詢成本O(查詢長度)。</p>
+<div class="curriculum-lab" data-curriculum-lab="sam"></div>
+<pre><code class="language-python">def suffix_automaton(text):
+    length, link, nxt = [0], [-1], [{}]
+    last = 0
+    for char in text:
+        cur = len(length)
+        length.append(length[last]+1); link.append(0); nxt.append({})
+        p = last
+        while p != -1 and char not in nxt[p]:
+            nxt[p][char] = cur
+            p = link[p]
+        if p == -1:
+            link[cur] = 0
+        else:
+            q = nxt[p][char]
+            if length[p]+1 == length[q]:
+                link[cur] = q
+            else:
+                clone = len(length)
+                length.append(length[p]+1)
+                link.append(link[q]); nxt.append(nxt[q].copy())
+                while p != -1 and nxt[p].get(char) == q:
+                    nxt[p][char] = clone
+                    p = link[p]
+                link[q] = link[cur] = clone
+        last = cur
+    return length, link, nxt
+
+def distinct_substrings(text):
+    length, link, _ = suffix_automaton(text)
+    return sum(length[v]-length[link[v]] for v in range(1,len(length)))
+
+assert distinct_substrings(&quot;ababa&quot;) == 9</code></pre>
+<div class="check-yourself"><p>某狀態len=7，suffix link所指狀態len=3。它代表幾種不同長度的子字串？</p><details><summary>看推理</summary><p>4種，長度4、5、6、7；計數貢獻為7−3=4。根沒有非空子字串的貢獻。</p></details></div>
+<p class="unit-sources">延伸閱讀：<a href="https://cp-algorithms.com/string/suffix-automaton.html" target="_blank" rel="noopener">CP-Algorithms：Suffix Automaton 實作與證明</a></p>
+</section>
 </article>

@@ -2,6 +2,29 @@
 from itertools import product
 
 
+# Curriculum expansion examples: identical to the displayed lesson code.
+def search_probes(n, target):
+    a = list(range(n))
+    linear = 0
+    for x in a:
+        linear += 1
+        if x >= target:
+            break
+    lo, hi, binary = 0, n, 0
+    while lo < hi:
+        mid = (lo + hi) // 2
+        binary += 1
+        if a[mid] < target:
+            lo = mid + 1
+        else:
+            hi = mid
+    return linear, binary
+
+
+def run_curriculum_examples():
+    assert search_probes(1024, 1024) == (1024, 10)
+
+
 def count_position_pairs(n: int) -> int:
     """計算 0 <= j < i < n 的位置對數，不儲存所有位置對。"""
     if n < 0:
@@ -70,3 +93,7 @@ if __name__ == "__main__":
         except ValueError:
             pass
     print(f"chapter 01: {checked} arrays + counting and boundary checks passed")
+
+
+if __name__ == '__main__':
+    run_curriculum_examples()

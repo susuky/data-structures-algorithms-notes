@@ -1,0 +1,11 @@
+Command: node tests/test_curriculum_browser.js
+Exit code: 0
+Seconds: 23.027
+
+STDOUT
+PASS 14 curriculum labs: edits, predictions, keyboard timeline, back/reset, overflow at 1280
+PASS 14 curriculum labs: edits, predictions, keyboard timeline, back/reset, overflow at 390
+PASS 14 curriculum labs: edits, predictions, keyboard timeline, back/reset, overflow at 320
+{"checks":48,"viewports":3,"labs":14,"pageErrors":[]}
+
+STDERR

@@ -165,4 +165,126 @@ def balance(node):
         answer.append(counts.prefix(i))
         counts.add(i, 1)
     return answer</code></pre><p>排序 O(n log n)，每次查詢與加入 O(log m)，m 是不同值的數量；總時間 O(n log n)，額外空間 O(n)。需要任意新鍵隨時抵達時，上一節的平衡樹可直接接受新鍵；鍵集合預先已知時，壓縮後的陣列實作更直接。</p>
-<p>排名保留大小關係。遇到「覆蓋長度」之類需要距離的問題，要保留原座標，段長使用 coordinates[i+1]−coordinates[i]，再交給樹維護；名次相差 1 的兩段，實際距離可能差很多。</p><div class="check-yourself"><p>把問題換成「前面有幾個值大於這次」，若目前已看過 seen 個值，查詢怎麼改？</p><details><summary>看推理</summary><p>答案是 seen−prefix(rank+1)。這次值的相等者包含在 prefix(rank+1) 裡，一起扣掉後只留下嚴格較大者。</p></details></div><p class="unit-sources">延伸閱讀：<a href="https://www.cs.cmu.edu/~15451-s21/lectures/lec20b-powerful-arrays.pdf" target="_blank" rel="noopener">CMU：Segment Trees 與 Fenwick Trees</a></p></section></article>
+<p>排名保留大小關係。遇到「覆蓋長度」之類需要距離的問題，要保留原座標，段長使用 coordinates[i+1]−coordinates[i]，再交給樹維護；名次相差 1 的兩段，實際距離可能差很多。</p><div class="check-yourself"><p>把問題換成「前面有幾個值大於這次」，若目前已看過 seen 個值，查詢怎麼改？</p><details><summary>看推理</summary><p>答案是 seen−prefix(rank+1)。這次值的相等者包含在 prefix(rank+1) 裡，一起扣掉後只留下嚴格較大者。</p></details></div><p class="unit-sources">延伸閱讀：<a href="https://www.cs.cmu.edu/~15451-s21/lectures/lec20b-powerful-arrays.pdf" target="_blank" rel="noopener">CMU：Segment Trees 與 Fenwick Trees</a></p></section>
+<section class="lesson-unit" data-lesson="c18-tree-queries">
+<h3 id="c18-tree-queries">用二進位跳祖先，找最近共同祖先</h3>
+<p class="lesson-question">樹上兩個節點要找交會的最近祖先。若每次都沿parent走一步，一條很長的鏈會拖慢查詢；binary lifting預先保存1、2、4、8…步祖先。</p>
+<p>先備：<a href="#c06-dfs">樹走訪</a>、<a href="#c13-bits">位元拆解</a>。令up[k][v]是v往上2ᵏ步的祖先，遞推為 <code>up[k][v]=up[k−1][up[k−1][v]]</code>。根的祖先設為自己，跳到根之後便保持在根。</p>
+<p>找LCA時，先把較深的節點抬到相同深度；若兩點已相同，這點就是答案。否則從最大的k往下看，只在兩個2ᵏ祖先不同時一起上跳。結束時兩點正好位於LCA下一層，回傳任一點的父親。</p>
+<p>預處理O(n log n)時間與空間，每次查詢O(log n)。無權樹兩點距離可由 <code>depth[u]+depth[v]−2·depth[LCA]</code> 求得。需要第k個祖先時，拆解k的二進位即可；若題目要求根以上不存在，先檢查k是否超過節點深度。</p>
+<div class="curriculum-lab" data-curriculum-lab="lca"></div>
+<pre><code class="language-python">def build_lca(parent):
+    n = len(parent)
+    children = [[] for _ in parent]
+    for v in range(1,n):
+        children[parent[v]].append(v)
+    depth, stack = [0]*n, [0]
+    while stack:
+        v = stack.pop()
+        for child in children[v]:
+            depth[child] = depth[v]+1
+            stack.append(child)
+    up = [parent[:]]
+    for _ in range(1,max(1,n.bit_length())):
+        prev = up[-1]
+        up.append([prev[prev[v]] for v in range(n)])
+    def query(a,b):
+        if depth[a] &lt; depth[b]:
+            a,b = b,a
+        gap = depth[a]-depth[b]
+        for k in range(len(up)):
+            if gap &amp; (1 &lt;&lt; k):
+                a = up[k][a]
+        if a == b:
+            return a
+        for k in range(len(up)-1,-1,-1):
+            if up[k][a] != up[k][b]:
+                a,b = up[k][a],up[k][b]
+        return parent[a]
+    return query, depth
+
+lca, depth = build_lca([0,0,0,1,1,2,2])
+assert lca(3,4) == 1 and lca(3,6) == 0</code></pre>
+<div class="check-yourself"><p>深度分別為5與3的節點，LCA深度為1，兩點間有幾條邊？</p><details><summary>看推理</summary><p>5+3−2×1=6條。兩條到根的路都包含LCA到根的那一段，所以扣掉兩次。</p></details></div>
+<p class="unit-sources">延伸閱讀：<a href="https://cp-algorithms.com/graph/lca_binary_lifting.html" target="_blank" rel="noopener">CP-Algorithms：LCA Binary Lifting</a></p>
+</section>
+
+<section class="lesson-unit" data-lesson="c18-sparse-table">
+<h3 id="c18-sparse-table">資料不變時，兩個重疊區塊就能查最小值</h3>
+<p class="lesson-question">數列固定，卻需要大量區間最小值查詢。Sparse table先保存所有長度為2的次方的區間答案，任意查詢可用兩個這樣的區塊蓋住。</p>
+<p>先備：<a href="#c18-segment-tree">區間合併</a>、<a href="#c09-boundary">半開邊界</a>。令table[k][i]保存從i開始、長度2ᵏ的最小值。每格從兩個長度2ᵏ⁻¹的相鄰區間合併。建立O(n log n)，儲存O(n log n)。</p>
+<p>查[l,r)，取k=floor(log₂(r−l))，回傳 <code>min(table[k][l],table[k][r−2ᵏ])</code>。兩塊可能重疊；min具有冪等性，重複計入同一元素不會改變結果，因此每次只做O(1)工作。gcd與位元AND也有這種性質。</p>
+<p>區間和若使用相同的重疊合併，重疊部分會加兩次，應改用前綴和或不相交分塊。資料更新會影響許多預算區塊；有持續修改時，前面的segment tree通常更合適。空區間沒有最小元素，下方查詢要求0≤l&lt;r≤n。</p>
+<div class="curriculum-lab" data-curriculum-lab="sparse"></div>
+<pre><code class="language-python">def build_sparse_min(values):
+    table = [list(values)]
+    size = 2
+    while size &lt;= len(values):
+        half = size//2
+        prev = table[-1]
+        table.append([min(prev[i],prev[i+half])
+                      for i in range(len(values)-size+1)])
+        size *= 2
+    def query(left,right):
+        assert 0 &lt;= left &lt; right &lt;= len(values)
+        k = (right-left).bit_length()-1
+        return min(table[k][left], table[k][right-(1 &lt;&lt; k)])
+    return query
+
+range_min = build_sparse_min([5,2,8,1,7])
+assert range_min(1,5) == 1</code></pre>
+<div class="check-yourself"><p>查長度6的區間時使用兩個長度4區塊，重疊2格。為什麼min可用，sum會錯？</p><details><summary>看推理</summary><p>min(x,x)=x，重複看同一值無影響；sum會把那兩格加兩次。選合併規則前要檢查冪等性。</p></details></div>
+<p class="unit-sources">延伸閱讀：<a href="https://cp-algorithms.com/data_structures/sparse-table.html" target="_blank" rel="noopener">CP-Algorithms：Sparse Table</a></p>
+</section>
+
+<section class="lesson-unit" data-lesson="c18-heavy-light">
+<h3 id="c18-heavy-light">把樹路徑拆成少量連續區間</h3>
+<p class="lesson-question">樹上節點值會更新，又要一直查u到v路徑的總和。Heavy-light decomposition把大子樹方向串成重鏈，使一條樹路徑只跨O(log n)條鏈。</p>
+<p>先備：<a href="#c18-tree-queries">LCA</a>、<a href="#c18-segment-tree">Segment tree</a>。先算每個子樹大小，選子樹最大的孩子為heavy child，其餘邊為light edge。每跨一條light edge往下，子樹大小至少縮小到一半，所以根到任一點最多跨O(log n)條輕邊。</p>
+<p>依重孩子優先的順序編號，每條重鏈成為陣列中的連續區間。查u到v時，若兩點鏈頭不同，取較深鏈頭那一側的區間，再把該端移到鏈頭的父親。最後兩點在同一鏈上，查它們之間的區間。每段查O(log n)，共O(log n)段，總O(log² n)；單點更新O(log n)。</p>
+<p>下面函式輸出路徑涵蓋的陣列區間，接上前面的segment tree即可算總和。它採<strong>節點權重</strong>，LCA要計一次。若改成邊權重，將邊值放在較深端點，最後同鏈區間排除LCA。串接字串或矩陣等不交換運算時，還要保存路徑方向，不能任意重排各段。</p>
+<div class="curriculum-lab" data-curriculum-lab="hld"></div>
+<pre><code class="language-python">def heavy_light(parent):
+    n = len(parent)
+    children = [[] for _ in parent]
+    for v in range(1,n):
+        children[parent[v]].append(v)
+    depth, order = [0]*n, [0]
+    for v in order:
+        for u in children[v]:
+            depth[u] = depth[v]+1
+            order.append(u)
+    size, heavy = [1]*n, [-1]*n
+    for v in reversed(order):
+        for u in children[v]:
+            size[v] += size[u]
+            if heavy[v] == -1 or size[u] &gt; size[heavy[v]]:
+                heavy[v] = u
+    head, pos = [0]*n, [0]*n
+    stack, clock = [(0,0)], 0
+    while stack:
+        v,h = stack.pop()
+        while v != -1:
+            head[v],pos[v] = h,clock
+            clock += 1
+            for u in children[v]:
+                if u != heavy[v]:
+                    stack.append((u,u))
+            v = heavy[v]
+    def segments(a,b):
+        result = []
+        while head[a] != head[b]:
+            if depth[head[a]] &lt; depth[head[b]]:
+                a,b = b,a
+            result.append((pos[head[a]],pos[a]+1))
+            a = parent[head[a]]
+        lo,hi = sorted((pos[a],pos[b]))
+        return result+[(lo,hi+1)]
+    return segments,pos
+
+segments,pos = heavy_light([0,0,0,1,1,2,2])
+assert sum(r-l for l,r in segments(3,6)) == 5</code></pre>
+<div class="check-yourself"><p>路徑3→1→0→2→6含幾個節點？把節點權重改為邊權重後，應計幾項？</p><details><summary>看推理</summary><p>節點權重計5項；邊權重計4項。把邊值放在較深端點時，LCA=0對應的那格應排除。</p></details></div>
+<p class="unit-sources">延伸閱讀：<a href="https://mj.ucw.cz/vyuka/dsnotes/50-graphs.pdf" target="_blank" rel="noopener">Martin Mareš：Heavy-light decomposition 講義</a>；<a href="https://www.cs.cmu.edu/~15451-s24/lectures/lecture07-union-find.pdf" target="_blank" rel="noopener">CMU：Heavy-light lemma</a></p>
+</section>
+</article>

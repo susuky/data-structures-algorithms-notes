@@ -6,37 +6,23 @@
 def solve(intervals):
     return []
 
-
+# === COURSE EVALUATOR ===
 if __name__ == "__main__":
-    import json, math
+    import json
     from pathlib import Path
     from datetime import datetime, timezone
-    cases = json.loads("[{\"args\":[[[1,3],[2,6],[8,10]]],\"expected\":[[1,6],[8,10]],\"label\":\"重疊\",\"tolerance\":0},{\"args\":[[[1,3],[3,5]]],\"expected\":[[1,5]],\"label\":\"相接\",\"tolerance\":0},{\"args\":[[]],\"expected\":[],\"label\":\"空輸入\",\"tolerance\":0},{\"args\":[[[2,3],[1,10],[4,5]]],\"expected\":[[1,10]],\"label\":\"完全包含\",\"tolerance\":0},{\"args\":[[[5,7],[1,2]]],\"expected\":[[1,2],[5,7]],\"label\":\"輸入未排序\",\"tolerance\":0},{\"args\":[[[-3,0],[-1,2]]],\"expected\":[[-3,2]],\"label\":\"負端點\",\"tolerance\":0},{\"args\":[[[1,1],[1,2]]],\"expected\":[[1,2]],\"label\":\"零長度\",\"tolerance\":0},{\"args\":[[[1,2],[1,2]]],\"expected\":[[1,2]],\"label\":\"重複區間\",\"tolerance\":0}]")
-    def equal(actual, expected, tolerance=0):
-        if isinstance(expected, bool):
-            return type(actual) is bool and actual == expected
-        if isinstance(expected, (int, float)):
-            return type(actual) in (int, float) and math.isfinite(actual) and abs(actual-expected) <= tolerance
-        if isinstance(expected, list):
-            return isinstance(actual, list) and len(actual) == len(expected) and all(equal(a, b, tolerance) for a, b in zip(actual, expected))
-        return actual == expected
-    results = []
-    for case in cases:
-        try:
-            actual = solve(*case["args"])
-            ok = equal(actual, case["expected"], case.get("tolerance", 0))
-            json.dumps(actual, allow_nan=False)
-            results.append({"passed": ok, "actual": actual})
-            print(("PASS " if ok else "FAIL ") + case["label"])
-            if not ok:
-                print("  input:", case["args"], "\n  expected:", case["expected"], "\n  actual:", actual)
-        except Exception as error:
-            results.append({"passed": False, "error": type(error).__name__ + ": " + str(error)})
-            print("FAIL", case["label"], type(error).__name__, str(error))
-    passed = sum(item["passed"] for item in results)
-    report = {"format": "course-python-result-v1", "course": "dsa", "id": "code-merge-intervals", "passed": passed, "total": len(cases), "results": results, "at": datetime.now(timezone.utc).isoformat()}
+    __arena_source = Path(__file__).read_text(encoding="utf-8").split("\n# === COURSE EVALUATOR ===")[0]
+    __arena_tests = "[{\"args\":[[[1,3],[2,6],[8,10]]],\"expected\":[[1,6],[8,10]],\"label\":\"重疊\",\"tolerance\":0},{\"args\":[[[1,3],[3,5]]],\"expected\":[[1,5]],\"label\":\"相接\",\"tolerance\":0},{\"args\":[[]],\"expected\":[],\"label\":\"空輸入\",\"tolerance\":0},{\"args\":[[[2,3],[1,10],[4,5]]],\"expected\":[[1,10]],\"label\":\"完全包含\",\"tolerance\":0},{\"args\":[[[5,7],[1,2]]],\"expected\":[[1,2],[5,7]],\"label\":\"輸入未排序\",\"tolerance\":0},{\"args\":[[[-3,0],[-1,2]]],\"expected\":[[-3,2]],\"label\":\"負端點\",\"tolerance\":0},{\"args\":[[[1,1],[1,2]]],\"expected\":[[1,2]],\"label\":\"零長度\",\"tolerance\":0},{\"args\":[[[1,2],[1,2]]],\"expected\":[[1,2]],\"label\":\"重複區間\",\"tolerance\":0},{\"args\":[[[1,2]]],\"expected\":[[1,2]],\"label\":\"延伸 · 重複合併交叉檢查 1\",\"tolerance\":0},{\"args\":[[[-5,-3],[-2,1]]],\"expected\":[[-5,-3],[-2,1]],\"label\":\"延伸 · 重複合併交叉檢查 2\",\"tolerance\":0},{\"args\":[[[2,5],[6,6],[-1,0]]],\"expected\":[[-1,0],[2,5],[6,6]],\"label\":\"延伸 · 重複合併交叉檢查 3\",\"tolerance\":0},{\"args\":[[[-4,-4],[1,2],[-5,-3],[4,7]]],\"expected\":[[-5,-3],[1,2],[4,7]],\"label\":\"延伸 · 重複合併交叉檢查 4\",\"tolerance\":0},{\"args\":[[[3,4],[-4,-2],[4,7],[1,1],[0,1]]],\"expected\":[[-4,-2],[0,1],[3,7]],\"label\":\"延伸 · 重複合併交叉檢查 5\",\"tolerance\":0},{\"args\":[[[-3,-1],[4,7],[0,0],[-2,-1],[-2,0],[0,3]]],\"expected\":[[-3,3],[4,7]],\"label\":\"延伸 · 重複合併交叉檢查 6\",\"tolerance\":0},{\"args\":[[[4,7],[-1,-1],[-4,-3],[-5,-3],[-4,-1],[-1,-1],[4,5]]],\"expected\":[[-5,-1],[4,7]],\"label\":\"延伸 · 重複合併交叉檢查 7\",\"tolerance\":0},{\"args\":[[[-2,-2],[-6,-5],[5,7],[5,8],[-6,-6],[-2,-1],[4,6],[-1,2]]],\"expected\":[[-6,-5],[-2,2],[4,8]],\"label\":\"延伸 · 重複合併交叉檢查 8\",\"tolerance\":0},{\"args\":[[[5,6],[2,4],[1,4],[2,2],[5,6],[-3,-1],[4,7],[0,0],[-2,-1]]],\"expected\":[[-3,-1],[0,0],[1,7]],\"label\":\"延伸 · 重複合併交叉檢查 9\",\"tolerance\":0},{\"args\":[[[-1,1],[-3,0],[-3,-3],[-1,0],[3,5],[-4,-1],[4,4],[1,2],[0,2],[1,4]]],\"expected\":[[-4,5]],\"label\":\"延伸 · 重複合併交叉檢查 10\",\"tolerance\":0},{\"args\":[[]],\"expected\":[],\"label\":\"延伸 · 重複合併交叉檢查 11\",\"tolerance\":0},{\"args\":[[[0,0]]],\"expected\":[[0,0]],\"label\":\"延伸 · 重複合併交叉檢查 12\",\"tolerance\":0},{\"args\":[[[-6,-5],[-5,-3]]],\"expected\":[[-6,-3]],\"label\":\"延伸 · 重複合併交叉檢查 13\",\"tolerance\":0},{\"args\":[[[1,3],[3,6],[-6,-6]]],\"expected\":[[-6,-6],[1,6]],\"label\":\"延伸 · 重複合併交叉檢查 14\",\"tolerance\":0},{\"args\":[[[-5,-2],[-2,-2],[3,4],[-3,-1]]],\"expected\":[[-5,-1],[3,4]],\"label\":\"延伸 · 重複合併交叉檢查 15\",\"tolerance\":0},{\"args\":[[[2,2],[6,7],[-1,1],[-6,-3],[4,4]]],\"expected\":[[-6,-3],[-1,1],[2,2],[4,4],[6,7]],\"label\":\"延伸 · 重複合併交叉檢查 16\",\"tolerance\":0},{\"args\":[[[-4,-3],[1,3],[-5,-2],[4,4],[2,3],[2,4]]],\"expected\":[[-5,-2],[1,4]],\"label\":\"延伸 · 重複合併交叉檢查 17\",\"tolerance\":0},{\"args\":[[[3,5],[-4,-1],[4,4],[1,2],[0,2],[1,4],[4,4]]],\"expected\":[[-4,-1],[0,5]],\"label\":\"延伸 · 重複合併交叉檢查 18\",\"tolerance\":0},{\"args\":[[[-3,0],[4,4],[0,1],[-2,0],[-2,1],[0,0],[4,5],[-3,-1]]],\"expected\":[[-3,1],[4,5]],\"label\":\"延伸 · 重複合併交叉檢查 19\",\"tolerance\":0},{\"args\":[[[4,4],[-1,0],[-4,-2],[-5,-2],[-4,-4],[-1,0],[4,6],[-2,1],[-6,-6]]],\"expected\":[[-6,-6],[-5,1],[4,6]],\"label\":\"延伸 · 重複合併交叉檢查 20\",\"tolerance\":0}]"
+    __arena_probes = "[]"
+    exec("import json, math, copy\nnamespace = {}\nexec(compile(__arena_source, \"learner.py\", \"exec\"), namespace)\ncandidate = namespace.get(\"solve\")\nif not callable(candidate):\n    raise ValueError(\"請保留 solve 函式名稱。\")\ndef same(a, b, tolerance=0):\n    if isinstance(b, bool): return type(a) is bool and a == b\n    if isinstance(b, (int,float)): return type(a) in (int,float) and math.isfinite(a) and abs(a-b) <= tolerance\n    if isinstance(b, list): return isinstance(a, (list,tuple)) and len(a)==len(b) and all(same(x,y,tolerance) for x,y in zip(a,b))\n    if isinstance(b, dict): return isinstance(a,dict) and a.keys()==b.keys() and all(same(a[k],b[k],tolerance) for k in b)\n    return a == b\nresults=[]\nfor case in json.loads(__arena_tests):\n    try:\n        actual=candidate(*copy.deepcopy(case[\"args\"]))\n        json.dumps(actual,allow_nan=False)\n        results.append({\"passed\":case.get(\"preview\",False) or same(actual,case[\"expected\"],case.get(\"tolerance\",0)),\"actual\":actual})\n    except Exception as error:\n        results.append({\"passed\":False,\"error\":type(error).__name__+\": \"+str(error)})\nclass MeasuredList(list):\n    def __init__(self, values, meter):\n        super().__init__(values)\n        self.meter=meter\n    def __getitem__(self,key):\n        if isinstance(key,slice):\n            value=super().__getitem__(key)\n            self.meter[0]+=len(value)\n            return MeasuredList(value,self.meter)\n        self.meter[0]+=1\n        value=super().__getitem__(key)\n        return MeasuredList(value,self.meter) if isinstance(value,list) else value\n    def __iter__(self):\n        for i in range(len(self)): yield self[i]\n    def copy(self):\n        return self[:]\n    def index(self,value,*args):\n        start=args[0] if args else 0\n        stop=args[1] if len(args)>1 else len(self)\n        for i in range(start,min(stop,len(self))):\n            if self[i]==value:return i\n        raise ValueError(str(value)+\" is not in list\")\nperformance=[]\nfor case in json.loads(__arena_probes):\n    meter=[0]\n    args=[MeasuredList(x,meter) if isinstance(x,list) else x for x in copy.deepcopy(case[\"args\"])]\n    try:\n        actual=candidate(*args)\n        reads=meter[0]\n        ok=same(actual,case[\"expected\"],case.get(\"tolerance\",0))\n        performance.append({\"n\":case[\"n\"],\"reads\":reads,\"limit\":case[\"limit\"],\"passed\":ok and reads<=case[\"limit\"],\"correct\":ok,\"label\":case[\"label\"],\"actual\":actual})\n    except Exception as error:\n        performance.append({\"n\":case[\"n\"],\"reads\":meter[0],\"limit\":case[\"limit\"],\"passed\":False,\"correct\":False,\"label\":case[\"label\"],\"error\":str(error)})\njson.dumps({\"results\":results,\"performance\":performance},allow_nan=False)\n")
+    for case, row in zip(json.loads(__arena_tests), results):
+        print(("PASS " if row["passed"] else "FAIL ") + case["label"])
+    for row in performance:
+        print(("PASS " if row["passed"] else "FAIL ") + " n=" + str(row["n"]) + " reads=" + str(row["reads"]) + " limit=" + str(row["limit"]))
+    passed = sum(row["passed"] for row in results)
+    report = {"format":"course-python-result-v2","course":"dsa","id":"code-merge-intervals","total":len(results),"passed":passed,"results":results,"performance":performance,"at":datetime.now(timezone.utc).isoformat()}
     output = Path(__file__).with_suffix(".result.json")
-    output.write_text(json.dumps(report, ensure_ascii=False, indent=2, default=str), encoding="utf-8")
-    print(str(passed) + "/" + str(len(cases)) + " passed")
-    print("匯入網頁：", output)
-    raise SystemExit(0 if passed == len(cases) else 1)
+    output.write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
+    print(str(passed)+"/"+str(len(results))+" passed")
+    print("匯入網頁：",output)
+    raise SystemExit(0 if passed==len(results) and all(row["passed"] for row in performance) else 1)

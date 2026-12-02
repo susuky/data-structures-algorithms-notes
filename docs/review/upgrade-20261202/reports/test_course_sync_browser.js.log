@@ -1,0 +1,10 @@
+Command: node tests/test_course_sync_browser.js
+Exit code: 0
+Seconds: 0.987
+
+STDOUT
+PASS dsa file sync read: 1 writes, 已同步到 learning-progress.json。
+PASS dsa file sync write: 2 writes, 已同步到 learning-progress.json。
+PASS dsa file sync continuous: 3 writes, 同步期間的新修改已保留在本機；再按一次「同步進度」即可寫入檔案。
+
+STDERR

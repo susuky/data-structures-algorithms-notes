@@ -1,0 +1,12 @@
+Command: C:\Users\hpisj\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\python.exe tests/test_build.py
+Exit code: 0
+Seconds: 10.044
+
+STDOUT
+
+STDERR
+........
+----------------------------------------------------------------------
+Ran 8 tests in 9.940s
+
+OK

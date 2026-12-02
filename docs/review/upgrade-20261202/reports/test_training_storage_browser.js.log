@@ -1,0 +1,12 @@
+Command: node tests/test_training_storage_browser.js
+Exit code: 0
+Seconds: 10.877
+
+STDOUT
+PASS blocked writes export live workshop, notebook, and reader bookmarks
+PASS workshop write failure preserves every old state; cancel and retry succeed
+PASS workshop removal failure preserves every old state; retry removes the old draft
+PASS workshop read failure preserves every old state; cancel and retry succeed
+{"course":"dsa","checks":4,"errors":[]}
+
+STDERR

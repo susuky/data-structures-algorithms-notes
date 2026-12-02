@@ -11,8 +11,10 @@ cold.localStorage.getItem=()=>{throw new Error('blocked');};assert.equal(JSON.st
 const localDates=spawnSync(process.execPath,['-e',"const a=require('./source/code-arena.js');console.log(a.dayKey(new Date('2026-12-01T15:30:00Z')));console.log(a.dayKey(new Date('2026-12-01T16:30:00Z')));"],{cwd:path.join(__dirname,'..'),env:{...process.env,TZ:'Asia/Taipei'},encoding:'utf8'});
 assert.equal(localDates.status,0,localDates.stderr);
 assert.deepEqual(localDates.stdout.trim().split(/\s+/),['2026-12-01','2026-12-02'],'Taipei midnight changes day before UTC midnight');
-assert.equal(arena.challenges.length,16);
-assert.equal(bank.questions.length,50);
+assert.equal(arena.challenges.length,39);
+assert.equal(new Set(arena.challenges.map(c=>c.chapter)).size,25,'every chapter has an executable challenge');
+assert.equal(new Set(arena.challenges.map(c=>c.id)).size,arena.challenges.length,'unique challenge identifiers');
+assert.ok(bank.questions.length>=50);
 assert.equal(new Set(bank.questions.map(q=>q.chapter)).size,25);
 assert.equal(new Set(bank.questions.map(q=>q.id)).size,bank.questions.length);
 for(const q of bank.questions){
@@ -47,7 +49,7 @@ try{
   const file=path.join(temporary,c.id+'.py');fs.writeFileSync(file,arena.pythonExercise(c,true));
   const result=spawnSync('python',['-X','utf8',file],{encoding:'utf8',timeout:10000});
   assert.equal(result.status,0,c.id+' Python reference failed:\n'+result.stdout+'\n'+result.stderr);
-  assert.ok(result.stdout.includes('8/8 passed'),c.id+' Python cases');
+  assert.ok(result.stdout.includes(arena.evaluationCases(c).length+'/'+arena.evaluationCases(c).length+' passed'),c.id+' Python cases');
  }
 }finally{fs.rmSync(temporary,{recursive:true,force:true});}
-console.log('PASS 50 questions / 25 chapters; 16 code challenges; '+assertions+' JavaScript and 128 Python reference cases; starter, comparator and timeout regressions');
+console.log('PASS curriculum questions / 25 chapters; 39 code challenges across all 25 chapters; '+assertions+' JavaScript and all Python evaluation cases; starter, comparator and timeout regressions');

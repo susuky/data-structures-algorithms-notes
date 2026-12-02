@@ -1,0 +1,41 @@
+Command: node tests/test_dom.mjs
+Exit code: 0
+Seconds: 20.18
+
+STDOUT
+{
+  "file": "D:\\course-materials\\learn_cs\\data-structures-algorithms-notes\\index.html",
+  "verification": "Lightweight simulated DOM and JavaScript state; not a browser, CSS layout, or accessibility audit.",
+  "checks": [
+    "Home route initializes with all chapters in the embedded DOM",
+    "Chapter route selects one article and updates navigation",
+    "Skip link focuses main without leaving the active chapter",
+    "Bookmarks, single-unit reading progress, and resume survive a new app instance",
+    "Bookmark dialog links to the saved chapter",
+    "Search finds full-text results and follows the result anchor",
+    "No-result search gives an explicit empty state",
+    "Untrusted search text is treated as plain text",
+    "English chapter aliases rank the relevant chapter without matching every subsection",
+    "Multi-word search opens an answer when the words span its section heading and code",
+    "Theme updates document and saved preference",
+    "Repeated beforeprint events still restore prior disclosure states",
+    "Direct subsection anchors and unknown-anchor fallback",
+    "Mobile drawer locks background and releases on Escape",
+    "Mobile dialogs release the drawer and home navigation focuses visible content",
+    "Denied storage keeps in-memory operation and explains limitation",
+    "Corrupt local storage cannot break the app",
+    "Saved state filters duplicates, unknown chapters, and invalid themes",
+    "two-pointers: next/previous/reset, terminal state, and no advance past completion",
+    "sliding-window: next/previous/reset, terminal state, and no advance past completion",
+    "binary-search: next/previous/reset, terminal state, and no advance past completion",
+    "bfs: next/previous/reset, terminal state, and no advance past completion",
+    "backtracking: next/previous/reset, terminal state, and no advance past completion",
+    "dp: next/previous/reset, terminal state, and no advance past completion",
+    "Input validation retains the prior trace, then valid input replaces it",
+    "Empty binary-search array reaches a valid terminal insertion point",
+    "DP custom impossible amount has explicit failure state"
+  ],
+  "passed": 27
+}
+
+STDERR

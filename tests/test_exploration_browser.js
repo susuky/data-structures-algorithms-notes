@@ -27,6 +27,7 @@ const shots=process.env.COURSE_SCREENSHOTS;
   const values=async p=>p.locator('.exploration-bars li').evaluateAll(nodes=>nodes.map(n=>Number(n.dataset.value)));
   async function noOverflow(label){assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),label+' overflows viewport');}
   await page.goto(pathToFileURL(file).href);
+  await page.locator('.sidebar-links a[href="#course-home"]').click();
   await page.locator('[data-explore-mode="sort"]').waitFor();
   await check('Home mounts one studio with six keyboard tabs',async()=>{
    assert.equal(await page.locator('[data-exploration-studio]').count(),1);

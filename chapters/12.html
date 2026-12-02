@@ -137,4 +137,57 @@ def shortest_route(graph, start, goal):
 <p>本章的兩個模擬題可作練習起點：一題練邊界與頻率，一題練搜尋順序與路徑回推。</p>
 <div class="check-yourself"><p>不看程式重述 longest_label_window，最少要保留哪些狀態？</p><details><summary>看推理</summary><p>left/right 邊界、視窗內各標籤頻率，以及目前最佳半開區間。種類超標就縮左端，縮完才比較最佳長度。</p></details></div>
 </section>
+
+<section class="lesson-unit" data-lesson="c12-property-tests">
+<h3 id="c12-property-tests">讓小型正確解替大演算法找反例</h3>
+<p class="lesson-question">一組普通輸入成功後，重複值、空資料與邊界組合仍可能暴露新錯誤。把輸入空間縮小到可以完整列舉，就能系統性比較你的算法與簡單正確解。</p>
+<p>先備：<a href="#c12-validation">邊界測試</a>、<a href="#c09-invariant">二分不變量</a>。差異測試（differential testing）讓兩種獨立實作吃相同輸入，再比較結果。例如把快速 lower_bound 與標準函式庫 <code>bisect_left</code> 比較；最短路可在小圖上用 Floyd–Warshall 當對照。</p>
+<p>性質測試（property-based testing）檢查每個合法輸入都應成立的關係。排序後必須非遞減、元素多重集合不變、再次排序結果相同。只檢查「排好」會讓把整個陣列清空的錯誤程式通過，因此把輸出內容與次數也納入。</p>
+<p>下面完整列舉長度0到4、值域−1到2的陣列。失敗時印出最小輸入，再把它加入固定回歸案例。Hypothesis 的 strategies 可生成更大輸入，並自動縮減失敗案例；有狀態的 LRU 或 Union-Find 則生成操作序列，與簡單字典或DFS對照。</p>
+<div class="curriculum-lab" data-curriculum-lab="property"></div>
+<pre><code class="language-python">from bisect import bisect_left
+from itertools import product
+
+def audit_lower_bound(candidate):
+    cases = 0
+    for size in range(5):
+        for raw in product(range(-1, 3), repeat=size):
+            a = sorted(raw)
+            for target in range(-2, 4):
+                got = candidate(a, target)
+                expected = bisect_left(a, target)
+                assert got == expected, (a, target, got, expected)
+                assert all(x &lt; target for x in a[:got])
+                assert all(x &gt;= target for x in a[got:])
+                cases += 1
+    return cases
+
+assert audit_lower_bound(bisect_left) == 2046</code></pre>
+<div class="check-yourself"><p>某個排序函式對所有輸入都回傳空陣列。『輸出非遞減』與『再排序結果不變』都通過，哪個性質能抓到它？</p><details><summary>看推理</summary><p>比較輸入與輸出的元素多重集合，例如 Counter(before)==Counter(after)。輸入[2,2,1]變成空陣列時，元素與次數都丟失。</p></details></div>
+<p class="unit-sources">延伸閱讀：<a href="https://hypothesis.readthedocs.io/en/latest/tutorial/introduction.html" target="_blank" rel="noopener">Hypothesis：Introduction</a>；<a href="https://docs.python.org/3/library/bisect.html" target="_blank" rel="noopener">Python：bisect</a></p>
+</section>
+
+<section class="lesson-unit" data-lesson="c12-hardness">
+<h3 id="c12-hardness">遇到 NP-complete，先改看輸入大小與結構</h3>
+<p class="lesson-question">要在圖裡選最少節點，讓每條邊至少碰到一個選中的節點，這是最小頂點覆蓋。換成『k個以內能否覆蓋全部邊』，就得到可回答是或否的決策問題。</p>
+<p>先備：<a href="#c10-tree">子集合搜尋</a>、<a href="#c06-model">圖模型</a>。NP 表示答案候選能在多項式時間驗證。給一組節點，掃描所有邊即可驗證頂點覆蓋。NP-hard 描述至少和所有NP問題一樣困難；同時屬於NP的決策問題才稱為NP-complete。</p>
+<p>歸約（reduction）要保留答案。集合 C 是頂點覆蓋，恰好等價於剩下的 V\C 是獨立集：若剩下的兩點之間仍有邊，那條邊就沒被 C 覆蓋。因此大小 ≤k 的覆蓋，對應大小 ≥|V|−k 的獨立集。證明困難時，從已知困難問題轉成你正在研究的問題，方向會決定你實際證明了什麼。</p>
+<p>工程上依規模選方法。n很小可列舉2ⁿ個子集合；圖是樹可用「選這點／不選這點」的DP；只需可行近似解可從未覆蓋邊的兩端一起加入，得到一般無向圖頂點覆蓋的2近似。背包的O(nW)還要看W的二進位輸入長度，這種依數值大小的時間叫偽多項式（pseudo-polynomial）。</p>
+<div class="curriculum-lab" data-curriculum-lab="cover"></div>
+<pre><code class="language-python">def minimum_vertex_cover(n, edges):
+    # 教學用精確解：O(2^n * (n + E))，適合小圖當對照。
+    best = list(range(n))
+    for mask in range(1 &lt;&lt; n):
+        chosen = [v for v in range(n) if mask &amp; (1 &lt;&lt; v)]
+        if len(chosen) &gt;= len(best):
+            continue
+        if all((mask &amp; (1 &lt;&lt; u)) or (mask &amp; (1 &lt;&lt; v))
+               for u, v in edges):
+            best = chosen
+    return best
+
+assert len(minimum_vertex_cover(3, [(0,1),(1,2),(2,0)])) == 2</code></pre>
+<div class="check-yourself"><p>三角形的最小頂點覆蓋是2。取其補集合，最大獨立集有幾點？</p><details><summary>看推理</summary><p>1點。三角形任何兩點都有邊，選兩點就不是獨立集；補集合關係也給出3−2=1。</p></details></div>
+<p class="unit-sources">延伸閱讀：<a href="https://ocw.mit.edu/courses/6-046j-design-and-analysis-of-algorithms-spring-2015/pages/lecture-notes/" target="_blank" rel="noopener">MIT 6.046J：NP-completeness、近似與參數化算法</a></p>
+</section>
 </article>

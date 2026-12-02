@@ -2,11 +2,18 @@
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.CodeArena=api;})(typeof globalThis!=='undefined'?globalThis:this,function(){
 'use strict';
 const storageKey='dsa-code-arena-v1', challenges=[];
-let liveState=null;
+let liveState=null,liveOpen=null,pendingChallenge=null;
+const evaluationTools=typeof require==='function'?require('./arena-evaluation.js'):globalThis.ArenaEvaluation;
+const pythonTools=typeof require==='function'?require('./arena-python.js'):globalThis.ArenaPython;
+const projectTools=typeof require==='function'?require('./arena-projects.js'):globalThis.ArenaProjects;
+function open(id){if(!challenges.some(c=>c.id===id))return false;pendingChallenge=id;return liveOpen?liveOpen(id):true;}
+function evaluationCases(c){return evaluationTools?evaluationTools.cases(c):c.tests;}
+function performanceCases(c,n){return evaluationTools?evaluationTools.performanceCases(c,n):[];}
+function shortFormat(x){const text=format(x);return text.length>1200?text.slice(0,1200)+'…':text;}
 const t=(args,expected,label)=>({args,expected,label});
 function add(item){item.id='code-'+item.id;item.chapter='chapter-'+String(item.chapter).padStart(2,'0');item.tests.forEach(test=>{test.tolerance=item.id==='code-stable-softmax'?1e-9:0;});item.examples=item.tests.slice(0,2);challenges.push(item);}
 add({id:'lower-bound',title:'找出第一個合格位置',chapter:9,lesson:'c09-invariant',skill:'二分與單調性',level:'基礎',minutes:15,
- prompt:'實作 solve(nums, target)，回傳第一個 nums[i] >= target 的索引；全部較小時回傳 nums.length。nums 已升序排列，允許重複與空陣列。',
+ prompt:'實作 solve(nums, target)，回傳第一個 nums[i] >= target 的索引；全部較小時回傳陣列長度。nums 已升序排列，允許重複與空陣列。',
  constraints:'0 ≤ n ≤ 100,000。目標 O(log n) 時間、O(1) 空間。回傳零起算索引。',
  starter:'function solve(nums, target) {\n  // 維持半開區間 [lo, hi)\n  return 0;\n}',
  hints:['區間外的不變量：lo 左邊都太小，hi 右邊（含 hi）都夠大。','nums[mid] < target 時 lo = mid + 1；其餘情況 hi = mid。'],
@@ -16,7 +23,7 @@ add({id:'lower-bound',title:'找出第一個合格位置',chapter:9,lesson:'c09-
  explanation:'每輪排除不可能的半邊；相等時保留 mid，繼續尋找最左位置。hi 從 n 開始，答案自然可以是 n。',
  tests:[t([[1,3,3,7],3],1,'重複值的左界'),t([[],5],0,'空輸入'),t([[1,2,3],4],3,'答案在尾端之外'),t([[3,3,3],3],0,'全部相等'),t([[-5,-2,0],-3],1,'負數'),t([[4],4],0,'單一命中'),t([[4],5],1,'單一未命中'),t([Array.from({length:1000},(_,i)=>i*2),999],500,'較長序列')]});
 add({id:'unique-window',title:'不重複的最長片段',chapter:3,lesson:'c03-unique-window',skill:'雜湊與歷史狀態',level:'基礎',minutes:20,
- prompt:'實作 solve(text)，回傳不含重複字元的最長連續片段長度。每個 Unicode code point 算一個字元，JavaScript 可先用 Array.from(text)。',
+ prompt:'實作 solve(text)，回傳不含重複字元的最長連續片段長度。每個 Unicode code point 算一個字元，長度與索引都以字元計算。',
  constraints:'0 ≤ 字元數 ≤ 100,000。目標 O(n) 時間；以字元數計算長度。',
  starter:'function solve(text) {\n  const chars = Array.from(text);\n  return 0;\n}',
  hints:['保存每個字元上次出現的索引。','遇到重複字元，left = Math.max(left, lastIndex + 1)，避免左界倒退。'],
@@ -27,7 +34,7 @@ add({id:'unique-window',title:'不重複的最長片段',chapter:3,lesson:'c03-u
  tests:[t(['abcabcbb'],3,'重複片段'),t(['abba'],2,'左界不可倒退'),t([''],0,'空字串'),t(['aaaa'],1,'全部相同'),t(['pwwkew'],3,'片段必須連續'),t(['你好世你好'],3,'中文字元'),t(['😀a😀b'],3,'Unicode code point'),t(['abcdef'],6,'全部不同')]});
 add({id:'prefix-count',title:'把所有達標區間算進來',chapter:3,lesson:'c03-prefix-hash',skill:'雜湊與歷史狀態',level:'基礎',minutes:20,
  prompt:'實作 solve(nums, target)，回傳總和等於 target 的非空連續子陣列數量。nums 可包含負數與 0。',
- constraints:'0 ≤ n ≤ 100,000；所有整數與答案在 Number 安全範圍內。目標 O(n) 平均時間。',
+ constraints:'0 ≤ n ≤ 100,000；所有整數與答案的絕對值不超過 2^53−1。目標 O(n) 平均時間。',
  starter:'function solve(nums, target) {\n  // prefix 與歷史出現次數\n  return 0;\n}',
  hints:['目前前綴為 s，需要找幾個舊前綴等於 s - target。','初始 freq[0] = 1。先查詢，再把目前前綴加入字典。'],
  solution:'function solve(nums, target) {\n  const freq = new Map([[0, 1]]);\n  let prefix = 0, count = 0;\n  for (const value of nums) {\n    prefix += value;\n    count += freq.get(prefix - target) || 0;\n    freq.set(prefix, (freq.get(prefix) || 0) + 1);\n  }\n  return count;\n}',
@@ -36,7 +43,7 @@ add({id:'prefix-count',title:'把所有達標區間算進來',chapter:3,lesson:'
  explanation:'相同前綴可以出現多次，每個位置都代表不同區間起點，所以字典存次數而非布林值。',
  tests:[t([[1,1,1],2],2,'相同值不同起點'),t([[1,-1,0],0],3,'負數與零'),t([[],0],0,'不計空區間'),t([[0,0,0],0],6,'所有前綴相同'),t([[-2,-1,-2],-3],2,'負目標'),t([[3],3],1,'從索引零開始'),t([[1,2,3],7],0,'無解'),t([[2,-2,2,-2],0],4,'交替前綴')]});
 add({id:'brackets',title:'找出不合法的括號',chapter:5,lesson:'c05-brackets',skill:'堆疊與佇列',level:'基礎',minutes:15,
- prompt:'實作 solve(text)，判斷只包含 ()[]{} 的字串是否正確配對，回傳 true 或 false。空字串視為合法。',
+ prompt:'實作 solve(text)，判斷只包含 ()[]{} 的字串是否正確配對，回傳布林值。空字串視為合法。',
  constraints:'0 ≤ n ≤ 100,000。目標 O(n) 時間、O(n) 最壞空間。',
  starter:'function solve(text) {\n  const stack = [];\n  return false;\n}',
  hints:['右括號必須對應最近尚未配對的左括號。','處理完所有字元後，堆疊也必須為空。'],
@@ -47,7 +54,7 @@ add({id:'brackets',title:'找出不合法的括號',chapter:5,lesson:'c05-bracke
  tests:[t(['([]{})'],true,'巢狀配對'),t(['([)]'],false,'交錯配對'),t([''],true,'空字串'),t(['('],false,'未結束'),t([')'],false,'沒有開頭'),t(['()[]{}'],true,'連續群組'),t(['{[()]}'],true,'多層'),t(['((())'],false,'剩餘開括號')]});
 add({id:'bfs-distance',title:'配送路線最少幾站',chapter:6,lesson:'c06-graph-bfs',skill:'圖走訪與相依',level:'進階',minutes:25,
  prompt:'實作 solve(n, edges, start)，在 n 個節點（0 到 n-1）的無向、無權圖中，回傳 start 到各節點的最少邊數陣列。無法抵達填 -1。',
- constraints:'1 ≤ n ≤ 10,000。edges 是 [u,v] 陣列，可有重複邊與自環。目標 O(V+E)；避免反覆 shift 大陣列。',
+ constraints:'1 ≤ n ≤ 10,000。edges 是 [u,v] 陣列，可有重複邊與自環。目標 O(V+E)；使用不搬移整列元素的佇列。',
  starter:'function solve(n, edges, start) {\n  const distance = Array(n).fill(-1);\n  return distance;\n}',
  hints:['建好兩個方向的鄰接表。第一次入列時設定距離。','用 head 索引向前讀 queue，不需要把整個陣列向左搬。'],
  solution:'function solve(n, edges, start) {\n  const graph = Array.from({length:n}, () => []);\n  for (const [u,v] of edges) { graph[u].push(v); graph[v].push(u); }\n  const distance = Array(n).fill(-1), queue = [start];\n  distance[start] = 0;\n  for (let head=0; head<queue.length; head++) {\n    const u = queue[head];\n    for (const v of graph[u]) if (distance[v] === -1) {\n      distance[v] = distance[u] + 1; queue.push(v);\n    }\n  }\n  return distance;\n}',
@@ -107,7 +114,7 @@ add({id:'union-find',title:'連線後能否互通',chapter:13,lesson:'c13-union-
  tests:[t([3,[['union',0,1],['same',0,1],['same',0,2]]],[true,false],'基本連通'),t([4,[['union',0,1],['union',1,2],['same',0,2]]],[true],'遞移連通'),t([1,[['same',0,0]]],[true],'自己與自己'),t([3,[]],[],'沒有查詢'),t([2,[['union',0,1],['union',0,1],['same',1,0]]],[true],'重複連接'),t([4,[['union',0,1],['union',2,3],['same',1,3],['union',1,2],['same',0,3]]],[false,true],'合併兩群'),t([2,[['same',0,1]]],[false],'尚未連接'),t([3,[['union',2,2],['same',1,2]]],[false],'自我連接')]});
 add({id:'lru-cache',title:'專題：實作 LRU 快取',chapter:21,lesson:'c21-design',skill:'狀態系統設計',level:'專題',minutes:40,
  prompt:'實作 solve(capacity, operations)。["put",key,value] 寫入或更新並設為最近使用；["get",key] 回傳值並更新最近使用，未命中回傳 -1。只回傳所有 get 的結果。',
- constraints:'0 ≤ capacity ≤ 10,000；鍵和值是整數。目標 get/put 平均 O(1)。JavaScript Map 保留插入順序。',
+ constraints:'0 ≤ capacity ≤ 10,000；鍵和值是整數。目標 get/put 平均 O(1)。使用可維持最近使用順序的資料結構。',
  starter:'function solve(capacity, operations) {\n  const cache = new Map();\n  return [];\n}',
  hints:['命中或更新時，先刪掉舊鍵再放回尾端。','容量超過上限就淘汰最早的鍵。capacity=0 時每次 put 都應被淘汰。'],
  solution:'function solve(capacity, operations) {\n  const cache=new Map(), result=[];\n  for(const [op,key,value] of operations){\n    if(op==="get"){\n      if(!cache.has(key)){result.push(-1);continue;}\n      const found=cache.get(key);cache.delete(key);cache.set(key,found);result.push(found);\n    }else{\n      cache.delete(key);cache.set(key,value);\n      if(cache.size>capacity) cache.delete(cache.keys().next().value);\n    }\n  }\n  return result;\n}',
@@ -166,6 +173,8 @@ add({id:'diverse-ranking',title:'專題：有類別配額的推薦排序',chapte
  explanation:'排序決定優先序，配額檢查決定可選性。先定義規則與端點，再用小案例測試：全同類、平手、零配額及不足 k 項。',
  tests:[t([[{id:1,score:9,category:'a'},{id:2,score:8,category:'a'},{id:3,score:7,category:'b'}],2,1],[1,3],'類別配額'),t([[{id:2,score:8,category:'b'},{id:1,score:8,category:'a'}],2,1],[1,2],'分數平手'),t([[],3,1],[],'空輸入'),t([[{id:1,score:2,category:'a'}],0,1],[],'k 為零'),t([[{id:1,score:2,category:'a'}],2,0],[],'配額為零'),t([[{id:1,score:5,category:'a'},{id:2,score:4,category:'a'},{id:3,score:3,category:'a'}],3,2],[1,2],'同類不足'),t([[{id:5,score:-1,category:'x'},{id:3,score:-2,category:'y'}],3,1],[5,3],'負分'),t([[{id:3,score:4,category:'__proto__'},{id:1,score:5,category:'constructor'}],2,1],[1,3],'任意類別名稱')]});
 
+if(projectTools)projectTools.forEach(add);
+
 function equal(actual, expected, tolerance=0) {
  if(typeof expected==='number') return typeof actual==='number' && Number.isFinite(actual) && Math.abs(actual-expected)<=tolerance;
  if(Array.isArray(expected)) return Array.isArray(actual)&&actual.length===expected.length&&expected.every((v,i)=>equal(actual[i],v,tolerance));
@@ -174,8 +183,8 @@ function equal(actual, expected, tolerance=0) {
 }
 function workerSource(source) {
  return '"use strict";\n'+source+'\n;const __candidate = typeof solve === "function" ? solve : null;\n'+
- 'const __equal='+equal.toString()+';\n'+
- 'self.onmessage=async function(event){if(!__candidate){self.postMessage({fatal:"請保留 solve 函式名稱。"});return;}const results=[];for(const test of event.data.tests){try{const actual=await __candidate(...test.args);results.push({passed:__equal(actual,test.expected,test.tolerance||0),actual});}catch(error){results.push({passed:false,error:String(error&&error.message||error)});}}self.postMessage({results});};';
+ 'const __equal='+equal.toString()+';\nconst __measure='+(evaluationTools?evaluationTools.measureCandidate.toString():'()=>({passed:false})')+';\n'+
+ 'self.onmessage=async function(event){if(!__candidate){self.postMessage({fatal:"請保留 solve 函式名稱。"});return;}const results=[];for(const test of event.data.tests){try{const actual=await __candidate(...test.args);results.push({passed:test.preview||__equal(actual,test.expected,test.tolerance||0),actual});}catch(error){results.push({passed:false,error:String(error&&error.message||error)});}}const performance=(event.data.performance||[]).map(test=>__measure(__candidate,test,__equal));self.postMessage({results,performance});};';
 }
 function loadState() {try{const data=JSON.parse(localStorage.getItem(storageKey)||'{}');return data&&typeof data==='object'&&!Array.isArray(data)?data:{};}catch(_){return {};}}
 function dayKey(date=new Date()){return [date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-');}
@@ -186,129 +195,164 @@ function escape(value){return String(value).replace(/[&<>"']/g,ch=>({'&':'&amp;'
 function mount(container) {
  if(!container||container.dataset.arenaMounted)return;
  container.dataset.arenaMounted='true';container.classList.add('code-arena');
- let state=loadState(), current=challenges.find(c=>c.id===state.selected)||challenges[0], worker=null, timer=null, serial=0, assisted=false;
+ let state=loadState(), language=state.language==='py'?'py':'js', requested=pendingChallenge||new URLSearchParams(location.search).get('challenge');
+ let current=challenges.find(c=>c.id===requested)||challenges.find(c=>c.id===state.selected)||challenges[0], worker=null,timer=null,serial=0,assisted=false,runTests=[],expectedProbes=[],previewMode=false;
+ if(state.evaluationVersion!==2){for(const id of ['code-lower-bound','code-prefix-count','code-window-max'])if(state.passed)delete state.passed[id];state.evaluationVersion=2;}
  liveState=state;
- container.innerHTML='<div class="arena-top"><label>實作題目<select class="arena-select" aria-label="實作題目"></select></label><p class="arena-progress"></p></div><div class="arena-body"><section class="arena-brief"><div class="arena-level"></div><h3 class="arena-title"></h3><p class="arena-prompt"></p><p class="arena-constraints"></p><a class="arena-lesson">回到相關單元</a><div class="arena-examples"></div><details class="arena-hints"><summary>需要一點提示</summary><ol></ol></details><details class="arena-solution"><summary>參考解法</summary><p class="arena-explanation"></p><label>語言<select class="arena-solution-language" aria-label="參考解法語言"><option value="js">JavaScript</option><option value="py">Python</option></select></label><pre><code></code></pre></details></section><section class="arena-work"><div class="arena-editor-header"><label for="arena-editor">JavaScript 實作</label><span class="arena-saved">草稿自動保存</span></div><textarea id="arena-editor" class="arena-editor" aria-label="JavaScript 程式碼" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"></textarea><div class="arena-actions"><button class="arena-run" type="button">執行評測</button><button class="arena-stop" type="button" hidden>停止</button><button class="arena-reset" type="button">還原起始碼</button></div><p class="arena-shortcut">Ctrl／⌘ + Enter 執行。Tab 插入兩個空白。</p><div class="arena-results" role="status" aria-live="polite"></div><button class="arena-next" type="button" hidden>下一個挑戰 →</button><details class="arena-python"><summary>用 Python 完成這題</summary><p>下載後直接執行，會逐一檢查相同案例。</p><button class="arena-download" type="button">下載 Python 練習檔</button><code class="arena-command"></code><label class="arena-import-label">匯入 Python 評測結果<input class="arena-import" type="file" accept=".json,application/json"></label></details></section></div>';
- const $=s=>container.querySelector(s), select=$('.arena-select'), editor=$('.arena-editor'), results=$('.arena-results');
- for(const level of ['基礎','進階','專題']) {
-  const group=document.createElement('optgroup');group.label=level;
-  challenges.filter(c=>c.level===level).forEach(c=>{const option=document.createElement('option');option.value=c.id;option.textContent=c.title;group.append(option);});select.append(group);
+ container.innerHTML='<div class="arena-top"><label>實作題目<select class="arena-select" aria-label="實作題目"></select></label><p class="arena-progress"></p></div><nav class="arena-jump" aria-label="實作區快速移動"><button type="button" data-jump="brief">題目</button><button type="button" data-jump="editor">程式</button><button type="button" data-jump="results">結果</button></nav><div class="arena-body"><section class="arena-brief" tabindex="-1"><div class="arena-level"></div><h3 class="arena-title"></h3><p class="arena-prompt"></p><p class="arena-constraints"></p><a class="arena-lesson">回到相關單元</a><div class="arena-examples"></div><details class="arena-hints"><summary>需要一點提示</summary><ol></ol><button type="button" class="arena-hint-next">再給我一個提示</button></details><details class="arena-solution"><summary>參考解法</summary><p class="arena-explanation"></p><label>語言<select class="arena-solution-language" aria-label="參考解法語言"><option value="js">JavaScript</option><option value="py">Python</option></select></label><pre><code></code></pre></details><details class="arena-further"><summary>延伸實作</summary><div class="arena-variants"></div><div class="arena-sources"></div></details></section><section class="arena-work"><div class="arena-editor-header"><label class="arena-language-label">程式語言<select class="arena-language" aria-label="程式語言"><option value="js">JavaScript</option><option value="py">Python</option></select></label><span class="arena-saved">草稿自動保存</span></div><label class="sr-only" for="arena-editor">程式碼</label><textarea id="arena-editor" class="arena-editor" aria-label="JavaScript 程式碼" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"></textarea><div class="arena-actions"><button class="arena-run" type="button">執行評測</button><button class="arena-stop" type="button" hidden>停止</button><button class="arena-reset" type="button">還原起始碼</button></div><p class="arena-shortcut">Ctrl／⌘ + Enter 執行。Tab 插入兩個空白。</p><details class="arena-options"><summary>自訂輸入與規模</summary><label>輸入參數（JSON 陣列）<textarea class="arena-custom-input" aria-label="自訂輸入參數" spellcheck="false"></textarea></label><button class="arena-try" type="button">試跑我的輸入</button><label class="arena-scale-label">規模 n<input class="arena-scale" type="number" min="64" max="100000" step="1" value="65536"></label><p class="arena-scale-help">元素讀取量會隨 n 一起顯示。二分搜尋、前綴和與單調佇列會檢查操作上限。</p></details><div class="arena-results" role="status" aria-live="polite" tabindex="-1"></div><button class="arena-next" type="button" hidden>下一個挑戰 →</button><details class="arena-python"><summary>下載 Python 練習與結果</summary><p>網頁可直接執行 Python。下載版使用相同案例與規模評量。</p><button class="arena-download" type="button">下載 Python 練習檔</button><code class="arena-command"></code><label class="arena-import-label">匯入 Python 評測結果<input class="arena-import" type="file" accept=".json,application/json"></label></details></section></div>';
+ const $=s=>container.querySelector(s),select=$('.arena-select'),editor=$('.arena-editor'),results=$('.arena-results');
+ for(const chapter of [...new Set(challenges.map(c=>c.chapter))].sort()){
+  const group=document.createElement('optgroup');group.label='第 '+Number(chapter.slice(-2))+' 章';
+  challenges.filter(c=>c.chapter===chapter).forEach(c=>{const option=document.createElement('option');option.value=c.id;option.textContent=c.title+' · '+c.level;group.append(option);});select.append(group);
  }
- function persist() {state.selected=current.id;$('.arena-saved').textContent=saveState(state)?'草稿已保存':'目前瀏覽器無法保存草稿';}
- function saveDraft() {state.drafts=state.drafts||{};state.drafts[current.id]=editor.value;persist();}
- function cancel() {serial++;if(worker){worker.terminate();worker=null;}if(timer){clearTimeout(timer);timer=null;}$('.arena-run').disabled=false;$('.arena-stop').hidden=true;}
- function progress() {const count=challenges.filter(c=>state.passed&&state.passed[c.id]).length;$('.arena-progress').textContent=count+' / '+challenges.length+' 題獨立通過';}
- function render() {
-  cancel();assisted=Boolean(state.assisted&&state.assisted[current.id]);select.value=current.id;
+ function persist(){state.selected=current.id;state.language=language;$('.arena-saved').textContent=saveState(state)?'草稿已保存':'目前瀏覽器無法保存草稿';}
+ function saveDraft(){const key=language==='py'?'pythonDrafts':'drafts',stamp=language==='py'?'pythonDraftUpdatedAt':'draftUpdatedAt';state[key]=state[key]||{};state[stamp]=state[stamp]||{};state[key][current.id]=editor.value;state[stamp][current.id]=Date.now();persist();}
+ function cancel(){serial++;if(worker){worker.terminate();worker=null;}if(timer){clearTimeout(timer);timer=null;}$('.arena-run').disabled=false;$('.arena-try').disabled=false;$('.arena-stop').hidden=true;}
+ function progress(){const count=challenges.filter(c=>state.passed&&state.passed[c.id]).length;$('.arena-progress').textContent=count+' / '+challenges.length+' 題獨立通過';}
+ function starter(){return language==='py'?current.pythonStarter:current.starter;}
+ function render(){
+  cancel();assisted=Boolean(state.assisted&&state.assisted[current.id]);select.value=current.id;$('.arena-language').value=language;
   $('.arena-level').textContent=current.level+' · 約 '+current.minutes+' 分鐘';$('.arena-title').textContent=current.title;$('.arena-prompt').textContent=current.prompt;$('.arena-constraints').textContent=current.constraints;$('.arena-lesson').href='#'+current.lesson;
-  editor.value=state.drafts&&typeof state.drafts[current.id]==='string'?state.drafts[current.id]:current.starter;
-  $('.arena-hints').open=false;$('.arena-hints ol').innerHTML=current.hints.map(h=>'<li>'+escape(h)+'</li>').join('');
-  $('.arena-solution').open=false;$('.arena-solution-language').value='js';$('.arena-solution code').textContent=current.solution;$('.arena-explanation').textContent=current.explanation;
+  const drafts=state[language==='py'?'pythonDrafts':'drafts'];editor.value=drafts&&typeof drafts[current.id]==='string'?drafts[current.id]:starter();editor.setAttribute('aria-label',(language==='py'?'Python':'JavaScript')+' 程式碼');
+  $('.arena-shortcut').textContent='Ctrl／⌘ + Enter 執行。Tab 插入'+(language==='py'?'四':'兩')+'個空白。';
+  $('.arena-hints').open=false;$('.arena-hints ol').innerHTML=current.hints.map((h,i)=>'<li'+(i?' hidden':'')+'>'+escape(h)+'</li>').join('');$('.arena-hint-next').hidden=current.hints.length<2;
+  $('.arena-solution').open=false;$('.arena-solution-language').value=language;$('.arena-solution code').textContent=language==='py'?current.python:current.solution;$('.arena-explanation').textContent=current.explanation;
+  const relatives=[...new Set([...(current.variants||[]),...challenges.filter(c=>c.transferOf===current.id||(c.prerequisites||[]).includes(current.id)).map(c=>c.id)])].map(id=>challenges.find(c=>c.id===id)).filter(Boolean);
+  $('.arena-variants').replaceChildren();$('.arena-sources').replaceChildren();
+  for(const related of relatives){const button=document.createElement('button');button.type='button';button.textContent=related.title;button.addEventListener('click',()=>{choose(related.id);$('.arena-brief').scrollIntoView({block:'start'});$('.arena-brief').focus({preventScroll:true});});$('.arena-variants').append(button);}
+  for(const source of current.sources||[]){const link=document.createElement('a');link.href=source.url;link.textContent=source.title;link.target='_blank';link.rel='noopener noreferrer';$('.arena-sources').append(link);}
+  $('.arena-further').hidden=!relatives.length&&!(current.sources||[]).length;$('.arena-further').open=false;
+
   $('.arena-examples').innerHTML='<h4>先看兩個案例</h4>'+current.examples.map((test,i)=>'<div><strong>案例 '+(i+1)+' · '+escape(test.label)+'</strong><pre>solve('+escape(test.args.map(format).join(', '))+')\n→ '+escape(format(test.expected))+'</pre></div>').join('');
+  $('.arena-custom-input').value=JSON.stringify(current.examples[0].args);$('.arena-scale-label').hidden=performanceCases(current).length===0;$('.arena-scale-help').hidden=performanceCases(current).length===0;
   results.replaceChildren();$('.arena-next').hidden=true;$('.arena-command').textContent='python '+current.id+'.py → '+current.id+'.result.json';progress();persist();
  }
- function finish(payload,runId) {
-  if(runId!==serial)return;cancel();const items=payload.results||[];const passed=items.filter(x=>x.passed).length;const all=passed===current.tests.length&&items.length===current.tests.length;
-  results.replaceChildren();
-  const heading=document.createElement('h4');heading.textContent=payload.fatal?payload.fatal:(all?(assisted?'全部通過 · 已參考解法':'全部通過'):'通過 '+passed+' / '+current.tests.length+' 個案例');results.append(heading);
+ function finish(payload,runId,imported=false){
+  if(runId!==serial)return;cancel();results.replaceChildren();
+  const items=payload.results||[],passed=items.filter(x=>x.passed).length,probes=payload.performance||[];
+  const outputOK=!payload.fatal&&items.length===runTests.length&&passed===runTests.length;
+  const scaleOK=probes.length===expectedProbes.length&&probes.every(x=>x.passed);
+  const all=outputOK&&scaleOK&&!payload.legacy;
+  const heading=document.createElement('h4');
+  heading.textContent=payload.fatal?payload.fatal:previewMode?'我的輸入結果':all?(assisted?'全部通過 · 已使用提示或解法':'全部通過'):outputOK?(payload.legacy?'案例正確 · 執行完整評測可檢查規模':'輸出正確 · 操作量尚未達標'):'通過 '+passed+' / '+runTests.length+' 個案例';
+  results.append(heading);
   if(payload.fatal){const p=document.createElement('p');p.textContent=payload.guidance||'檢查 solve 函式與錯誤訊息後再執行。';results.append(p);}
+  if(previewMode){
+   const pre=document.createElement('pre');pre.textContent=items[0]?.error||format(items[0]?.actual);results.append(pre);return;
+  }
   if(items.length){
    const list=document.createElement('ol');list.className='arena-test-list';
-   items.forEach((result,i)=>{const li=document.createElement('li');li.className=result.passed?'arena-pass':'arena-fail';const label=document.createElement('strong');label.textContent=(result.passed?'通過':'未通過')+' · '+current.tests[i].label;li.append(label);
-    if(!result.passed){const pre=document.createElement('pre');pre.textContent='輸入：'+format(current.tests[i].args)+'\n預期：'+format(current.tests[i].expected)+'\n實際：'+(result.error||format(result.actual));li.append(pre);}
-    list.append(li);});results.append(list);
+   items.forEach((result,i)=>{const test=runTests[i];if(!test)return;const li=document.createElement('li');li.className=result.passed?'arena-pass':'arena-fail';const label=document.createElement('strong');label.textContent=(result.passed?'通過':'未通過')+' · '+test.label;li.append(label);
+    if(!result.passed){const pre=document.createElement('pre');pre.textContent='輸入：'+shortFormat(test.args)+'\n預期：'+shortFormat(test.expected)+'\n實際：'+(result.error||shortFormat(result.actual));li.append(pre);}list.append(li);
+   });
+   const detail=document.createElement('details');detail.className='arena-case-details';detail.open=!outputOK;const summary=document.createElement('summary');summary.textContent=passed+' / '+runTests.length+' 個案例';detail.append(summary,list);results.append(detail);
   }
-  if(all){state.passed=state.passed||{};if(!assisted)state.passed[current.id]=true;$('.arena-next').hidden=current===challenges[challenges.length-1];const p=document.createElement('p');p.textContent=assisted?'關閉解法後，另找一天從起始碼再做一次，檢查是否能獨立完成。':current.explanation;results.append(p);}
+  if(expectedProbes.length){
+   const title=document.createElement('h5');title.textContent='操作量隨輸入規模的變化';results.append(title);
+   const table=document.createElement('table');table.className='arena-performance';table.innerHTML='<thead><tr><th scope="col">n</th><th scope="col">元素讀取</th><th scope="col">上限</th><th scope="col">結果</th></tr></thead><tbody></tbody>';
+   for(const row of probes){const tr=document.createElement('tr');for(const val of [row.n,row.reads,row.limit,row.passed?'通過':row.correct?'超過上限':'輸出錯誤']){const td=document.createElement('td');td.textContent=String(val);tr.append(td);}table.tBodies[0].append(tr);}results.append(table);
+   const p=document.createElement('p');p.className='arena-metric-note';p.textContent=current.id==='code-lower-bound'?'比較大小前必須讀到元素。n 放大時，二分搜尋的讀取量只緩慢增加；線性掃描或先複製全部資料會超過 O(log n) 的讀取預算。':'讀取次數包含索引、迭代與切片。前綴和與單調佇列應隨 n 線性成長；重算所有視窗或區間會超過讀取預算。';results.append(p);
+  }
+  if(all){
+   state.passed=state.passed||{};state.languagePassed=state.languagePassed||{js:{},py:{}};
+   if(!assisted){state.passed[current.id]=true;state.languagePassed[language]=state.languagePassed[language]||{};state.languagePassed[language][current.id]=true;}
+   $('.arena-next').hidden=current===challenges[challenges.length-1];const p=document.createElement('p');p.textContent=assisted?'關閉解法後，另找一天從起始碼再做一次，檢查是否能獨立完成。':current.explanation;results.append(p);
+  }
+  if(imported){const p=document.createElement('p');p.textContent='已匯入 Python 評測結果。';results.prepend(p);}
   persist();progress();
-  window.dispatchEvent(new CustomEvent('course:attempt',{detail:{id:current.id,skill:current.skill,chapter:current.chapter,lesson:current.lesson,score:passed/current.tests.length,passed:all,kind:'code',assisted}}));
+  window.dispatchEvent(new CustomEvent('course:attempt',{detail:{id:current.id,skill:current.skill,chapter:current.chapter,lesson:current.lesson,score:all?1:Math.min(.99,passed/Math.max(1,runTests.length)),passed:all,kind:'code',language,assisted,transferOf:current.transferOf||null,family:current.family||null}}));
  }
- function run() {
-  cancel();saveDraft();const runId=serial;results.textContent='正在執行 '+current.tests.length+' 個案例…';$('.arena-run').disabled=true;$('.arena-stop').hidden=false;
-  const url=URL.createObjectURL(new Blob([workerSource(editor.value)],{type:'text/javascript'}));
+ function run(custom=false){
+  cancel();saveDraft();previewMode=custom;const runId=serial;
+  if(custom){try{const args=JSON.parse($('.arena-custom-input').value);if(!Array.isArray(args))throw new Error('最外層須為參數陣列，例如 [[1,3,5],3]。');runTests=[{args,preview:true,label:'自訂輸入'}];expectedProbes=[];}catch(error){results.textContent='輸入格式：'+error.message;return;}}
+  else{const scale=$('.arena-scale');if(performanceCases(current).length&&(!Number.isInteger(scale.valueAsNumber)||scale.valueAsNumber<64||scale.valueAsNumber>100000)){results.textContent='規模 n 請填入 64 至 100000 的整數。';return;}runTests=evaluationCases(current);expectedProbes=performanceCases(current,scale.valueAsNumber);}
+  results.textContent=language==='py'?'正在啟動 Python…':'正在執行 '+runTests.length+' 個案例…';$('.arena-run').disabled=true;$('.arena-try').disabled=true;$('.arena-stop').hidden=false;
+  function timeout(ms,label){if(timer)clearTimeout(timer);timer=setTimeout(()=>finish({fatal:label,guidance:'檢查迴圈是否會結束，以及每一輪是否縮小問題。'},runId),ms);}
+  let url;
   try{
-   worker=new Worker(url);
-   worker.onmessage=event=>finish(event.data,runId);
+   if(language==='py'){
+    if(!pythonTools)throw new Error('Python 執行環境尚未載入。');
+    url='data:text/javascript;charset=utf-8,'+encodeURIComponent(pythonTools.workerSource());worker=new Worker(url,{type:'module'});
+    worker.onmessage=event=>{if(event.data.ready){if(runId!==serial)return;results.textContent='Python 正在執行 '+runTests.length+' 個案例…';timeout(5000,'Python 執行超過 5 秒，已停止');return;}finish(event.data,runId);};
+    timeout(30000,'Python 啟動超過 30 秒，請再試一次');
+    worker.postMessage({runtime:pythonTools.runtimeData(),source:editor.value,tests:runTests,performance:expectedProbes});
+   }else{
+    url=URL.createObjectURL(new Blob([workerSource(editor.value)],{type:'text/javascript'}));worker=new Worker(url);
+    worker.onmessage=event=>finish(event.data,runId);timeout(2000,'執行超過 2 秒，已停止');worker.postMessage({tests:runTests,performance:expectedProbes});
+   }
    worker.onerror=event=>{event.preventDefault();finish({fatal:'程式無法執行',guidance:event.message||'請檢查語法與 solve 函式名稱。'},runId);};
-   timer=setTimeout(()=>finish({fatal:'執行超過 2 秒，已停止',guidance:'檢查迴圈是否會結束，以及每一輪是否縮小問題。'},runId),2000);
-   worker.postMessage({tests:current.tests});
   }catch(error){finish({fatal:'無法啟動評測',guidance:String(error.message||error)},runId);}
-  finally{URL.revokeObjectURL(url);}
+  finally{if(url&&url.startsWith('blob:'))URL.revokeObjectURL(url);}
  }
- select.addEventListener('change',()=>{saveDraft();current=challenges.find(c=>c.id===select.value);render();});
+ function choose(id){const found=challenges.find(c=>c.id===id);if(!found)return false;saveDraft();current=found;render();return true;}
+ liveOpen=choose;
+ select.addEventListener('change',()=>choose(select.value));
+ $('.arena-language').addEventListener('change',()=>{saveDraft();language=$('.arena-language').value==='py'?'py':'js';render();});
  function editDraft(){cancel();saveDraft();results.textContent='程式已修改，重新執行評測。';$('.arena-next').hidden=true;}
  editor.addEventListener('input',editDraft);
  editor.addEventListener('keydown',event=>{
   if(event.key==='Enter'&&(event.ctrlKey||event.metaKey)){event.preventDefault();run();}
-  if(event.key==='Tab'){event.preventDefault();const a=editor.selectionStart,b=editor.selectionEnd;editor.setRangeText('  ',a,b,'end');editDraft();}
+  if(event.key==='Tab'){event.preventDefault();const a=editor.selectionStart,b=editor.selectionEnd;editor.setRangeText(language==='py'?'    ':'  ',a,b,'end');editDraft();}
  });
- $('.arena-run').addEventListener('click',run);$('.arena-stop').addEventListener('click',()=>{cancel();results.textContent='已停止，可修改程式後再執行。';});
- $('.arena-reset').addEventListener('click',()=>{cancel();editor.value=current.starter;state.assisted=state.assisted||{};const viewed=state.assisted[current.id];if(typeof viewed==='string'&&viewed<dayKey())delete state.assisted[current.id];assisted=Boolean(state.assisted[current.id]);$('.arena-solution').open=false;saveDraft();results.textContent='已還原起始碼。';$('.arena-next').hidden=true;});
+ $('.arena-run').addEventListener('click',()=>run());$('.arena-try').addEventListener('click',()=>run(true));$('.arena-stop').addEventListener('click',()=>{cancel();results.textContent='已停止，可修改程式後再執行。';});
+ $('.arena-reset').addEventListener('click',()=>{cancel();editor.value=starter();state.assisted=state.assisted||{};const viewed=state.assisted[current.id];if(typeof viewed==='string'&&viewed<dayKey())delete state.assisted[current.id];assisted=Boolean(state.assisted[current.id]);$('.arena-solution').open=false;$('.arena-hints').open=false;$('.arena-hints').querySelectorAll('li').forEach((item,i)=>{item.hidden=i>0;});$('.arena-hint-next').hidden=current.hints.length<2;saveDraft();results.textContent='已還原起始碼。';$('.arena-next').hidden=true;});
  function markAssisted(){assisted=true;state.assisted=state.assisted||{};state.assisted[current.id]=dayKey();persist();}
+ $('.arena-hints summary').addEventListener('click',()=>{if(!$('.arena-hints').open)markAssisted();});
+ $('.arena-hints').addEventListener('toggle',()=>{if($('.arena-hints').open)markAssisted();});
+ $('.arena-hint-next').addEventListener('click',()=>{const next=$('.arena-hints li[hidden]');if(next)next.hidden=false;$('.arena-hint-next').hidden=!$('.arena-hints li[hidden]');});
  $('.arena-solution summary').addEventListener('click',()=>{if(!$('.arena-solution').open)markAssisted();});
  $('.arena-solution').addEventListener('toggle',()=>{if($('.arena-solution').open)markAssisted();});
  $('.arena-solution-language').addEventListener('change',()=>{$('.arena-solution code').textContent=$('.arena-solution-language').value==='py'?current.python:current.solution;});
- $('.arena-next').addEventListener('click',()=>{saveDraft();const i=challenges.indexOf(current);if(i+1<challenges.length){current=challenges[i+1];render();select.focus();}});
- $('.arena-download').addEventListener('click',()=>{const blob=new Blob([pythonExercise(current)],{type:'text/x-python;charset=utf-8'}),url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download=current.id+'.py';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});
+ $('.arena-next').addEventListener('click',()=>{const i=challenges.indexOf(current);if(i+1<challenges.length){choose(challenges[i+1].id);select.focus();}});
+ container.querySelectorAll('[data-jump]').forEach(button=>button.addEventListener('click',()=>{const target=button.dataset.jump==='brief'?$('.arena-brief'):button.dataset.jump==='editor'?editor:results;target.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'start'});target.focus({preventScroll:true});}));
+ $('.arena-download').addEventListener('click',()=>{const blob=new Blob([pythonExercise(current,false,language==='py'?editor.value:state.pythonDrafts?.[current.id])],{type:'text/x-python;charset=utf-8'}),url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download=current.id+'.py';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});
  $('.arena-import').addEventListener('change',async event=>{
   const file=event.target.files[0];if(!file)return;
-  try{
-   const imported=validatePythonReport(JSON.parse(await file.text()));
-   saveDraft();current=imported.challenge;render();
-   finish({results:imported.results},serial);
-   const note=document.createElement('p');note.textContent='已匯入 Python 評測結果。';results.prepend(note);
-  }catch(error){results.textContent='匯入失敗：'+error.message;}
-  event.target.value='';
+  try{const imported=validatePythonReport(JSON.parse(await file.text()));saveDraft();current=imported.challenge;language='py';render();runTests=imported.tests;expectedProbes=performanceCases(current);previewMode=false;finish({results:imported.results,performance:imported.performance,legacy:imported.legacy},serial,true);}
+  catch(error){results.textContent='匯入失敗：'+error.message;}event.target.value='';
  });
- window.addEventListener('hashchange',()=>{if(!location.hash.startsWith('#engineering-workshop')){if(worker){cancel();results.textContent='已停止，可修改程式後再執行。';}}});
- window.addEventListener('course:import',()=>{cancel();state=loadState();liveState=state;current=challenges.find(c=>c.id===state.selected)||current;render();});
- render();
- return {select(id){const found=challenges.find(c=>c.id===id);if(found){saveDraft();current=found;render();}},cancel};
+ window.addEventListener('hashchange',()=>{if(!location.hash.startsWith('#engineering-workshop')&&worker){cancel();results.textContent='已停止，可修改程式後再執行。';}});
+ window.addEventListener('course:import',()=>{cancel();state=loadState();liveState=state;language=state.language==='py'?'py':'js';current=challenges.find(c=>c.id===state.selected)||current;render();});
+ window.addEventListener('course:open-challenge',event=>{if(event.detail?.id)choose(event.detail.id);});
+ render();return {select:choose,cancel};
 }
 function validatePythonReport(report){
- if(!report||report.format!=='course-python-result-v1'||report.course!=='dsa')throw new Error('請選擇本課程產生的 Python 評測紀錄。');
+ if(!report||!['course-python-result-v1','course-python-result-v2'].includes(report.format)||report.course!=='dsa')throw new Error('請選擇本課程產生的 Python 評測紀錄。');
  const challenge=challenges.find(c=>c.id===report.id);
- if(!challenge||report.total!==challenge.tests.length||!Array.isArray(report.results)||report.results.length!==challenge.tests.length)throw new Error('題目或案例數量與目前版本不符。');
- const results=report.results.map((item,i)=>{if(!item||typeof item!=='object')throw new Error('案例格式不完整。');return {passed:!item.error&&equal(item.actual,challenge.tests[i].expected,challenge.tests[i].tolerance),actual:item.actual,error:item.error?String(item.error):undefined};});
- return {challenge,results};
+ if(!challenge||!Array.isArray(report.results))throw new Error('題目或案例數量與目前版本不符。');
+ const full=evaluationCases(challenge),tests=report.total===full.length?full:report.total===challenge.tests.length?challenge.tests:null;
+ if(!tests||report.results.length!==tests.length)throw new Error('題目或案例數量與目前版本不符。');
+ const results=report.results.map((item,i)=>{if(!item||typeof item!=='object')throw new Error('案例格式不完整。');return {passed:!item.error&&equal(item.actual,tests[i].expected,tests[i].tolerance),actual:item.actual,error:item.error?String(item.error):undefined};});
+ const probes=performanceCases(challenge),performance=[];
+ for(let i=0;i<probes.length;i++){
+  const item=report.performance?.[i],test=probes[i];if(!item)continue;
+  const reads=Number(item.reads),correct=!item.error&&equal(item.actual,test.expected,test.tolerance||0);
+  performance.push({n:test.n,limit:test.limit,reads,correct,passed:correct&&Number.isInteger(reads)&&reads>=0&&reads<=test.limit&&item.n===test.n,label:test.label});
+ }
+ return {challenge,tests,results,performance,legacy:report.format!=='course-python-result-v2'||tests.length!==full.length};
 }
-function pythonExercise(challenge,reference=false) {
- const cases=JSON.stringify(challenge.tests);
- return '# -*- coding: utf-8 -*-\n# '+challenge.title+'\n# '+challenge.prompt+'\n# 執行：python '+challenge.id+'.py\n\n'+(reference?challenge.python:challenge.pythonStarter)+`
+function pythonExercise(challenge,reference=false,draft){
+ const cases=evaluationCases(challenge),probes=performanceCases(challenge);
+ const candidate=typeof draft==='string'?draft:reference?challenge.python:challenge.pythonStarter;
+ const header='# -*- coding: utf-8 -*-\n# '+challenge.title+'\n# '+challenge.prompt+'\n# 執行：python '+challenge.id+'.py\n\n'+candidate;
+ const judge=pythonTools?pythonTools.judgeScript():'raise RuntimeError("Python evaluator missing")';
+ return header+'\n# === COURSE EVALUATOR ===\n'+
+ 'if __name__ == "__main__":\n'+
+ '    import json\n    from pathlib import Path\n    from datetime import datetime, timezone\n'+
+ '    __arena_source = Path(__file__).read_text(encoding="utf-8").split("\\n# === COURSE EVALUATOR ===")[0]\n'+
+ '    __arena_tests = '+JSON.stringify(JSON.stringify(cases))+'\n'+
+ '    __arena_probes = '+JSON.stringify(JSON.stringify(probes))+'\n'+
+ '    exec('+JSON.stringify(judge)+')\n'+
+ '    for case, row in zip(json.loads(__arena_tests), results):\n        print(("PASS " if row["passed"] else "FAIL ") + case["label"])\n'+
+ '    for row in performance:\n        print(("PASS " if row["passed"] else "FAIL ") + " n=" + str(row["n"]) + " reads=" + str(row["reads"]) + " limit=" + str(row["limit"]))\n'+
+ '    passed = sum(row["passed"] for row in results)\n'+
+ '    report = {"format":"course-python-result-v2","course":"dsa","id":'+JSON.stringify(challenge.id)+',"total":len(results),"passed":passed,"results":results,"performance":performance,"at":datetime.now(timezone.utc).isoformat()}\n'+
+ '    output = Path(__file__).with_suffix(".result.json")\n'+
+ '    output.write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")\n'+
+ '    print(str(passed)+"/"+str(len(results))+" passed")\n'+
+ '    print("匯入網頁：",output)\n'+
+ '    raise SystemExit(0 if passed==len(results) and all(row["passed"] for row in performance) else 1)\n';
+}
 
-if __name__ == "__main__":
-    import json, math
-    from pathlib import Path
-    from datetime import datetime, timezone
-    cases = json.loads(${JSON.stringify(cases)})
-    def equal(actual, expected, tolerance=0):
-        if isinstance(expected, bool):
-            return type(actual) is bool and actual == expected
-        if isinstance(expected, (int, float)):
-            return type(actual) in (int, float) and math.isfinite(actual) and abs(actual-expected) <= tolerance
-        if isinstance(expected, list):
-            return isinstance(actual, list) and len(actual) == len(expected) and all(equal(a, b, tolerance) for a, b in zip(actual, expected))
-        return actual == expected
-    results = []
-    for case in cases:
-        try:
-            actual = solve(*case["args"])
-            ok = equal(actual, case["expected"], case.get("tolerance", 0))
-            json.dumps(actual, allow_nan=False)
-            results.append({"passed": ok, "actual": actual})
-            print(("PASS " if ok else "FAIL ") + case["label"])
-            if not ok:
-                print("  input:", case["args"], "\\n  expected:", case["expected"], "\\n  actual:", actual)
-        except Exception as error:
-            results.append({"passed": False, "error": type(error).__name__ + ": " + str(error)})
-            print("FAIL", case["label"], type(error).__name__, str(error))
-    passed = sum(item["passed"] for item in results)
-    report = {"format": "course-python-result-v1", "course": "dsa", "id": ${JSON.stringify(challenge.id)}, "passed": passed, "total": len(cases), "results": results, "at": datetime.now(timezone.utc).isoformat()}
-    output = Path(__file__).with_suffix(".result.json")
-    output.write_text(json.dumps(report, ensure_ascii=False, indent=2, default=str), encoding="utf-8")
-    print(str(passed) + "/" + str(len(cases)) + " passed")
-    print("匯入網頁：", output)
-    raise SystemExit(0 if passed == len(cases) else 1)
-`;
-}
-return {mount,snapshot,dayKey,challenges,storageKey,storageKeys:[storageKey],equal,workerSource,pythonExercise,validatePythonReport};
+return {mount,open,snapshot,dayKey,challenges,storageKey,storageKeys:[storageKey],equal,workerSource,pythonExercise,validatePythonReport,evaluationCases,performanceCases};
 });

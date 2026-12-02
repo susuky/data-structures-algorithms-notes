@@ -1,0 +1,10 @@
+Final built index.html via file://; real Python execution at 1280/390/320
+Exit code: 0
+Seconds: 8.738
+
+STDOUT
+PASS final built offline Python 1280; four spaces visible; output and complexity pass
+PASS final built offline Python 390; four spaces visible; output and complexity pass
+PASS final built offline Python 320; four spaces visible; output and complexity pass
+
+STDERR

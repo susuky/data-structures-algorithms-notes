@@ -284,4 +284,70 @@ def minimum_coins_memo(coins, amount):
 <p>要輸出方案，就保存選擇或前驅。先確定狀態與回傳位置，再決定如何壓縮；需要回推的資訊也屬於結果需求。</p>
 <div class="check-yourself"><p>0/1 背包與可重複取物品的背包，一維更新方向各是什麼？</p><details><summary>看推理</summary><p>0/1 背包容量倒序，讀上一輪狀態；可重複取同一物品時可正序，允許讀本輪已更新的較小容量。</p></details></div>
 </section>
+
+<section class="lesson-unit" data-lesson="c11-digit-dp">
+<h3 id="c11-digit-dp">上界有很多位時，按數字逐位計數</h3>
+<p class="lesson-question">要數出1到N之間，十進位各位數字和能被D整除的整數。N可以有上千位，逐個整數列舉會很慢，逐位選數字只需要保留有限種餘數。</p>
+<p>先備：<a href="#c11-state-audit">狀態語意</a>、<a href="#c13-mod">餘數</a>。狀態保存目前位數、數字和對D的餘數，以及前綴是否仍等於N的前綴（tight）。tight為真時，本位最多選N目前那一位；一旦選更小的數字，後續每位都可選0到9。</p>
+<p>例子N=30、D=4，合法數是4、8、13、17、22、26，共6個。前導零讓4可寫成04，數字和不受影響；全零代表0，最後從答案扣掉。若題目改成統計數字0出現次數，則要新增started狀態，避免把前導零當成真正數字。</p>
+<p>每一位最多2D種狀態，各試10個數字，時間O(LD·10)，滾動陣列空間O(D)。下面採迭代寫法，位數很長也不會增加Python呼叫堆疊。</p>
+<div class="curriculum-lab" data-curriculum-lab="digit"></div>
+<pre><code class="language-python">def digit_sum_count(bound, divisor, mod=10**9 + 7):
+    tight, loose = [0] * divisor, [0] * divisor
+    tight[0] = 1
+    for char in str(bound):
+        limit = int(char)
+        nt, nl = [0] * divisor, [0] * divisor
+        for rem in range(divisor):
+            for digit in range(10):
+                r = (rem + digit) % divisor
+                nl[r] = (nl[r] + loose[rem]) % mod
+                if digit &lt; limit:
+                    nl[r] = (nl[r] + tight[rem]) % mod
+                elif digit == limit:
+                    nt[r] = (nt[r] + tight[rem]) % mod
+        tight, loose = nt, nl
+    return (tight[0] + loose[0] - 1) % mod
+
+assert digit_sum_count(&quot;30&quot;, 4) == 6</code></pre>
+<div class="check-yourself"><p>N=20、D=3時，哪些正整數符合？</p><details><summary>看推理</summary><p>3、6、9、12、15、18，共6個。數字和對3的餘數與整數對3的餘數相同，可把這組當成對照測試。</p></details></div>
+<p class="unit-sources">延伸閱讀：<a href="https://atcoder.jp/contests/dp/tasks/dp_s" target="_blank" rel="noopener">AtCoder Educational DP：Digit Sum</a></p>
+</section>
+
+<section class="lesson-unit" data-lesson="c11-convex-hull-trick">
+<h3 id="c11-convex-hull-trick">把平方成本拆成直線，快速找最佳轉移</h3>
+<p class="lesson-question">若dp[i]=min(dp[j]+(h[i]−h[j])²+C)，直接試所有j要O(n²)。展開平方後，每個舊狀態都變成一條直線，查詢新高度時只需找最小函式值。</p>
+<p>先備：<a href="#c11-framework">DP轉移</a>、<a href="#c05-monotonic-deque">單調佇列</a>。把式子改寫為 <code>h[i]²+C+min((-2h[j])·h[i]+dp[j]+h[j]²)</code>。對每個j建立斜率m=−2h[j]、截距b=dp[j]+h[j]²，查詢x=h[i]。</p>
+<p>若高度嚴格遞增，加入的斜率嚴格遞減，查詢x也遞增。保留直線下包絡線，可用deque移除永遠不會最優的中間線；查詢時若第二條已不比第一條差，第一條以後也不會再勝出。每條線最多進出一次，總時間O(n)，空間O(n)。交點順序用整數交叉乘法比較，避開浮點誤差。</p>
+<p>例子高度[1,3,4]、C=2：dp[0]=0；到3成本6；到4可由1直接走得11，或由3走得9，選9。若斜率或查詢順序不單調，改用Li Chao tree或支援二分查詢的線集合，別沿用這個只能向前淘汰的deque。</p>
+<div class="curriculum-lab" data-curriculum-lab="cht"></div>
+<pre><code class="language-python">from collections import deque
+
+def frog_cost(heights, cost):
+    if not heights:
+        return 0
+    lines = deque()
+    def add(m, b):
+        while len(lines) &gt;= 2:
+            m1, b1 = lines[-2]
+            m2, b2 = lines[-1]
+            if (b2-b1)*(m2-m) &lt; (b-b2)*(m1-m2):
+                break
+            lines.pop()
+        lines.append((m, b))
+    def value(line, x):
+        return line[0]*x + line[1]
+    add(-2*heights[0], heights[0]**2)
+    result = 0
+    for x in heights[1:]:
+        while len(lines) &gt;= 2 and value(lines[0],x) &gt;= value(lines[1],x):
+            lines.popleft()
+        result = x*x + cost + value(lines[0],x)
+        add(-2*x, result+x*x)
+    return result
+
+assert frog_cost([1,3,4], 2) == 9</code></pre>
+<div class="check-yourself"><p>舊高度h[j]=3、dp[j]=6，轉成直線的斜率與截距是多少？</p><details><summary>看推理</summary><p>斜率−6，截距15。查詢x=4時直線值−9，再加x²+C=18，得到9。</p></details></div>
+<p class="unit-sources">延伸閱讀：<a href="https://atcoder.jp/contests/dp/tasks/dp_z" target="_blank" rel="noopener">AtCoder Educational DP：Frog 3</a>；<a href="https://atcoder.jp/contests/dp/editorial?editorialLang=en" target="_blank" rel="noopener">AtCoder：Frog 3 CHT 解說</a></p>
+</section>
 </article>

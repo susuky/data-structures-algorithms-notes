@@ -3,6 +3,40 @@ import itertools
 import math
 
 
+# Curriculum expansion examples: identical to the displayed lesson code.
+from cmath import exp, pi
+
+def fft(values, inverse=False):
+    n = len(values)
+    if n == 1:
+        return values[:]
+    even, odd = fft(values[::2], inverse), fft(values[1::2], inverse)
+    sign = 1 if inverse else -1
+    root, factor = exp(sign * 2j * pi / n), 1
+    result = [0j] * n
+    for k in range(n // 2):
+        part = factor * odd[k]
+        result[k] = even[k] + part
+        result[k+n//2] = even[k] - part
+        factor *= root
+    return result
+
+def convolution(a, b):
+    if not a or not b:
+        return []
+    size = 1
+    while size < len(a)+len(b)-1:
+        size *= 2
+    fa = fft(list(a)+[0]*(size-len(a)))
+    fb = fft(list(b)+[0]*(size-len(b)))
+    values = fft([x*y for x,y in zip(fa,fb)], True)
+    return [round(v.real/size) for v in values[:len(a)+len(b)-1]]
+
+
+def run_curriculum_examples():
+    assert convolution([1,2], [3,4]) == [3,10,8]
+
+
 def factorial_zeroes(n):
     if n < 0:
         raise ValueError('n must be nonnegative')
@@ -60,3 +94,7 @@ if __name__ == '__main__':
             assert choose(n, k) == math.comb(n, k)
     assert choose(3, 4) == choose(3, -1) == 0
     print('chapter 15: factorial, gcd, sieve and Pascal cases passed')
+
+
+if __name__ == '__main__':
+    run_curriculum_examples()

@@ -1,0 +1,27 @@
+Command: node tests/test_arena_polyglot_browser.js index.html
+Exit code: 0
+Seconds: 90.846
+
+STDOUT
+PASS browser Python code-lower-bound
+PASS browser Python code-unique-window
+PASS browser Python code-prefix-count
+PASS browser Python code-brackets
+PASS browser Python code-bfs-distance
+PASS browser Python code-coin-change
+PASS browser Python code-top-frequency
+PASS browser Python code-merge-intervals
+PASS browser Python code-window-max
+PASS browser Python code-union-find
+PASS browser Python code-lru-cache
+PASS browser Python code-rate-limiter
+PASS browser Python code-stable-softmax
+PASS browser Python code-nearest-k
+PASS browser Python code-token-scheduler
+PASS browser Python code-diverse-ranking
+PASS browser Python code-rag-consistency
+PASS browser Python code-admission-control
+PASS browser Python code-retry-ledger
+PASS Python module Worker: 19 browser solutions, standard library, logarithmic/linear probes, custom input, syntax/error/timeout/cancel/stale editing, separate persisted drafts and timestamps, JavaScript interoperability, assistance, deep links, 1280/390/320, no external runtime requests
+
+STDERR

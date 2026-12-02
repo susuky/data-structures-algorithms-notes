@@ -3,6 +3,101 @@ from collections import deque
 from math import inf
 
 
+# Curriculum expansion examples: identical to the displayed lesson code.
+from heapq import heappush, heappop
+
+from itertools import count
+
+from math import inf
+
+def astar(graph, start, goal, heuristic):
+    serial = count()
+    best, parent = {start:0}, {}
+    heap = [(heuristic[start], next(serial), 0, start)]
+    while heap:
+        _, _, cost, node = heappop(heap)
+        if cost != best[node]:
+            continue
+        if node == goal:
+            path = [node]
+            while node in parent:
+                node = parent[node]
+                path.append(node)
+            return cost, path[::-1]
+        for nxt, weight in graph[node]:
+            assert weight >= 0
+            candidate = cost+weight
+            if candidate < best.get(nxt, inf):
+                best[nxt],parent[nxt] = candidate,node
+                heappush(heap,(candidate+heuristic[nxt],next(serial),candidate,nxt))
+    return inf, []
+
+from math import inf
+
+def floyd_warshall(n, edges):
+    dist = [[inf]*n for _ in range(n)]
+    for v in range(n):
+        dist[v][v] = 0
+    for u,v,w in edges:
+        dist[u][v] = min(dist[u][v],w)
+    for k in range(n):
+        for i in range(n):
+            if dist[i][k] == inf:
+                continue
+            for j in range(n):
+                if dist[k][j] != inf:
+                    dist[i][j] = min(dist[i][j],dist[i][k]+dist[k][j])
+    if any(dist[v][v] < 0 for v in range(n)):
+        raise ValueError("圖中存在負環")
+    return dist
+
+from collections import deque
+
+def max_flow_min_cut(n, edges, source, sink):
+    assert source != sink
+    residual = [[0]*n for _ in range(n)]
+    adjacent = [set() for _ in range(n)]
+    for u,v,capacity in edges:
+        assert capacity >= 0
+        residual[u][v] += capacity
+        adjacent[u].add(v); adjacent[v].add(u)
+    total = 0
+    while True:
+        parent = [-1]*n
+        parent[source] = source
+        queue = deque([source])
+        while queue and parent[sink] == -1:
+            u = queue.popleft()
+            for v in adjacent[u]:
+                if parent[v] == -1 and residual[u][v] > 0:
+                    parent[v] = u
+                    queue.append(v)
+        if parent[sink] == -1:
+            reachable = {v for v in range(n) if parent[v] != -1}
+            cut = sum(c for u,v,c in edges if u in reachable and v not in reachable)
+            return total, reachable, cut
+        amount, v = float("inf"), sink
+        while v != source:
+            u = parent[v]
+            amount = min(amount,residual[u][v])
+            v = u
+        v = sink
+        while v != source:
+            u = parent[v]
+            residual[u][v] -= amount
+            residual[v][u] += amount
+            v = u
+        total += amount
+
+
+def run_curriculum_examples():
+    graph = [[(1,2),(2,5)],[(3,4)],[(3,1)],[]]
+    assert astar(graph,0,3,[5,4,1,0])[0] == 6
+    assert floyd_warshall(3,[(0,1,4),(1,2,-2),(0,2,9)])[0][2] == 2
+    edges = [(0,1,3),(0,2,2),(1,2,1),(1,3,2),(2,3,3)]
+    assert max_flow_min_cut(4,edges,0,3)[0::2] == (5,5)
+
+
 def minimum_spanning_forest(n, edges):
     parent, size = list(range(n)), [1] * n
     def find(node):
@@ -278,3 +373,7 @@ if __name__ == '__main__':
     except ValueError:
         checks += 1
     print(f'Chapter 19: {checks} graph checks passed')
+
+
+if __name__ == '__main__':
+    run_curriculum_examples()

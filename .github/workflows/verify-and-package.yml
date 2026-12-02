@@ -9,6 +9,8 @@ on:
       - 'build.py'
       - 'tests/**'
       - 'practice/**'
+      - 'tools/**'
+      - 'vendor/**'
       - 'docs/**'
       - '.github/workflows/verify-and-package.yml'
   workflow_dispatch:
@@ -29,10 +31,13 @@ jobs:
           node-version: '22'
       - name: Build offline textbook
         run: python build.py
+      - name: Refresh offline Python exercises
+        run: node practice/generate.js
       - name: Run Python tests
         run: |
           python tests/test_build.py
           python tests/test_category_coverage.py
+          python tests/test_curriculum_expansion.py
           for f in tests/examples_*.py; do python "$f"; done
           python tests/test_python_judge.py
       - name: Run JavaScript tests
@@ -46,7 +51,13 @@ jobs:
           node tests/test_exploration_studio.js
           node tests/test_dom.mjs
           node tests/test_training.js
+          node tests/test_learning_coach.js
+          node tests/test_progress_transfer.js
+          node tests/test_curriculum_expansion.js
           node tests/test_code_arena.js
+          node tests/test_arena_polyglot.js
+          node tests/test_arena_depth.js
+          node tests/test_practice_package.js
           for f in source/models-*.js source/topic-labs.js source/category-ui.js; do node --check "$f"; done
           for f in tests/test_models_*.js; do node "$f"; done
       - name: Verify learning flows in Chromium
@@ -55,11 +66,19 @@ jobs:
         run: |
           npm install --prefix "$RUNNER_TEMP/notes-browser" --no-package-lock --no-audit --no-fund playwright@1.65.1
           node "$RUNNER_TEMP/notes-browser/node_modules/playwright/cli.js" install --with-deps chromium
+          export CHROMIUM_PATH="$(node -e 'console.log(require("playwright").chromium.executablePath())')"
           node tests/test_training_browser.js
+          node tests/test_learning_coach_browser.js
           node tests/test_training_storage_browser.js
           node tests/test_code_arena_browser.js index.html
+          node tests/test_arena_polyglot_browser.js index.html
           node tests/test_browser.js
           node tests/test_topic_browser.js
+          node tests/test_exploration_browser.js
+          node tests/test_curriculum_browser.js
+          node tests/test_learning_experience.js
+          node tests/test_first_action_browser.js
+          node tests/test_course_sync_browser.js
       - name: Pack current source files
         run: |
           python - <<'PY'
@@ -67,7 +86,7 @@ jobs:
           from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
           root = Path('.')
           paths = [Path('README.md'), Path('build.py')]
-          for name in ('chapters', 'source', 'tests', 'practice', 'docs'):
+          for name in ('chapters', 'source', 'tests', 'practice', 'docs', 'tools', 'vendor'):
               paths += sorted(Path(name).rglob('*'))
           paths = [p for p in paths if p.is_file() and not p.name.startswith('.') and '__pycache__' not in p.parts]
           with ZipFile('data-structures-algorithms-source.zip', 'w') as z:

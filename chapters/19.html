@@ -165,4 +165,126 @@ def zero_one_bfs(n, edges, start):
                 else:
                     queue.append((neighbor, candidate))
     return distance</code></pre><p>用 deque 的兩端 O(1) 操作，整體時間 O(V+E)，含鄰接表與候選的空間 O(V+E)。互動為了顯示每個候選，把佇列狀態複製成畫面；分析演算法成本時，以這份 Python deque 實作為準。</p>
-<p>全部邊都是 1，普通 BFS 已經足夠；非負權重有很多種，用 Dijkstra；有負邊時，可回到上一節的 Bellman–Ford。把「沿既有方向走」設成 0、「反轉一條邊」設成 1，就能用本節方法求最少反轉次數。</p><div class="check-yourself"><p>把 0→1 的成本設為 1，再加 0→2 成本 0、2→1 成本 0。節點 1 第一次入列時，可以立刻把它鎖成永久完成嗎？</p><details><summary>看推理</summary><p>距離還會由 1 降成 0，所以以 distance 是否改善來判斷。取出時檢查入列距離，略過舊候選，便能得到免費繞路的結果。</p></details></div><p class="unit-sources">延伸閱讀：<a href="https://unswcpmsoc.com/workshops/programming/2026/t1w10.pdf" target="_blank" rel="noopener">UNSW CPMSoc：Graph Theory I，0–1 BFS</a>；<a href="https://algs4.cs.princeton.edu/44sp/index.php" target="_blank" rel="noopener">Princeton：Shortest Paths</a></p><div class="topic-lab" data-model="zero-one-bfs"></div></section></article>
+<p>全部邊都是 1，普通 BFS 已經足夠；非負權重有很多種，用 Dijkstra；有負邊時，可回到上一節的 Bellman–Ford。把「沿既有方向走」設成 0、「反轉一條邊」設成 1，就能用本節方法求最少反轉次數。</p><div class="check-yourself"><p>把 0→1 的成本設為 1，再加 0→2 成本 0、2→1 成本 0。節點 1 第一次入列時，可以立刻把它鎖成永久完成嗎？</p><details><summary>看推理</summary><p>距離還會由 1 降成 0，所以以 distance 是否改善來判斷。取出時檢查入列距離，略過舊候選，便能得到免費繞路的結果。</p></details></div><p class="unit-sources">延伸閱讀：<a href="https://unswcpmsoc.com/workshops/programming/2026/t1w10.pdf" target="_blank" rel="noopener">UNSW CPMSoc：Graph Theory I，0–1 BFS</a>；<a href="https://algs4.cs.princeton.edu/44sp/index.php" target="_blank" rel="noopener">Princeton：Shortest Paths</a></p><div class="topic-lab" data-model="zero-one-bfs"></div></section>
+<section class="lesson-unit" data-lesson="c19-a-star">
+<h3 id="c19-a-star">用到終點的下界，引導最短路搜尋</h3>
+<p class="lesson-question">Dijkstra只看已付出的成本g。A*把尚需成本的下界h也加進優先序，用f=g+h先探索比較有希望到達目標的路。</p>
+<p>先備：<a href="#c13-dijkstra">Dijkstra</a>、<a href="#c07-stable-priority">優先佇列</a>。四方向、每步成本1的網格，Manhattan距離|x−gx|+|y−gy|是可接受的啟發值：忽略牆只會讓路變短。它也具一致性（consistency）：每條邊u→v都滿足h(u)≤w(u,v)+h(v)，且目標h=0。</p>
+<p>一致啟發值讓沿路的f不下降；第一次從堆積取出的最優g可以定案。下方程式保存目前最佳g，忽略過期堆積項目，當發現更低g時允許重新加入。h=0時行為回到Dijkstra；高估則可能太早選到較貴的目標路徑。</p>
+<p>對非負邊與一致h，使用二元堆積的時間上界O((V+E)log V)，啟發值好的時候能少展開許多節點。實際效果看障礙布局與目標位置。互動可以把h切為0，比較答案相同時展開順序的差異。</p>
+<div class="curriculum-lab" data-curriculum-lab="astar"></div>
+<pre><code class="language-python">from heapq import heappush, heappop
+from itertools import count
+from math import inf
+
+def astar(graph, start, goal, heuristic):
+    serial = count()
+    best, parent = {start:0}, {}
+    heap = [(heuristic[start], next(serial), 0, start)]
+    while heap:
+        _, _, cost, node = heappop(heap)
+        if cost != best[node]:
+            continue
+        if node == goal:
+            path = [node]
+            while node in parent:
+                node = parent[node]
+                path.append(node)
+            return cost, path[::-1]
+        for nxt, weight in graph[node]:
+            assert weight &gt;= 0
+            candidate = cost+weight
+            if candidate &lt; best.get(nxt, inf):
+                best[nxt],parent[nxt] = candidate,node
+                heappush(heap,(candidate+heuristic[nxt],next(serial),candidate,nxt))
+    return inf, []
+
+graph = [[(1,2),(2,5)],[(3,4)],[(3,1)],[]]
+assert astar(graph,0,3,[5,4,1,0])[0] == 6</code></pre>
+<div class="check-yourself"><p>u→v成本2，h(u)=7、h(v)=3，這條邊滿足一致性嗎？</p><details><summary>看推理</summary><p>不滿足，7>2+3。若使用不重新開啟節點的實作，這種啟發值可能破壞最優性；可改成保證一致的下界。</p></details></div>
+<p class="unit-sources">延伸閱讀：<a href="https://inst.eecs.berkeley.edu/~cs188/textbook/search/informed.html" target="_blank" rel="noopener">Berkeley CS188：Informed Search</a>；<a href="https://aima.cs.berkeley.edu/4th-ed/pdfs/newchap04.pdf" target="_blank" rel="noopener">Russell、Norvig：A* 與一致性</a></p>
+</section>
+
+<section class="lesson-unit" data-lesson="c19-all-pairs">
+<h3 id="c19-all-pairs">用 Floyd–Warshall 逐步開放中繼點</h3>
+<p class="lesson-question">站點只有幾百個，卻一直有人問任意兩點的最低成本。Floyd–Warshall一次建立全點對最短距離表，允許負邊並檢查負環。</p>
+<p>先備：<a href="#c11-framework">DP相依順序</a>、<a href="#c19-bellman-ford">負權重</a>。dist[i][j]一開始只允許直接邊；對角線設0，平行邊取最小權重。第k輪之後，允許0到k當中繼點。更新式是 <code>dist[i][j]=min(dist[i][j],dist[i][k]+dist[k][j])</code>。</p>
+<p>k必須放在最外層，因為它代表「目前開放了哪些中繼點」這個DP階段。例子0→1成本4、1→2成本−2、0→2成本9，開放1後，0→2降為4−2=2。若把i放在最外層，只掃一次可能在依賴尚未完成時錯過更新。</p>
+<p>時間O(V³)、空間O(V²)，適合節點少或圖密集的全點對查詢。完成後若dist[v][v]&lt;0，存在負環；可從該負環抵達的終點對應最低成本無下界。下面的簡化接口遇到任何負環就回報錯誤。要保留其他可用點對，可再標記哪些i、j能經過負環。</p>
+<div class="curriculum-lab" data-curriculum-lab="floyd"></div>
+<pre><code class="language-python">from math import inf
+
+def floyd_warshall(n, edges):
+    dist = [[inf]*n for _ in range(n)]
+    for v in range(n):
+        dist[v][v] = 0
+    for u,v,w in edges:
+        dist[u][v] = min(dist[u][v],w)
+    for k in range(n):
+        for i in range(n):
+            if dist[i][k] == inf:
+                continue
+            for j in range(n):
+                if dist[k][j] != inf:
+                    dist[i][j] = min(dist[i][j],dist[i][k]+dist[k][j])
+    if any(dist[v][v] &lt; 0 for v in range(n)):
+        raise ValueError(&quot;圖中存在負環&quot;)
+    return dist
+
+assert floyd_warshall(3,[(0,1,4),(1,2,-2),(0,2,9)])[0][2] == 2</code></pre>
+<div class="check-yourself"><p>0→1=2、1→0=−3，更新後dist[0][0]會小於0。再繞一次會發生什麼事？</p><details><summary>看推理</summary><p>每繞一圈成本再減1，因此不存在有限最低成本。負環影響的是能先抵達它、再從它抵達目的地的那些點對。</p></details></div>
+<p class="unit-sources">延伸閱讀：<a href="https://algs4.cs.princeton.edu/code/javadoc/edu/princeton/cs/algs4/FloydWarshall.html" target="_blank" rel="noopener">Princeton：FloydWarshall 實作與API</a>；<a href="https://ocw.mit.edu/courses/6-046j-design-and-analysis-of-algorithms-spring-2015/pages/lecture-notes/" target="_blank" rel="noopener">MIT 6.046J：All-pairs shortest paths</a></p>
+</section>
+
+<section class="lesson-unit" data-lesson="c19-flow-cut">
+<h3 id="c19-flow-cut">沿剩餘網路增廣，讓流量達到割的上界</h3>
+<p class="lesson-question">來源s要把貨送到終點t，每條有向邊都有容量。最大流要求中間節點流入等於流出，並盡量提高送達t的總量。</p>
+<p>先備：<a href="#c06-graph-bfs">BFS</a>、<a href="#c19-mst">圖的最佳化</a>。剩餘容量表示一條邊還能增加多少流；反向邊則表示先前分配可以撤回多少。每找到一條s到t的剩餘路徑，就以路上最小剩餘容量增廣，正向減、反向加。</p>
+<p>Edmonds–Karp每次用BFS找最少邊數增廣路，最壞O(VE²)，適合學習與中小型圖。下面用矩陣保存剩餘容量、鄰接集合走訪有連結的節點；矩陣佔O(V²)空間，稀疏大圖可改存各條邊與反向邊索引。更大問題常改用Dinic的層級圖與阻塞流。</p>
+<p>找不到增廣路時，從s沿剩餘正容量邊能到達的節點形成集合S。原圖從S指向外部的邊容量總和，等於已送出的最大流；這就是最大流最小割定理給出的可檢查證據。互動會同時顯示增廣路、瓶頸、累計流量與最終割。</p>
+<p>例子s→a=3、s→b=2、a→b=1、a→t=2、b→t=3，最大流為5，來源兩條出邊構成容量5的割。二分圖配對可令每個點容量1，將配對轉成流；反向邊允許撤回先前的配對，重新安排更好的組合。</p>
+<div class="curriculum-lab" data-curriculum-lab="flow"></div>
+<pre><code class="language-python">from collections import deque
+
+def max_flow_min_cut(n, edges, source, sink):
+    assert source != sink
+    residual = [[0]*n for _ in range(n)]
+    adjacent = [set() for _ in range(n)]
+    for u,v,capacity in edges:
+        assert capacity &gt;= 0
+        residual[u][v] += capacity
+        adjacent[u].add(v); adjacent[v].add(u)
+    total = 0
+    while True:
+        parent = [-1]*n
+        parent[source] = source
+        queue = deque([source])
+        while queue and parent[sink] == -1:
+            u = queue.popleft()
+            for v in adjacent[u]:
+                if parent[v] == -1 and residual[u][v] &gt; 0:
+                    parent[v] = u
+                    queue.append(v)
+        if parent[sink] == -1:
+            reachable = {v for v in range(n) if parent[v] != -1}
+            cut = sum(c for u,v,c in edges if u in reachable and v not in reachable)
+            return total, reachable, cut
+        amount, v = float(&quot;inf&quot;), sink
+        while v != source:
+            u = parent[v]
+            amount = min(amount,residual[u][v])
+            v = u
+        v = sink
+        while v != source:
+            u = parent[v]
+            residual[u][v] -= amount
+            residual[v][u] += amount
+            v = u
+        total += amount
+
+edges = [(0,1,3),(0,2,2),(1,2,1),(1,3,2),(2,3,3)]
+assert max_flow_min_cut(4,edges,0,3)[0::2] == (5,5)</code></pre>
+<div class="check-yourself"><p>目前流量是8，找到一條容量總和為8的s-t割，還需要繼續找更大流嗎？</p><details><summary>看推理</summary><p>已達最優：任何流都不可能超過這個割的容量8，而目前可行流已送出8。流與割提供相同的上下界。</p></details></div>
+<p class="unit-sources">延伸閱讀：<a href="https://ocw.mit.edu/courses/6-046j-design-and-analysis-of-algorithms-spring-2015/pages/lecture-notes/" target="_blank" rel="noopener">MIT 6.046J：Max Flow、Min Cut</a>；<a href="https://algs4.cs.princeton.edu/code/javadoc/edu/princeton/cs/algs4/FordFulkerson.html" target="_blank" rel="noopener">Princeton：FordFulkerson</a></p>
+</section>
+</article>

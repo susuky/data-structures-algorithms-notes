@@ -131,4 +131,35 @@ def recursive_total(nums: list[int]) -&gt; int:
 <div class="check-yourself"><p>某一步刪掉一個候選，你要能回答哪個問題？</p><details><summary>看推理</summary><p>說明被刪掉的候選為何在後續也不會成為更好的答案。例如有序兩數和太小時，最左值即使配上剩餘最大值也不足，整批以它為左端的配對都可排除。</p></details></div>
 <p class="unit-sources">原始文件與題目：<a href="https://docs.python.org/3/library/stdtypes.html#sequence-types-list-tuple-range" target="_blank" rel="noopener">Python 序列型別官方文件</a> <a href="https://docs.python.org/3/library/stdtypes.html#text-sequence-type-str" target="_blank" rel="noopener">文字序列與字串型別</a> <a href="https://github.com/python/cpython/blob/3.14/Objects/listobject.c" target="_blank" rel="noopener">CPython list 底層 C 原始碼實作</a></p>
 </section>
+
+<section class="lesson-unit" data-lesson="c01-profile-cache">
+<h3 id="c01-profile-cache">從操作次數走到實際效能</h3>
+<p class="lesson-question">兩段程式都寫 O(n)，一段連續讀取數值，另一段追著節點指標到處找下一筆。當資料變大，差距常出在記憶體如何被讀取。</p>
+<p>先備：<a href="#c01-big-o">成長率</a>、<a href="#c01-python-cost">Python 操作成本</a>。先以可重現的工作量比較演算法，再量實際時間。下方二分搜尋每次只讀一個中點；線性搜尋會一路讀到插入位置。把 n 從 1,024 提到 65,536，二分搜尋最壞約多 6 次比較，線性搜尋最壞多 64 倍。</p>
+<p>CPU 會以快取列（cache line）搬移相鄰位元組。連續的數值緩衝區容易沿用已載入資料；指標追逐可能每一步都要等新的記憶體讀取。Python list 連續保存的是物件參照，數字物件仍可能分散；<code>array('d')</code> 則把浮點值放在連續緩衝區。要比較布局，需固定資料型態、相同工作與相同輸出。</p>
+<p>用 <code>cProfile</code> 先找整個任務最花時間的函式，再用 <code>timeit.repeat</code> 比較那一小段。資料生成放在計時外，會修改輸入的算法每輪準備同等資料。以多個 n、重複數次、每輪時間及記憶體峰值觀察，找出哪個成本隨規模增長。<code>tracemalloc</code> 可觀察 Python 管理的配置，CPU 快取未命中則需要硬體效能計數器。</p>
+<pre><code>python -m cProfile -s cumulative your_program.py
+python -m timeit -s "from array import array; a=array('d',range(10000))" "sum(a)"</code></pre>
+<div class="curriculum-lab" data-curriculum-lab="probes"></div>
+<pre><code class="language-python">def search_probes(n, target):
+    a = list(range(n))
+    linear = 0
+    for x in a:
+        linear += 1
+        if x &gt;= target:
+            break
+    lo, hi, binary = 0, n, 0
+    while lo &lt; hi:
+        mid = (lo + hi) // 2
+        binary += 1
+        if a[mid] &lt; target:
+            lo = mid + 1
+        else:
+            hi = mid
+    return linear, binary
+
+assert search_probes(1024, 1024) == (1024, 10)</code></pre>
+<div class="check-yourself"><p>掃描尾端目標時，n 從 1,024 變 2,048。線性比較次數與二分比較次數各變多少？</p><details><summary>看推理</summary><p>線性由1,024變2,048；二分由10變11。實際毫秒數再用同一台機器量測，操作次數可直接對照算法的成長。</p></details></div>
+<p class="unit-sources">延伸閱讀：<a href="https://docs.python.org/3/library/timeit.html" target="_blank" rel="noopener">Python：timeit</a>；<a href="https://docs.python.org/3/library/profile.html" target="_blank" rel="noopener">Python：cProfile</a>；<a href="https://docs.python.org/3/library/array.html" target="_blank" rel="noopener">Python：array</a></p>
+</section>
 </article>

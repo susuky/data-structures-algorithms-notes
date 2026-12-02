@@ -4,6 +4,55 @@ from functools import cache
 from math import inf
 
 
+# Curriculum expansion examples: identical to the displayed lesson code.
+def digit_sum_count(bound, divisor, mod=10**9 + 7):
+    tight, loose = [0] * divisor, [0] * divisor
+    tight[0] = 1
+    for char in str(bound):
+        limit = int(char)
+        nt, nl = [0] * divisor, [0] * divisor
+        for rem in range(divisor):
+            for digit in range(10):
+                r = (rem + digit) % divisor
+                nl[r] = (nl[r] + loose[rem]) % mod
+                if digit < limit:
+                    nl[r] = (nl[r] + tight[rem]) % mod
+                elif digit == limit:
+                    nt[r] = (nt[r] + tight[rem]) % mod
+        tight, loose = nt, nl
+    return (tight[0] + loose[0] - 1) % mod
+
+from collections import deque
+
+def frog_cost(heights, cost):
+    if not heights:
+        return 0
+    lines = deque()
+    def add(m, b):
+        while len(lines) >= 2:
+            m1, b1 = lines[-2]
+            m2, b2 = lines[-1]
+            if (b2-b1)*(m2-m) < (b-b2)*(m1-m2):
+                break
+            lines.pop()
+        lines.append((m, b))
+    def value(line, x):
+        return line[0]*x + line[1]
+    add(-2*heights[0], heights[0]**2)
+    result = 0
+    for x in heights[1:]:
+        while len(lines) >= 2 and value(lines[0],x) >= value(lines[1],x):
+            lines.popleft()
+        result = x*x + cost + value(lines[0],x)
+        add(-2*x, result+x*x)
+    return result
+
+
+def run_curriculum_examples():
+    assert digit_sum_count("30", 4) == 6
+    assert frog_cost([1,3,4], 2) == 9
+
+
 def minimum_coins_memo(coins, amount):
     values = tuple(sorted(set(coins)))
     if amount < 0 or any(c <= 0 for c in values):
@@ -341,3 +390,7 @@ def run_tests():
 
 if __name__ == '__main__':
     run_tests()
+
+
+if __name__ == '__main__':
+    run_curriculum_examples()

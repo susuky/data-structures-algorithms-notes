@@ -1,0 +1,446 @@
+{
+  "course": "data-structures-algorithms-notes",
+  "phase": "core-and-content",
+  "results": [
+    {
+      "test": "test_arena_polyglot.js",
+      "command": [
+        "node",
+        "tests/test_arena_polyglot.js"
+      ],
+      "exit_code": 0,
+      "seconds": 2.95,
+      "log": "reports/test_arena_polyglot.js.log"
+    },
+    {
+      "test": "test_code_arena.js",
+      "command": [
+        "node",
+        "tests/test_code_arena.js"
+      ],
+      "exit_code": 0,
+      "seconds": 3.09,
+      "log": "reports/test_code_arena.js.log"
+    },
+    {
+      "test": "test_curriculum_expansion.js",
+      "command": [
+        "node",
+        "tests/test_curriculum_expansion.js"
+      ],
+      "exit_code": 0,
+      "seconds": 0.06,
+      "log": "reports/test_curriculum_expansion.js.log"
+    },
+    {
+      "test": "test_exploration_studio.js",
+      "command": [
+        "node",
+        "tests/test_exploration_studio.js"
+      ],
+      "exit_code": 0,
+      "seconds": 0.05,
+      "log": "reports/test_exploration_studio.js.log"
+    },
+    {
+      "test": "test_extended_labs.js",
+      "command": [
+        "node",
+        "tests/test_extended_labs.js"
+      ],
+      "exit_code": 0,
+      "seconds": 0.22,
+      "log": "reports/test_extended_labs.js.log"
+    },
+    {
+      "test": "test_labs.js",
+      "command": [
+        "node",
+        "tests/test_labs.js"
+      ],
+      "exit_code": 0,
+      "seconds": 0.08,
+      "log": "reports/test_labs.js.log"
+    },
+    {
+      "test": "test_learning_experience.js",
+      "command": [
+        "node",
+        "tests/test_learning_experience.js"
+      ],
+      "exit_code": 0,
+      "seconds": 32.479,
+      "log": "reports/test_learning_experience.js.log"
+    },
+    {
+      "test": "test_models_ai.js",
+      "command": [
+        "node",
+        "tests/test_models_ai.js"
+      ],
+      "exit_code": 0,
+      "seconds": 0.12,
+      "log": "reports/test_models_ai.js.log"
+    },
+    {
+      "test": "test_models_algorithms.js",
+      "command": [
+        "node",
+        "tests/test_models_algorithms.js"
+      ],
+      "exit_code": 0,
+      "seconds": 0.23,
+      "log": "reports/test_models_algorithms.js.log"
+    },
+    {
+      "test": "test_models_applied.js",
+      "command": [
+        "node",
+        "tests/test_models_applied.js"
+      ],
+      "exit_code": 0,
+      "seconds": 0.3,
+      "log": "reports/test_models_applied.js.log"
+    },
+    {
+      "test": "test_models_core.js",
+      "command": [
+        "node",
+        "tests/test_models_core.js"
+      ],
+      "exit_code": 0,
+      "seconds": 0.2,
+      "log": "reports/test_models_core.js.log"
+    },
+    {
+      "test": "test_models_structures.js",
+      "command": [
+        "node",
+        "tests/test_models_structures.js"
+      ],
+      "exit_code": 0,
+      "seconds": 0.11,
+      "log": "reports/test_models_structures.js.log"
+    },
+    {
+      "test": "test_progress_transfer.js",
+      "command": [
+        "node",
+        "tests/test_progress_transfer.js"
+      ],
+      "exit_code": 0,
+      "seconds": 0.05,
+      "log": "reports/test_progress_transfer.js.log"
+    },
+    {
+      "test": "test_training.js",
+      "command": [
+        "node",
+        "tests/test_training.js"
+      ],
+      "exit_code": 0,
+      "seconds": 0.06,
+      "log": "reports/test_training.js.log"
+    },
+    {
+      "test": "test_dom.mjs",
+      "command": [
+        "node",
+        "tests/test_dom.mjs"
+      ],
+      "exit_code": 0,
+      "seconds": 20.18,
+      "log": "reports/test_dom.mjs.log"
+    },
+    {
+      "test": "test_build.py",
+      "command": [
+        "C:\\Users\\hpisj\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\python\\python.exe",
+        "tests/test_build.py"
+      ],
+      "exit_code": 0,
+      "seconds": 10.044,
+      "log": "reports/test_build.py.log"
+    },
+    {
+      "test": "test_category_coverage.py",
+      "command": [
+        "C:\\Users\\hpisj\\AppData\\Local\\Packages\\OpenAI.Codex_2p2nqsd0c76g0\\LocalCache\\Local\\webcodex-windows\\harness\\.venv\\Scripts\\python.exe",
+        "tests/test_category_coverage.py"
+      ],
+      "exit_code": 0,
+      "seconds": 0.17,
+      "log": "reports/test_category_coverage.py.log"
+    },
+    {
+      "test": "test_curriculum_expansion.py",
+      "command": [
+        "C:\\Users\\hpisj\\AppData\\Local\\Packages\\OpenAI.Codex_2p2nqsd0c76g0\\LocalCache\\Local\\webcodex-windows\\harness\\.venv\\Scripts\\python.exe",
+        "tests/test_curriculum_expansion.py"
+      ],
+      "exit_code": 0,
+      "seconds": 0.27,
+      "log": "reports/test_curriculum_expansion.py.log"
+    },
+    {
+      "test": "test_python_judge.py",
+      "command": [
+        "C:\\Users\\hpisj\\AppData\\Local\\Packages\\OpenAI.Codex_2p2nqsd0c76g0\\LocalCache\\Local\\webcodex-windows\\harness\\.venv\\Scripts\\python.exe",
+        "tests/test_python_judge.py"
+      ],
+      "exit_code": 0,
+      "seconds": 5.11,
+      "log": "reports/test_python_judge.py.log"
+    },
+    {
+      "test": "examples_01.py",
+      "command": [
+        "C:\\Users\\hpisj\\AppData\\Local\\Packages\\OpenAI.Codex_2p2nqsd0c76g0\\LocalCache\\Local\\webcodex-windows\\harness\\.venv\\Scripts\\python.exe",
+        "tests/examples_01.py"
+      ],
+      "exit_code": 0,
+      "seconds": 0.05,
+      "log": "reports/examples_01.py.log"
+    },
+    {
+      "test": "examples_02.py",
+      "command": [
+        "C:\\Users\\hpisj\\AppData\\Local\\Packages\\OpenAI.Codex_2p2nqsd0c76g0\\LocalCache\\Local\\webcodex-windows\\harness\\.venv\\Scripts\\python.exe",
+        "tests/examples_02.py"
+      ],
+      "exit_code": 0,
+      "seconds": 0.06,
+      "log": "reports/examples_02.py.log"
+    },
+    {
+      "test": "examples_03.py",
+      "command": [
+        "C:\\Users\\hpisj\\AppData\\Local\\Packages\\OpenAI.Codex_2p2nqsd0c76g0\\LocalCache\\Local\\webcodex-windows\\harness\\.venv\\Scripts\\python.exe",
+        "tests/examples_03.py"
+      ],
+      "exit_code": 0,
+      "seconds": 0.11,
+      "log": "reports/examples_03.py.log"
+    },
+    {
+      "test": "examples_04.py",
+      "command": [
+        "C:\\Users\\hpisj\\AppData\\Local\\Packages\\OpenAI.Codex_2p2nqsd0c76g0\\LocalCache\\Local\\webcodex-windows\\harness\\.venv\\Scripts\\python.exe",
+        "tests/examples_04.py"
+      ],
+      "exit_code": 0,
+      "seconds": 0.08,
+      "log": "reports/examples_04.py.log"
+    },
+    {
+      "test": "examples_05.py",
+      "command": [
+        "C:\\Users\\hpisj\\AppData\\Local\\Packages\\OpenAI.Codex_2p2nqsd0c76g0\\LocalCache\\Local\\webcodex-windows\\harness\\.venv\\Scripts\\python.exe",
+        "tests/examples_05.py"
+      ],
+      "exit_code": 0,
+      "seconds": 0.06,
+      "log": "reports/examples_05.py.log"
+    },
+    {
+      "test": "examples_06.py",
+      "command": [
+        "C:\\Users\\hpisj\\AppData\\Local\\Packages\\OpenAI.Codex_2p2nqsd0c76g0\\LocalCache\\Local\\webcodex-windows\\harness\\.venv\\Scripts\\python.exe",
+        "tests/examples_06.py"
+      ],
+      "exit_code": 0,
+      "seconds": 0.06,
+      "log": "reports/examples_06.py.log"
+    },
+    {
+      "test": "examples_07.py",
+      "command": [
+        "C:\\Users\\hpisj\\AppData\\Local\\Packages\\OpenAI.Codex_2p2nqsd0c76g0\\LocalCache\\Local\\webcodex-windows\\harness\\.venv\\Scripts\\python.exe",
+        "tests/examples_07.py"
+      ],
+      "exit_code": 0,
+      "seconds": 0.16,
+      "log": "reports/examples_07.py.log"
+    },
+    {
+      "test": "examples_08.py",
+      "command": [
+        "C:\\Users\\hpisj\\AppData\\Local\\Packages\\OpenAI.Codex_2p2nqsd0c76g0\\LocalCache\\Local\\webcodex-windows\\harness\\.venv\\Scripts\\python.exe",
+        "tests/examples_08.py"
+      ],
+      "exit_code": 0,
+      "seconds": 0.05,
+      "log": "reports/examples_08.py.log"
+    },
+    {
+      "test": "examples_09.py",
+      "command": [
+        "C:\\Users\\hpisj\\AppData\\Local\\Packages\\OpenAI.Codex_2p2nqsd0c76g0\\LocalCache\\Local\\webcodex-windows\\harness\\.venv\\Scripts\\python.exe",
+        "tests/examples_09.py"
+      ],
+      "exit_code": 0,
+      "seconds": 0.06,
+      "log": "reports/examples_09.py.log"
+    },
+    {
+      "test": "examples_10.py",
+      "command": [
+        "C:\\Users\\hpisj\\AppData\\Local\\Packages\\OpenAI.Codex_2p2nqsd0c76g0\\LocalCache\\Local\\webcodex-windows\\harness\\.venv\\Scripts\\python.exe",
+        "tests/examples_10.py"
+      ],
+      "exit_code": 0,
+      "seconds": 0.03,
+      "log": "reports/examples_10.py.log"
+    },
+    {
+      "test": "examples_11.py",
+      "command": [
+        "C:\\Users\\hpisj\\AppData\\Local\\Packages\\OpenAI.Codex_2p2nqsd0c76g0\\LocalCache\\Local\\webcodex-windows\\harness\\.venv\\Scripts\\python.exe",
+        "tests/examples_11.py"
+      ],
+      "exit_code": 0,
+      "seconds": 0.06,
+      "log": "reports/examples_11.py.log"
+    },
+    {
+      "test": "examples_12.py",
+      "command": [
+        "C:\\Users\\hpisj\\AppData\\Local\\Packages\\OpenAI.Codex_2p2nqsd0c76g0\\LocalCache\\Local\\webcodex-windows\\harness\\.venv\\Scripts\\python.exe",
+        "tests/examples_12.py"
+      ],
+      "exit_code": 0,
+      "seconds": 0.08,
+      "log": "reports/examples_12.py.log"
+    },
+    {
+      "test": "examples_13.py",
+      "command": [
+        "C:\\Users\\hpisj\\AppData\\Local\\Packages\\OpenAI.Codex_2p2nqsd0c76g0\\LocalCache\\Local\\webcodex-windows\\harness\\.venv\\Scripts\\python.exe",
+        "tests/examples_13.py"
+      ],
+      "exit_code": 0,
+      "seconds": 0.05,
+      "log": "reports/examples_13.py.log"
+    },
+    {
+      "test": "examples_14.py",
+      "command": [
+        "C:\\Users\\hpisj\\AppData\\Local\\Packages\\OpenAI.Codex_2p2nqsd0c76g0\\LocalCache\\Local\\webcodex-windows\\harness\\.venv\\Scripts\\python.exe",
+        "tests/examples_14.py"
+      ],
+      "exit_code": 0,
+      "seconds": 0.08,
+      "log": "reports/examples_14.py.log"
+    },
+    {
+      "test": "examples_15.py",
+      "command": [
+        "C:\\Users\\hpisj\\AppData\\Local\\Packages\\OpenAI.Codex_2p2nqsd0c76g0\\LocalCache\\Local\\webcodex-windows\\harness\\.venv\\Scripts\\python.exe",
+        "tests/examples_15.py"
+      ],
+      "exit_code": 0,
+      "seconds": 0.14,
+      "log": "reports/examples_15.py.log"
+    },
+    {
+      "test": "examples_16.py",
+      "command": [
+        "C:\\Users\\hpisj\\AppData\\Local\\Packages\\OpenAI.Codex_2p2nqsd0c76g0\\LocalCache\\Local\\webcodex-windows\\harness\\.venv\\Scripts\\python.exe",
+        "tests/examples_16.py"
+      ],
+      "exit_code": 0,
+      "seconds": 0.03,
+      "log": "reports/examples_16.py.log"
+    },
+    {
+      "test": "examples_17.py",
+      "command": [
+        "C:\\Users\\hpisj\\AppData\\Local\\Packages\\OpenAI.Codex_2p2nqsd0c76g0\\LocalCache\\Local\\webcodex-windows\\harness\\.venv\\Scripts\\python.exe",
+        "tests/examples_17.py"
+      ],
+      "exit_code": 0,
+      "seconds": 0.05,
+      "log": "reports/examples_17.py.log"
+    },
+    {
+      "test": "examples_18.py",
+      "command": [
+        "C:\\Users\\hpisj\\AppData\\Local\\Packages\\OpenAI.Codex_2p2nqsd0c76g0\\LocalCache\\Local\\webcodex-windows\\harness\\.venv\\Scripts\\python.exe",
+        "tests/examples_18.py"
+      ],
+      "exit_code": 0,
+      "seconds": 0.17,
+      "log": "reports/examples_18.py.log"
+    },
+    {
+      "test": "examples_19.py",
+      "command": [
+        "C:\\Users\\hpisj\\AppData\\Local\\Packages\\OpenAI.Codex_2p2nqsd0c76g0\\LocalCache\\Local\\webcodex-windows\\harness\\.venv\\Scripts\\python.exe",
+        "tests/examples_19.py"
+      ],
+      "exit_code": 0,
+      "seconds": 0.12,
+      "log": "reports/examples_19.py.log"
+    },
+    {
+      "test": "examples_20.py",
+      "command": [
+        "C:\\Users\\hpisj\\AppData\\Local\\Packages\\OpenAI.Codex_2p2nqsd0c76g0\\LocalCache\\Local\\webcodex-windows\\harness\\.venv\\Scripts\\python.exe",
+        "tests/examples_20.py"
+      ],
+      "exit_code": 0,
+      "seconds": 0.16,
+      "log": "reports/examples_20.py.log"
+    },
+    {
+      "test": "examples_21.py",
+      "command": [
+        "C:\\Users\\hpisj\\AppData\\Local\\Packages\\OpenAI.Codex_2p2nqsd0c76g0\\LocalCache\\Local\\webcodex-windows\\harness\\.venv\\Scripts\\python.exe",
+        "tests/examples_21.py"
+      ],
+      "exit_code": 0,
+      "seconds": 0.17,
+      "log": "reports/examples_21.py.log"
+    },
+    {
+      "test": "examples_22.py",
+      "command": [
+        "C:\\Users\\hpisj\\AppData\\Local\\Packages\\OpenAI.Codex_2p2nqsd0c76g0\\LocalCache\\Local\\webcodex-windows\\harness\\.venv\\Scripts\\python.exe",
+        "tests/examples_22.py"
+      ],
+      "exit_code": 0,
+      "seconds": 0.06,
+      "log": "reports/examples_22.py.log"
+    },
+    {
+      "test": "examples_23.py",
+      "command": [
+        "C:\\Users\\hpisj\\AppData\\Local\\Packages\\OpenAI.Codex_2p2nqsd0c76g0\\LocalCache\\Local\\webcodex-windows\\harness\\.venv\\Scripts\\python.exe",
+        "tests/examples_23.py"
+      ],
+      "exit_code": 0,
+      "seconds": 0.77,
+      "log": "reports/examples_23.py.log"
+    },
+    {
+      "test": "examples_24.py",
+      "command": [
+        "C:\\Users\\hpisj\\AppData\\Local\\Packages\\OpenAI.Codex_2p2nqsd0c76g0\\LocalCache\\Local\\webcodex-windows\\harness\\.venv\\Scripts\\python.exe",
+        "tests/examples_24.py"
+      ],
+      "exit_code": 0,
+      "seconds": 0.08,
+      "log": "reports/examples_24.py.log"
+    },
+    {
+      "test": "examples_25.py",
+      "command": [
+        "C:\\Users\\hpisj\\AppData\\Local\\Packages\\OpenAI.Codex_2p2nqsd0c76g0\\LocalCache\\Local\\webcodex-windows\\harness\\.venv\\Scripts\\python.exe",
+        "tests/examples_25.py"
+      ],
+      "exit_code": 0,
+      "seconds": 0.03,
+      "log": "reports/examples_25.py.log"
+    }
+  ]
+}

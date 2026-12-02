@@ -1,0 +1,8 @@
+Command: node tests/test_code_arena_browser.js index.html
+Exit code: 0
+Seconds: 13.984
+
+STDOUT
+PASS real Chromium: 19 solutions / expanded differential cases, failed feedback, syntax, timeout, cancellation, stale result, edit invalidation, saved draft, blocked-storage snapshot/deep copy, Taipei midnight, synchronous assisted credit, Python import, keyboard, 1280/390/320 overflow, zero page errors
+
+STDERR

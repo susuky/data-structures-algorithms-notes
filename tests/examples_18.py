@@ -2,6 +2,100 @@
 from __future__ import annotations
 
 
+# Curriculum expansion examples: identical to the displayed lesson code.
+def build_lca(parent):
+    n = len(parent)
+    children = [[] for _ in parent]
+    for v in range(1,n):
+        children[parent[v]].append(v)
+    depth, stack = [0]*n, [0]
+    while stack:
+        v = stack.pop()
+        for child in children[v]:
+            depth[child] = depth[v]+1
+            stack.append(child)
+    up = [parent[:]]
+    for _ in range(1,max(1,n.bit_length())):
+        prev = up[-1]
+        up.append([prev[prev[v]] for v in range(n)])
+    def query(a,b):
+        if depth[a] < depth[b]:
+            a,b = b,a
+        gap = depth[a]-depth[b]
+        for k in range(len(up)):
+            if gap & (1 << k):
+                a = up[k][a]
+        if a == b:
+            return a
+        for k in range(len(up)-1,-1,-1):
+            if up[k][a] != up[k][b]:
+                a,b = up[k][a],up[k][b]
+        return parent[a]
+    return query, depth
+
+def build_sparse_min(values):
+    table = [list(values)]
+    size = 2
+    while size <= len(values):
+        half = size//2
+        prev = table[-1]
+        table.append([min(prev[i],prev[i+half])
+                      for i in range(len(values)-size+1)])
+        size *= 2
+    def query(left,right):
+        assert 0 <= left < right <= len(values)
+        k = (right-left).bit_length()-1
+        return min(table[k][left], table[k][right-(1 << k)])
+    return query
+
+def heavy_light(parent):
+    n = len(parent)
+    children = [[] for _ in parent]
+    for v in range(1,n):
+        children[parent[v]].append(v)
+    depth, order = [0]*n, [0]
+    for v in order:
+        for u in children[v]:
+            depth[u] = depth[v]+1
+            order.append(u)
+    size, heavy = [1]*n, [-1]*n
+    for v in reversed(order):
+        for u in children[v]:
+            size[v] += size[u]
+            if heavy[v] == -1 or size[u] > size[heavy[v]]:
+                heavy[v] = u
+    head, pos = [0]*n, [0]*n
+    stack, clock = [(0,0)], 0
+    while stack:
+        v,h = stack.pop()
+        while v != -1:
+            head[v],pos[v] = h,clock
+            clock += 1
+            for u in children[v]:
+                if u != heavy[v]:
+                    stack.append((u,u))
+            v = heavy[v]
+    def segments(a,b):
+        result = []
+        while head[a] != head[b]:
+            if depth[head[a]] < depth[head[b]]:
+                a,b = b,a
+            result.append((pos[head[a]],pos[a]+1))
+            a = parent[head[a]]
+        lo,hi = sorted((pos[a],pos[b]))
+        return result+[(lo,hi+1)]
+    return segments,pos
+
+
+def run_curriculum_examples():
+    lca, depth = build_lca([0,0,0,1,1,2,2])
+    assert lca(3,4) == 1 and lca(3,6) == 0
+    range_min = build_sparse_min([5,2,8,1,7])
+    assert range_min(1,5) == 1
+    segments,pos = heavy_light([0,0,0,1,1,2,2])
+    assert sum(r-l for l,r in segments(3,6)) == 5
+
+
 class SegmentTree:
     def __init__(self, values):
         self.n = len(values)
@@ -239,3 +333,7 @@ if __name__ == '__main__':
         assert compressed_counts(seq) == [sum(v < seq[i] for v in seq[:i]) for i in range(len(seq))]
         checks += 1
     print(f'Chapter 18: {checks} independent range, AVL, and rank checks passed')
+
+
+if __name__ == '__main__':
+    run_curriculum_examples()

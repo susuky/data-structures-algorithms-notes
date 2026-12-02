@@ -1,0 +1,50 @@
+Command: node tests/test_browser.js
+Exit code: 0
+Seconds: 24.609
+
+STDOUT
+PASS Standalone home, chapter and unit inventory
+PASS Unit next, browser Back, whole chapter toggle, skip link
+PASS Bookmark, unit reading progress, reload and bookmark route
+PASS Search result opens its unit; empty result and Escape work
+PASS Theme persistence
+PASS Whole chapter previous and next use chapter identity
+PASS Returning from whole chapter keeps the unit being read
+PASS All 177 direct unit URLs show exactly one unit without desktop overflow
+PASS Print shows every unit and answer, then restores disclosures
+PASS Six gallery selections and chapter experiment directory
+PASS All 14 algorithm views: next, previous, result, reset
+PASS Custom input errors, empty input, playback and route pause
+PASS 390px drawer and all 177 units without document overflow
+PASS 390px dialog focus and six gallery labs without overflow
+PASS No JavaScript: all chapters readable at 390px
+PASS No JavaScript exceptions or external requests
+{
+  "file": "D:\\course-materials\\learn_cs\\data-structures-algorithms-notes\\index.html",
+  "course": "dsa",
+  "verification": "Real Chromium",
+  "passed": 16,
+  "units": 177,
+  "checks": [
+    "Standalone home, chapter and unit inventory",
+    "Unit next, browser Back, whole chapter toggle, skip link",
+    "Bookmark, unit reading progress, reload and bookmark route",
+    "Search result opens its unit; empty result and Escape work",
+    "Theme persistence",
+    "Whole chapter previous and next use chapter identity",
+    "Returning from whole chapter keeps the unit being read",
+    "All 177 direct unit URLs show exactly one unit without desktop overflow",
+    "Print shows every unit and answer, then restores disclosures",
+    "Six gallery selections and chapter experiment directory",
+    "All 14 algorithm views: next, previous, result, reset",
+    "Custom input errors, empty input, playback and route pause",
+    "390px drawer and all 177 units without document overflow",
+    "390px dialog focus and six gallery labs without overflow",
+    "No JavaScript: all chapters readable at 390px",
+    "No JavaScript exceptions or external requests"
+  ],
+  "errors": [],
+  "requests": []
+}
+
+STDERR

@@ -1,0 +1,41 @@
+Command: node tests/test_exploration_browser.js
+Exit code: 0
+Seconds: 8.291
+
+STDOUT
+PASS Home mounts one studio with six keyboard tabs
+PASS Both sorting tracks sort edited signed values and retain duplicate identities
+PASS Invalid sort input is recoverable without replacing the trace
+PASS Array values reorder with keyboard and actual pointer dragging
+PASS Weighted map compares true BFS and Dijkstra outcomes; editing changes costs
+PASS Map supports disconnected endpoints and keyboard cell editing
+PASS Search shows first duplicate, missing-value insertion and clickable targets
+PASS Heap operations update both tree and array, including empty heap
+PASS BST / AVL tab compares height and performs rotations
+PASS Hash table tab switches chaining and linear probing with tombstones
+PASS Tab arrow keys and route navigation pause playback
+PASS All modes fit 390px and 320px in light and dark themes
+PASS No JavaScript errors or external requests
+{
+  "verification": "Real Chromium direct interaction",
+  "checks": [
+    "Home mounts one studio with six keyboard tabs",
+    "Both sorting tracks sort edited signed values and retain duplicate identities",
+    "Invalid sort input is recoverable without replacing the trace",
+    "Array values reorder with keyboard and actual pointer dragging",
+    "Weighted map compares true BFS and Dijkstra outcomes; editing changes costs",
+    "Map supports disconnected endpoints and keyboard cell editing",
+    "Search shows first duplicate, missing-value insertion and clickable targets",
+    "Heap operations update both tree and array, including empty heap",
+    "BST / AVL tab compares height and performs rotations",
+    "Hash table tab switches chaining and linear probing with tombstones",
+    "Tab arrow keys and route navigation pause playback",
+    "All modes fit 390px and 320px in light and dark themes",
+    "No JavaScript errors or external requests"
+  ],
+  "failures": [],
+  "errors": [],
+  "requests": []
+}
+
+STDERR

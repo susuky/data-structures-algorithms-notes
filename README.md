@@ -1,59 +1,86 @@
 # 資料結構與演算法
 
-[線上閱讀](https://susuky.github.io/data-structures-algorithms-notes/) · [73 類索引](index.html#topic-categories) · [單檔 HTML](index.html) · [原始碼 ZIP](data-structures-algorithms-source.zip)
+[先前升級紀錄 · 2026-12-02](docs/product-upgrade-2026-12-02.md)
 
-**25 章、163 個閱讀單元、73 類、74 種逐步模型，外加 6 個可以直接動手改資料的工作台實驗。** 從最基礎的陣列、雙指標一路寫到平衡樹、進階圖論、水塘取樣、SQL 跟多執行緒。這份筆記的寫法是「先拿一組具體輸入跑跑看，再回頭拆解背後的理由」——像是 KMP 比對失敗時，剛比過的前綴怎麼直接接續；線段樹改了一個葉節點，沿路哪些區間會跟著重算；圖上的 low-link 又是在哪一步被拉低。每個單元都把關鍵圖解、複雜度拆解和可執行的 Python 實作放在同一頁，練習題的解答則收在摺疊區裡，方便你先自己想過再展開對答案。
+[線上閱讀](https://susuky.github.io/data-structures-algorithms-notes/) · [學習路徑](index.html#learning-path) · [實作評測](index.html#engineering-workshop) · [73 類索引](index.html#topic-categories) · [單檔 HTML](index.html) · [原始碼 ZIP](data-structures-algorithms-source.zip)
 
-## 每天練一組，隔天再驗證
+**25 章、177 個閱讀單元、190 道應用評量、39 道 Python／JavaScript 實作題。** 每個閱讀單元都有對應的自動評量；圖解包含 74 種逐步模型、6 個探索工作台，以及 14 個進階互動實驗。從陣列、雜湊與搜尋，學到字串索引、圖論、效能分析，再把演算法用進 RAG、推論排程與重試去重。
 
-從首頁按「開始訓練」，或由側欄開啟「今天的訓練」。可選 5、15、30 分鐘及完整課程／AI 工程；先做八題能力診斷也可以。系統會優先安排到期複習，並穿插弱章節的新題；也可重練錯題。作答後提供推導與對應教材連結。
+下載 `index.html` 後直接開啟，就能離線閱讀、操作模型、寫程式並執行 Python 或 JavaScript。Python 使用隨教材封裝的正式 Pyodide 執行環境與標準函式庫。
 
-選項會在新的一組練習中洗牌；答案、把握程度、提示使用情況與中斷位置都會保留。答錯或使用提示後，10 分鐘再練；獨立答對後，依 1、3、7、14、30、60 天安排後續複習。同一天反覆答同一題不會跳過複習階段。「間隔複習通過」需要首次答對後，再完成兩次到期的無提示作答。
+## 從一節開始，學完就驗證
 
-閱讀單元底部可以練本章、回到正在進行的練習，或寫下自己的推導與反例。「我的進展」會呈現各章作答、到期複習與工程挑戰成果，也可匯出包含草稿、筆記、書籤的 JSON 備份，以及 Markdown 學習成果。
+首頁的「開始訓練」會依 5、15、30 分鐘安排到期複習與新題，也可先做八題能力診斷。作答後會看到推導、錯因與對應教材連結。閱讀頁底部的「練習這一節」只選目前單元的題目。
 
-### 實作評測
+[學習路徑](index.html#learning-path) 分成「寫對邊界」「選對結構與搜尋」「推導並驗證」「規模與進階模型」「把演算法接進服務」五段。每章列出前置知識、閱讀進度與獨立答對的題數；可以直接讀單元、練一章，或進入最後的跨課程專題。
 
-50 道應用題涵蓋 25 章；16 個實作挑戰共有 128 個測試案例，從二分搜尋、BFS、DP，延伸到 LRU、精確滑窗限流、推薦配額、數值穩定 Softmax、向量 Top-K 與 Token 排程。
+「標記讀完」保存目前單元的閱讀進度。能力進度依獨立作答與到期重答累積。答錯或使用提示後，10 分鐘再練；提早答對會保留原定複習時間。獨立通過後，依 1、3、7、14、30、60 天安排複習；首次答對後再完成兩次到期的無提示作答，會計入「間隔複習通過」。
 
-在瀏覽器寫 JavaScript 後執行測試，會得到輸入、預期、實際輸出與失敗原因。程式在獨立 Worker 執行，超過兩秒可以中止；語法錯誤與例外也會顯示。改寫程式後要重新評測，草稿會自動保存。
+切換練習時，未完成的答案、選項順序、把握程度與草稿會保存在「尚未完成的練習」。同一瀏覽器的分頁會同步訓練進度，閱讀筆記也會自動保存。
 
-想用 Python，可下載單題練習檔；執行後把結果 JSON 匯回網頁，實作成績會更新到「我的進展」，與練習紀錄一起查看。需要每個案例的兩秒執行限制時，使用 [Python 評測工具](practice/README.md)。參考解法後的完成會標示為有提示；隔天從起始碼重做，可重新驗證獨立完成。
+每天會推薦一個對應的工程挑戰：接續未通過的解法、練剛學過的章節、完成延伸題，或隔一週重新實作。學習路徑的每章都有直接開啟實作的入口。
 
+## 直接寫 Python 或 JavaScript
 
-## 打開就能動手玩
+[實作評測](index.html#engineering-workshop) 有 39 題，涵蓋二分搜尋、BFS、DP、LRU、精確滑窗限流、Softmax、向量 Top-K、Token 排程與工程整合。兩語言使用同一組 **1,014 個基礎、差分、反例及規模案例**，各自保存草稿。25 章每章都有可執行的實作，包含 KMP、Lazy Segment Tree、Fenwick Tree、平行邊下的橋、最大流、FFT、後綴自動機、水塘取樣與穩定排序。
 
-首頁上方的工作台有六個分頁，不用寫程式就能直接拖曳、改輸入、看每一步怎麼變：
+選擇語言後，按「執行評測」或 Ctrl／⌘ + Enter。每個失敗案例都有輸入、預期值、實際值或錯誤訊息。程式在獨立 Worker 執行，可以停止；修改程式或切題會取消前一次評測。Python 的 Tab 插入四個空白，JavaScript 插入兩個。手機可用固定的「題目／程式／結果」按鈕移動。
 
-| 實驗 | 可以怎麼操作 | 重點觀察什麼 |
-|---|---|---|
-| 排序 | 直接拖曳數列換位，或輸入自己的數字；左右兩欄各選插入、選擇或氣泡排序 | 比較與交換次數差多少，還有相等數值的先後順序有沒有跑掉 |
-| 最短路徑 | 自己畫牆壁、高費用地形，或直接拖改起點跟終點 | BFS 只看步數，Dijkstra 會算總花費，兩條路何時會分開走 |
-| 二分搜尋 | 輸入目標值或直接點數列裡的數字，切換重複值跟越界範例 | 候選區間 `[L, R)` 怎麼對半縮、重複值怎麼停在第一筆 |
-| 最小堆 | 插入數字或取出最小值 | 樹狀圖跟底層陣列怎麼同步更新，上浮與下沉做了幾次交換 |
-| BST / AVL | 用同一組數字切換普通 BST 與 AVL，並直接插入、搜尋或刪除 | 遞增輸入怎麼把普通 BST 拖成一條長鏈，AVL 又是怎麼靠旋轉把樹高壓回來 |
-| 雜湊表 | 輸入鍵值放入、查詢或刪除，切換鏈結法、線性探測與桶數（7 格／11 格） | 同餘碰撞時鏈長怎麼變、線性探測怎麼聚成一團，以及刪除標記（✕）為什麼不能省 |
+二分搜尋、前綴和與單調佇列另有 **12 個操作量探測案例**。可以調整規模 `n`，查看元素讀取量如何成長。線性掃描即使輸出正確，超過二分搜尋的讀取預算時，也會指出操作量尚未達標；通過功能與操作量檢查才會取得該題的通過紀錄。「自訂輸入與規模」也能用自己的 JSON 參數試跑。
 
-[互動實驗](index.html#algorithm-labs) 下面還留著 6 個經典題型的逐步推演，跟各章對應單元的連結。讀正文時，點單元旁的「互動」或「操作圖解」就會直接跳到那一段的模型。
+Python 標準函式庫可直接使用，例如 `collections`、`math`、`bisect`。也可從「下載 Python 練習與結果」取得練習檔，在本機 Python 執行後匯入 JSON 評測結果；下載區會顯示該題的執行命令。
 
-## 怎麼讀比較順
+完整原始碼另附 [Python 離線練習包](practice/README.md)：39 題模板、1,014 個案例與 12 個操作量檢查。使用本機 Python 完成評測後，可將結果回匯教材保存。
 
-這整份教材已經把 HTML、CSS、JavaScript、SVG 圖表和所有程式碼包進單一檔案 `index.html` 裡，直接用瀏覽器打開就能看，斷網也不受影響。
+提示逐步展開；「換個條件再練」能開啟另一題並保留目前草稿。提示與參考解法會留下協助紀錄，個人進展會區分獨立通過與有提示完成。JavaScript 與 Python 各自保留草稿，重新整理或切換語言後可以接著寫。
 
-- **從題型找單元**：打開 [73 類索引](index.html#topic-categories)（`#topic-categories`），直接打中文或英文名稱（例如「線段樹」、「Segment Tree」或「sampling」），也可以搭配群組下拉選單一起篩選。
-- **專心讀一節，或一口氣看整章**：頂部可以切換「單元／全章」，側欄選小節，每節底部也有上一節跟下一節的連結。
-- **邊看邊猜下一步**：每一個逐步播放器都支援改範例、展開「調整輸入」自己填測資，也能用「上一步／下一步」、播放調速、拖曳時間軸，或按鍵盤的 `←` / `→` 方向鍵一步步推進。如果你想練反應，打開「先猜」按鈕就能先遮住文字說明，想完再點開對答案；切換頁面時播放會自動暫停。
-- **查某個關鍵字或函式**：按 `/` 或點右上角搜尋，中英文名稱、正文跟程式碼都能找，點結果會直接開到那一節並展開對應摺疊區。
-- **進度留在自己瀏覽器裡**：書籤、章節完成打勾、深淺主題跟上次讀到的位置都會存在本機瀏覽器。
-- **手機與列印**：手機上從左側目錄抽屜切章節，太寬的表格跟圖表都可以左右滑；按列印會自動展開全書跟所有練習解答；就算瀏覽器關掉 JavaScript，正文、靜態圖跟程式碼依然能完整閱讀。
+### 三個跨課程專題
 
-把本資料夾與 `system-design-notes` 並排放在同一上層資料夾，就能從目錄或桌面頂列切換教材。
+學習路徑會依完整課程／AI 工程及閱讀進度更新推薦，專題會列出先備單元。完成演算法實作後，可以接到系統設計教材驗證容量、契約與故障行為。
+
+| 實作評測 | 對應設計工作室 |
+|---|---|
+| [RAG ACL、版本與刪除](index.html?challenge=code-rag-consistency#engineering-workshop) | [具權限的企業檢索](../system-design-notes/index.html?scenario=rag#engineering-workshop) |
+| [Token 批次、Admission 與 Deadline](index.html?challenge=code-admission-control#engineering-workshop) | [多租戶 LLM 推論](../system-design-notes/index.html?scenario=llm#engineering-workshop) |
+| [Retry 去重與租戶 Quota](index.html?challenge=code-retry-ledger#engineering-workshop) | [訂單與扣款](../system-design-notes/index.html?scenario=orders#engineering-workshop) |
+
+「我的進展」保留首次獨立通過、一週後再次通過與延伸題成果。嘗試另一種解法失敗時，前次成果會保留，最新未通過的案例也會列出。Markdown 學習成果包含實作程式與這些完成日期。
+
+## 帶走進度，在另一台裝置接著學
+
+「我的進展」可匯出 JSON 備份與 Markdown 學習成果。JSON 包含作答、閱讀、筆記、書籤、未完成練習，以及 JavaScript／Python 草稿與實作紀錄。匯入時可選「合併兩份進度」，保留兩台裝置的學習紀錄；選「匯入這份進度」則完整取代目前資料。
+
+支援檔案選擇器的瀏覽器還會顯示「建立同步檔」「選擇同步檔」「同步進度」。可以把同步檔放進常用的雲端資料夾，另一台裝置選擇同一份檔案後再同步。讀寫期間的新修改會保留，畫面會提示本次已同步，或有新修改需要再按一次。
+
+## 六個探索工作台
+
+從側欄「課程地圖」或「互動實驗」進入[探索工作台](index.html#algorithm-labs)，直接改資料、預測下一步，再比較狀態與操作量。
+
+| 工作台 | 可以操作什麼 |
+|---|---|
+| 排序與陣列 | 編輯正負數與重複值，用滑鼠或鍵盤重排，同步比較兩種排序 |
+| 加權地圖 | 改地形成本、起點與終點，比較 BFS 與 Dijkstra，觀察斷路結果 |
+| 二分搜尋 | 改排序資料與目標，觀察第一個重複值、找不到時的插入位置 |
+| 堆積 | 逐次插入與取出，同時查看樹形和陣列，試到空堆積 |
+| BST／AVL | 插入節點、比較樹高，逐步查看旋轉如何維持平衡 |
+| 雜湊碰撞 | 切換 chaining 與 linear probing，觀察碰撞、刪除與 tombstone |
+
+工作台支援播放、暫停、逐步與鍵盤操作。切換單元會暫停播放；390px 與 320px 手機可操作全部六種模式。
+
+## 閱讀與查找
+
+- **單元／全章**：預設一次讀一節；要對照整章表格與脈絡時切到「全章」。
+- **搜尋與分類**：按 `/` 搜尋正文、程式和練習；[73 類索引](index.html#topic-categories) 可依中英文名稱或群組查找，直接開啟對應單元與模型。
+- **閱讀紀錄**：逐單元完成、筆記、書籤、主題與上次位置保留在目前瀏覽器；不同分頁的閱讀與書籤修改會合併。
+- **手機與列印**：手機從目錄切換單元；列印會展開全書與練習推導。停用 JavaScript 時仍可閱讀正文與靜態圖。
+
+將 `data-structures-algorithms-notes` 與 `system-design-notes` 並排放在同一上層資料夾，即可切換教材與跨課程專題。
 
 ## 25 章
 
 | 章 | 主題 | 主要內容 | 單元數 |
 |---|---|---|---|
-| [01](index.html#chapter-01) | 學習與分析 | Big O、遞迴與 Python 的真實成本 | 7 |
+| [01](index.html#chapter-01) | 學習與分析 | Big O、遞迴與 Python 的真實成本 | 8 |
 | [02](index.html#chapter-02) | 陣列與字串 | 雙指標、滑動視窗與前綴和 | 8 |
 | [03](index.html#chapter-03) | 雜湊 | 存在性、計數與前綴狀態 | 10 |
 | [04](index.html#chapter-04) | 鏈結串列 | 快慢指標、反轉與指標不變量 | 7 |
@@ -63,15 +90,15 @@
 | [08](index.html#chapter-08) | 貪婪 | 交換論證、排序與反例 | 9 |
 | [09](index.html#chapter-09) | 二分搜尋 | 邊界、答案空間與單調判定 | 10 |
 | [10](index.html#chapter-10) | 回溯 | 生成、剪枝與狀態復原 | 8 |
-| [11](index.html#chapter-11) | 動態規劃 | 狀態、轉移、記憶化與填表 | 10 |
-| [12](index.html#chapter-12) | 面試工具箱 | 解題流程、模板與原創模擬題 | 9 |
+| [11](index.html#chapter-11) | 動態規劃 | 狀態、轉移、記憶化與填表 | 12 |
+| [12](index.html#chapter-12) | 面試工具箱 | 解題流程、模板與原創模擬題 | 11 |
 | [13](index.html#chapter-13) | 進階補給 | 差分、Trie、Union-Find 與最短路徑 | 10 |
 | [14](index.html#chapter-14) | 排序與選擇 | 穩定排序、分治、計數、桶與第 k 小 | 7 |
-| [15](index.html#chapter-15) | 數學與組合 | 因數、質數、計數與組合數 | 4 |
-| [16](index.html#chapter-16) | 字串比對與索引 | KMP、雜湊、滾動雜湊與後綴陣列 | 4 |
+| [15](index.html#chapter-15) | 數學與組合 | 因數、質數、計數與組合數 | 5 |
+| [16](index.html#chapter-16) | 字串比對與索引 | KMP、雜湊、滾動雜湊與後綴陣列 | 6 |
 | [17](index.html#chapter-17) | 機率與取樣 | 洗牌、期望值、水塘與拒絕取樣 | 4 |
-| [18](index.html#chapter-18) | 區間與有序集合 | 線段樹、Fenwick Tree 與平衡搜尋樹 | 4 |
-| [19](index.html#chapter-19) | 圖的連通與路徑 | 生成樹、Euler、SCC、雙連通與最短路 | 6 |
+| [18](index.html#chapter-18) | 區間與有序集合 | 線段樹、Fenwick Tree 與平衡搜尋樹 | 7 |
+| [19](index.html#chapter-19) | 圖的連通與路徑 | 生成樹、Euler、SCC、雙連通與最短路 | 9 |
 | [20](index.html#chapter-20) | 幾何與掃描線 | 方向、凸包與事件順序 | 3 |
 | [21](index.html#chapter-21) | 設計與串流 | LRU、雙向串列、迭代器與中位數 | 4 |
 | [22](index.html#chapter-22) | 遊戲與不變量 | 取石子、Minimax 與奇偶推理 | 3 |
@@ -239,6 +266,19 @@ Python 範例使用 3.10 以上版本。第 23 章另附 SQL 與 Shell 範例；
 | Enumeration | 列舉 | [24](index.html#c24-enumeration) |
 | Meet in the Middle | 折半搜尋 | [24](index.html#c24-meet-in-middle) |
 
+## 14 個進階互動實驗
+
+每個實驗都能改輸入、先預測答案、逐步觀察狀態，再比對結果。對應單元附 Python 實作、邊界情況與原始來源。
+
+| 範圍 | 實驗與單元 |
+|---|---|
+| 效能與測試 | [搜尋工作量與快取區域性](index.html#c01-profile-cache)、[用反例找邊界錯誤](index.html#c12-property-tests) |
+| 複雜度與 DP | [精確頂點覆蓋與 NP-complete](index.html#c12-hardness)、[Digit DP](index.html#c11-digit-dp)、[Convex Hull Trick](index.html#c11-convex-hull-trick) |
+| 多項式 | [FFT 卷積](index.html#c15-fft) |
+| 字串索引 | [Aho–Corasick 多模式比對](index.html#c16-multi-pattern)、[Suffix Automaton](index.html#c16-suffix-automaton) |
+| 樹與區間查詢 | [LCA／Binary Lifting](index.html#c18-tree-queries)、[Sparse Table](index.html#c18-sparse-table)、[Heavy-Light Decomposition](index.html#c18-heavy-light) |
+| 圖的路徑與流量 | [A*](index.html#c19-a-star)、[Floyd–Warshall](index.html#c19-all-pairs)、[Max-flow／Min-cut](index.html#c19-flow-cut) |
+
 ## 74 種互動模型
 
 74 種按模型識別碼計算。原有 14 種包含雙指標、BFS、二分搜尋、回溯與動態規劃；五組模型共 60 種，共用一套逐步播放器。
@@ -256,52 +296,69 @@ Python 範例使用 3.10 以上版本。第 23 章另附 SQL 與 Shell 範例；
 
 ## 原始檔與建置
 
-在專案資料夾執行：
+建置使用 **Python 3.10 以上**與標準函式庫；模型與介面測試使用 **Node.js 22 以上**。在完整原始碼資料夾執行：
 
 ```sh
 python build.py
 ```
 
-建置只使用 Python 標準函式庫，產生可獨立開啟的 `index.html`。修改 `chapters/` 或 `source/` 後重新建置。
+建置會讀取 `tools/embed_python_runtime.py` 及 `vendor/pyodide/` 中固定版本的五個核心檔，把 Python runtime 壓縮後嵌入 `index.html`。這些檔案已包含在原始碼與 ZIP，建置不需要下載 runtime；產生的單檔 HTML 可直接離線執行兩種語言。Pyodide／Python 授權文字與來源說明一併保留在 vendor 目錄。
 
 | 路徑 | 用途 |
 |---|---|
-| `chapters/01.html`–`25.html` | 正文、圖解、程式、練習與互動入口 |
-| `source/shell.html` | 閱讀介面 |
-| `source/reader.js`、`reader.css` | 單元／全章切換、逐節導覽、響應式版面 |
-| `source/app.js`、`styles.css` | 全文搜尋、儲存、主題、列印與基礎樣式 |
-| `source/categories-*.json`、`category-order.json` | 73 類的中英文名稱、群組、單元、模型與排列 |
-| `source/category-ui.js` | 中英文分類篩選、群組篩選與直達互動的入口 |
-| `source/labs.js`、`labs-interactive.css` | 原有 14 種互動模型與操作介面 |
-| `source/models-*.js` | 五組新模型的輸入、案例與逐步狀態 |
-| `source/topic-labs.js`、`topic-labs.css` | 60 種新模型共用的圖、表、輸入與播放控制 |
-| `source/exploration-studio.js`、`exploration-studio.css` | 六種工作台實驗（排序、最短路徑、二分搜尋、最小堆、BST/AVL、雜湊表）的模型與介面 |
+| `chapters/01.html`–`25.html` | 177 個單元的正文、圖解、程式、練習與互動入口 |
+| `source/shell.html`、`reader.js`、`reader.css` | 閱讀、逐單元進度與響應式版面 |
+| `source/app.js`、`styles.css` | 搜尋、書籤、儲存、主題與列印 |
+| `source/practice-data.js`、`training-core.js`、`training-ui.js` | 190 題、評分、間隔複習與練習流程 |
+| `source/learning-path.js`、`progress-transfer.js`、`course-sync.js` | 前置知識、跨課程專題與進度合併／同步檔 |
+| `source/code-arena.js`、`arena-evaluation.js`、`arena-projects.js` | 39 題實作、差分案例、操作量評量與整合專題 |
+| `source/arena-python.js`、`tools/embed_python_runtime.py`、`vendor/pyodide/` | Python Worker、原生 Python 評測與離線封裝 |
+| `source/categories-*.json`、`category-order.json`、`category-ui.js` | 73 類索引與對應單元、模型 |
+| `source/labs.js`、`models-*.js`、`topic-labs.js` | 74 種逐步模型與播放器 |
+| `source/exploration-studio.js`、`exploration-studio.css` | 六個探索工作台 |
+| `source/curriculum-labs.js`、`curriculum-labs.css` | 14 個進階互動實驗 |
 | `build.py` | 組合單檔教材、程式上色、檢查錨點與內部連結 |
 | `tests/examples_01.py`–`examples_25.py` | 與正文同步的 Python 實作及驗證 |
 
-分類資料分為 `categories-core.json`、`categories-algorithms.json`、`categories-structures.json`、`categories-applied.json`。新增類別時，同時填入單元與模型識別碼；建置及分類測試會核對入口。
+修改 `chapters/`、`source/` 或 runtime 封裝程式後重新建置。新增題型或類別時，同時填入正確的單元與模型識別碼；內容與分類測試會核對入口。
 
 ## 驗證
 
-### 建置、正文與模型
+### 建置、正文、評量與模型
 
 ```sh
 python build.py
+node practice/generate.js
 python tests/test_build.py
 python tests/test_category_coverage.py
+python tests/test_curriculum_expansion.py
+python tests/test_python_judge.py
 node tests/test_labs.js
 node tests/test_extended_labs.js
 node tests/test_models_core.js
 node tests/test_models_algorithms.js
 node tests/test_models_structures.js
 node tests/test_models_applied.js
+node tests/test_models_ai.js
 node tests/test_exploration_studio.js
+node tests/test_curriculum_expansion.js
+node tests/test_training.js
+node tests/test_learning_coach.js
+node tests/test_progress_transfer.js
+node tests/test_code_arena.js
+node tests/test_arena_polyglot.js
+node tests/test_arena_depth.js
+node tests/test_practice_package.js
 node tests/test_dom.mjs
 ```
 
-`test_build.py` 檢查章節、錨點、Python 語法，並將正文函式及 class 與範例檔逐一比對。`test_category_coverage.py` 核對 73 類、單元與互動入口。模型測試以獨立基準、小規模窮舉及不變量檢查結果和中間狀態。
+`test_practice_package.js` 會逐題執行離線 Python 參考解，核對完整案例與操作量檢查，再把報告交給教材目前的匯入器讀取。CI 會在測試與封裝前重新產生練習包。
 
-25 組 Python 範例可各自執行，例如 `python tests/examples_19.py`。PowerShell 可一次執行全部：
+`test_arena_depth.js` 會拒絕 20 種已知錯解，並枚舉小型水塘取樣的隨機路徑，核對各子集機率。`test_learning_coach.js` 與瀏覽器測試核對每日選題、各章實作入口、跨裝置還原及歷史能力成果。
+
+`test_build.py` 核對章節、錨點、Python 語法與正文範例；兩支 curriculum 測試檢查每個單元的題目、來源與新增演算法，並用窮舉或獨立實作對照。`test_arena_polyglot.js` 會執行 JavaScript／原生 Python reference，檢查 1,014 個案例與 12 個操作量探測，並確認線性搜尋、平方視窗與平方區間列舉會被拒絕。
+
+25 組正文範例可各自執行，例如 `python tests/examples_19.py`。PowerShell 一次執行全部：
 
 ```powershell
 Get-ChildItem tests/examples_*.py | ForEach-Object { python $_.FullName }
@@ -309,27 +366,38 @@ Get-ChildItem tests/examples_*.py | ForEach-Object { python $_.FullName }
 
 ### 真實瀏覽器
 
-三支腳本直接用 Chromium 開啟本機 HTML：
-
-| 測試 | 範圍 |
-|---|---|
-| `tests/test_browser.js` | 全部 163 個單元的桌面與手機版面、單元／全章切換、搜尋、書籤、原有 14 種模型、列印及停用 JavaScript |
-| `tests/test_topic_browser.js` | 73 類連結與直達實驗入口、中英文與群組篩選、60 種新模型的案例和步驟、自訂輸入、錯誤提示、播放與切頁暫停、手機溢位與鍵盤操作 |
-| `tests/test_exploration_browser.js` | 六種工作台的拖曳、鍵盤、改圖、搜尋邊界、堆、BST/AVL 旋轉、雜湊碰撞、路由暫停，以及 390／320px 淺色與深色版面 |
-
-使用 [Playwright Library](https://playwright.dev/docs/library)。以下把測試套件放到自己指定的工具資料夾；已有 Playwright 環境時，把 `NODE_PATH` 指向該環境的 `node_modules` 即可。Chrome 路徑依實際安裝位置調整。
+使用 [Playwright Library](https://playwright.dev/docs/library)。Windows 可沿用已安裝的 Chrome，將套件放到獨立的工具資料夾：
 
 ```powershell
 $testTools = Join-Path $env:LOCALAPPDATA "learn-cs-test-tools"
-npm install --prefix $testTools playwright
+npm.cmd install --prefix $testTools --no-package-lock --no-audit --no-fund playwright@1.65.1
 $env:NODE_PATH = Join-Path $testTools "node_modules"
 $env:CHROMIUM_PATH = "C:\Program Files\Google\Chrome\Application\chrome.exe"
 node tests/test_browser.js
 node tests/test_topic_browser.js
 node tests/test_exploration_browser.js
+node tests/test_curriculum_browser.js
+node tests/test_training_browser.js
+node tests/test_learning_coach_browser.js
+node tests/test_training_storage_browser.js
+node tests/test_code_arena_browser.js index.html
+node tests/test_arena_polyglot_browser.js index.html
+node tests/test_learning_experience.js
+node tests/test_course_sync_browser.js
 ```
 
-設定 `COURSE_SCREENSHOTS` 可另存瀏覽器檢查畫面。
+| 測試 | 範圍 |
+|---|---|
+| `test_browser.js`、`test_topic_browser.js` | 177 個單元、73 類入口、逐步模型、搜尋、書籤、閱讀切換、列印與停用 JavaScript |
+| `test_exploration_browser.js`、`test_curriculum_browser.js` | 六個探索工作台與 14 個進階實驗的自訂輸入、結果、預測、鍵盤與手機操作 |
+| `test_training_browser.js`、`test_training_storage_browser.js` | 選題、複習、暫停續答、多分頁及儲存失敗 |
+| `test_code_arena_browser.js`、`test_arena_polyglot_browser.js` | 39 題雙語執行、錯誤、逾時、取消、操作量、草稿、自訂輸入與 1280／390／320px 版面 |
+| `test_learning_experience.js` | 初次學習動線、前置知識、逐單元完成、匯入合併與手機導覽 |
+| `test_course_sync_browser.js` | 等待讀檔或寫檔時修改草稿，以及持續修改時的保留與同步提示 |
+
+`test_arena_polyglot_browser.js` 不帶參數時，會另建 `file://` 離線測試頁；帶 `index.html` 時驗證建置後的完整教材。設定 `COURSE_SCREENSHOTS` 可保存支援該選項的測試截圖，學習動線測試會另外保存到 `docs/review/upgrade-20261202/`。
+
+GitHub Actions 會依序建置、執行以上核心與瀏覽器回歸，再封裝原始碼。ZIP 包含 `tools/` 與 `vendor/`，可以重新建置含 Python runtime 的教材；原有流程會更新生成的 HTML 與原始碼 ZIP。
 
 ## 參考
 

@@ -78,4 +78,44 @@
 <div class="check-yourself"><p>用一列算 C(4,2)，若 j 從左往右更新，會借到哪一列的資料？</p><details><summary>看推理</summary><p>row[j−1] 已被當輪改過，等於借到第 4 列的新值。由右往左才會同時使用上一列的兩個來源，得到正確的 6。</p></details></div>
 <p class="unit-sources">延伸閱讀：<a href="https://docs.python.org/3/library/math.html#math.comb" target="_blank" rel="noopener">Python．math.comb 與 math.perm</a> · <a href="https://courses.csail.mit.edu/6.042/spring18/mcs.pdf" target="_blank" rel="noopener">MIT．Mathematics for Computer Science</a></p>
 </section>
+
+<section class="lesson-unit" data-lesson="c15-fft">
+<h3 id="c15-fft">用 FFT 把大量配對加總變成卷積</h3>
+<p class="lesson-question">兩批訂單各按價格計數，要知道兩批各取一筆時，總價格為s的配對有幾種。答案是c[s]=Σa[i]b[s−i]，也就是離散卷積。</p>
+<p>先備：<a href="#c14-divide-conquer">分治</a>、<a href="#c15-combinatorics">計數</a>。把a與b當成多項式係數，乘積的xˢ係數正好把所有i+j=s的乘積相加。直接兩層迴圈要O(nm)；FFT把係數轉成多個點的函式值，逐點相乘後再逆轉，長度N時花O(N log N)。</p>
+<p>例如[1,2]與[3,4]代表(1+2x)(3+4x)，結果[3,10,8]。中間的10來自1×4+2×3。N至少要大於等於n+m−1，並補到2的次方；若補零不夠，尾端會繞回前端，算成循環卷積。</p>
+<p>FFT用複數單位根分離偶數與奇數係數。下方教學實作用遞迴切片，額外暫存會多一些；正式大量運算通常採原地迭代。浮點結果四捨五入適合係數與長度較小的整數例子。需要大整數精確係數時，可使用具備合適模數與原根的NTT，再依數值上界選重建方式。</p>
+<div class="curriculum-lab" data-curriculum-lab="fft"></div>
+<pre><code class="language-python">from cmath import exp, pi
+
+def fft(values, inverse=False):
+    n = len(values)
+    if n == 1:
+        return values[:]
+    even, odd = fft(values[::2], inverse), fft(values[1::2], inverse)
+    sign = 1 if inverse else -1
+    root, factor = exp(sign * 2j * pi / n), 1
+    result = [0j] * n
+    for k in range(n // 2):
+        part = factor * odd[k]
+        result[k] = even[k] + part
+        result[k+n//2] = even[k] - part
+        factor *= root
+    return result
+
+def convolution(a, b):
+    if not a or not b:
+        return []
+    size = 1
+    while size &lt; len(a)+len(b)-1:
+        size *= 2
+    fa = fft(list(a)+[0]*(size-len(a)))
+    fb = fft(list(b)+[0]*(size-len(b)))
+    values = fft([x*y for x,y in zip(fa,fb)], True)
+    return [round(v.real/size) for v in values[:len(a)+len(b)-1]]
+
+assert convolution([1,2], [3,4]) == [3,10,8]</code></pre>
+<div class="check-yourself"><p>兩個長度5的係數陣列相乘，線性卷積長度是多少？2次方FFT至少要用多長？</p><details><summary>看推理</summary><p>結果長度5+5−1=9，FFT至少補到16。補到8會讓最高次係數繞回前端。</p></details></div>
+<p class="unit-sources">延伸閱讀：<a href="https://ocw.mit.edu/courses/6-046j-design-and-analysis-of-algorithms-spring-2015/pages/lecture-notes/" target="_blank" rel="noopener">MIT 6.046J：FFT 講義</a></p>
+</section>
 </article>

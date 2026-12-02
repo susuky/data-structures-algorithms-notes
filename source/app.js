@@ -3,20 +3,52 @@
   const $ = id => document.getElementById(id);
   const meta = JSON.parse($('course-meta').textContent);
   const validChapters = new Set(meta.map(ch => ch.id));
+  const validUnits = new Set(meta.flatMap(ch => ch.topics.map(t => t.id)));
+  let currentUnit = null;
   const storageKey = 'dsa-course-state-v1';
   const systemDark = window.matchMedia('(prefers-color-scheme: dark)');
   let current = null, toastTimer, storageAvailable = true;
-  let state = {theme: 'system', bookmarks: [], completed: [], last: null};
+  let state = {theme: 'system', bookmarks: [], completed: [], unitRead: {}, bookmarkEdits: {}, lastAt: 0, last: null};
   try {
     const saved = JSON.parse(localStorage.getItem(storageKey) || 'null');
     if (saved && typeof saved === 'object') {
       if (['system', 'light', 'dark'].includes(saved.theme)) state.theme = saved.theme;
       for (const key of ['bookmarks', 'completed']) if (Array.isArray(saved[key])) state[key] = [...new Set(saved[key].filter(id => validChapters.has(id)))];
+      state.lastAt = Number(saved.lastAt) || 0;
+      for (const [id, value] of Object.entries(saved.unitRead || {})) {
+        if (validUnits.has(id) && value && typeof value.done === 'boolean' && Number.isFinite(value.when)) state.unitRead[id] = {done: value.done, when: value.when};
+      }
+      if (!saved.unitRead) for (const chapter of meta.filter(ch => state.completed.includes(ch.id))) {
+        for (const unit of chapter.topics) state.unitRead[unit.id] = {done: true, when: 0};
+      }
+      for (const [id, value] of Object.entries(saved.bookmarkEdits || {})) {
+        if (validChapters.has(id) && value && typeof value.saved === 'boolean' && Number.isFinite(value.when)) state.bookmarkEdits[id] = value;
+      }
       if (typeof saved.last === 'string' && document.getElementById(saved.last)?.closest('article')) state.last = saved.last;
     }
   } catch (_) { storageAvailable = false; }
+  function mergeReader(saved) {
+    if (saved && typeof saved === 'object') {
+      const incoming = {
+        ...saved,
+        bookmarks: (Array.isArray(saved.bookmarks) ? saved.bookmarks : []).filter(id => validChapters.has(id)),
+        unitRead: Object.fromEntries(Object.entries(saved.unitRead || {}).filter(([id, value]) => validUnits.has(id) && value && typeof value.done === 'boolean' && Number.isFinite(value.when))),
+        bookmarkEdits: Object.fromEntries(Object.entries(saved.bookmarkEdits || {}).filter(([id, value]) => validChapters.has(id) && value && typeof value.saved === 'boolean' && Number.isFinite(value.when))),
+        progress: Object.fromEntries(Object.entries(saved.progress || {}).filter(([id, value]) => validChapters.has(id) && typeof value === 'number' && Number.isFinite(value)).map(([id, value]) => [id, Math.max(0, Math.min(100, value))]))
+      };
+      if (typeof incoming.last !== 'string' || !$(incoming.last)?.closest('article')) {delete incoming.last; incoming.lastAt = 0;}
+      state = window.ProgressTransfer.reader(state, incoming);
+    }
+    state.completed = meta.filter(ch => ch.topics.length && ch.topics.every(t => state.unitRead[t.id]?.done)).map(ch => ch.id);
+  }
   function save() {
-    try { localStorage.setItem(storageKey, JSON.stringify(state)); storageAvailable = true; }
+    try {
+      const raw = localStorage.getItem(storageKey);
+      let saved = null; try {saved = JSON.parse(raw || 'null');} catch (_) {}
+      mergeReader(saved);
+      localStorage.setItem(storageKey, JSON.stringify(state)); storageAvailable = true;
+      window.dispatchEvent(new CustomEvent('course:saved'));
+    }
     catch (_) { storageAvailable = false; }
     $('storage-note').hidden = storageAvailable;
     if (!storageAvailable) $('storage-note').textContent = '瀏覽器無法保存進度與書籤，關閉後將遺失。';
@@ -31,11 +63,11 @@
     $('theme-select').value = state.theme;
   }
   function refreshProgress() {
-    const count = state.completed.length;
-    $('course-progress').max = meta.length;
+    const count = Object.values(state.unitRead).filter(u => u.done).length;
+    $('course-progress').max = validUnits.size;
     $('course-progress').value = count;
-    $('course-progress').textContent = `${count} / ${meta.length}`;
-    $('course-progress-text').textContent = `${count} / ${meta.length}`;
+    $('course-progress').textContent = `${count} / ${validUnits.size}`;
+    $('course-progress-text').textContent = `${count} / ${validUnits.size}`;
     $('bookmark-count').textContent = state.bookmarks.length;
     document.querySelectorAll('[data-chapter]').forEach(link => {
       const completed = state.completed.includes(link.dataset.chapter);
@@ -44,11 +76,11 @@
       link.setAttribute('aria-label', `${link.textContent.replace('✓', '').trim()}${completed ? '，已完成' : ''}`);
     });
     if (current) {
-      const bookmarked = state.bookmarks.includes(current.id), complete = state.completed.includes(current.id);
+      const bookmarked = state.bookmarks.includes(current.id), complete = !!state.unitRead[currentUnit]?.done;
       $('bookmark-button').setAttribute('aria-pressed', String(bookmarked));
       $('bookmark-button').querySelector('span').textContent = bookmarked ? '已加入書籤' : '加入書籤';
       $('complete-button').setAttribute('aria-pressed', String(complete));
-      $('complete-button').querySelector('span').textContent = complete ? '本章已完成' : '完成本章';
+      $('complete-button').querySelector('span').textContent = complete ? '本節已讀完' : '標記讀完';
     }
     if (state.last) {
       const article = $(state.last)?.closest('article');
@@ -62,8 +94,16 @@
   }
   function toggleProgress(key) {
     if (!current) return;
+    if (key === 'completed') {
+      if (!currentUnit) return;
+      state.unitRead[currentUnit] = {done: !state.unitRead[currentUnit]?.done, when: Date.now()};
+      save(); refreshProgress();
+      document.dispatchEvent(new CustomEvent('course:reading-progress'));
+      return;
+    }
     const index = state[key].indexOf(current.id);
     if (index === -1) state[key].push(current.id); else state[key].splice(index, 1);
+    state.bookmarkEdits[current.id] = {saved: index === -1, when: Date.now()};
     save(); refreshProgress();
     toast(key === 'bookmarks' ? (index === -1 ? '已收藏本章' : '已移除本章書籤') : (index === -1 ? '本章已標記完成' : '已取消完成標記'));
   }
@@ -90,7 +130,7 @@
   }
   function route() {
     const hash = safeHash();
-    let target = $(hash || 'course-home');
+    let target = $(hash || 'learning-hub');
     if (!target || target.closest('dialog')) target = $('course-home');
     const article = target.closest('article');
     current = article ? meta.find(ch => ch.id === article.id) : null;
@@ -117,12 +157,14 @@
         link.querySelector('strong').textContent = next ? `${next.number} ${next.short}` : '章節目錄';
         link.querySelector('span').textContent = next ? (id === 'prev-chapter' ? '上一章' : '下一章') : '回到首頁';
       }
-      state.last = target.id; save();
+      state.last = target.id;
     } else document.title = '資料結構與演算法';
     if (window.CourseReader) {
       target = window.CourseReader.show(current, target);
-      if (current) { state.last = target.id || target.closest('.lesson-unit')?.dataset.lesson || current.id; save(); }
+      if (current) { state.last = target.id || target.closest('.lesson-unit')?.dataset.lesson || current.id; }
     }
+    currentUnit = current ? target.closest('.lesson-unit')?.dataset.lesson || current.topics[0]?.id : null;
+    if (current) {state.lastAt = Date.now(); save();}
     window.CourseTraining?.route(target, current);
     refreshProgress();
     if ($('sidebar').classList.contains('is-open')) setDrawer(false, false);
@@ -228,11 +270,19 @@
       else if (!event.shiftKey && document.activeElement === focusable.at(-1)) {event.preventDefault(); focusable[0].focus();}
     }
   });
+  window.addEventListener('storage', event => {
+    if (event.key !== storageKey || !event.newValue) return;
+    try {
+      mergeReader(JSON.parse(event.newValue)); refreshProgress();
+      document.dispatchEvent(new CustomEvent('course:reading-progress'));
+    } catch (_) {}
+  });
   window.addEventListener('hashchange', route);
   window.addEventListener('scroll', updateReadingProgress, {passive: true});
   window.addEventListener('resize', () => {if (!window.matchMedia('(max-width: 900px)').matches && $('sidebar').classList.contains('is-open')) setDrawer(false, false);});
   window.addEventListener('beforeprint', beforePrint);
   window.addEventListener('afterprint', afterPrint);
+  document.addEventListener('course:route', event => {if (event.detail?.chapter) {currentUnit = event.detail.unit; refreshProgress();}});
   window.CourseReaderState = {snapshot: () => JSON.parse(JSON.stringify(state))};
   document.body.classList.remove('no-js'); document.body.classList.add('js');
   setTheme(); save(); route();

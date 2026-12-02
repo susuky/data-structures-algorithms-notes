@@ -1,0 +1,108 @@
+{
+  "course": "data-structures-algorithms-notes",
+  "phase": "final-browser-regression",
+  "results": [
+    {
+      "test": "test_arena_polyglot_browser.js",
+      "command": [
+        "node",
+        "tests/test_arena_polyglot_browser.js",
+        "index.html"
+      ],
+      "exit_code": 0,
+      "seconds": 90.846,
+      "log": "reports/test_arena_polyglot_browser.js.log"
+    },
+    {
+      "test": "test_code_arena_browser.js",
+      "command": [
+        "node",
+        "tests/test_code_arena_browser.js",
+        "index.html"
+      ],
+      "exit_code": 0,
+      "seconds": 13.984,
+      "log": "reports/test_code_arena_browser.js.log"
+    },
+    {
+      "test": "test_browser.js",
+      "command": [
+        "node",
+        "tests/test_browser.js"
+      ],
+      "exit_code": 0,
+      "seconds": 24.609,
+      "log": "reports/test_browser.js.log"
+    },
+    {
+      "test": "test_course_sync_browser.js",
+      "command": [
+        "node",
+        "tests/test_course_sync_browser.js"
+      ],
+      "exit_code": 0,
+      "seconds": 0.987,
+      "log": "reports/test_course_sync_browser.js.log"
+    },
+    {
+      "test": "test_curriculum_browser.js",
+      "command": [
+        "node",
+        "tests/test_curriculum_browser.js"
+      ],
+      "exit_code": 0,
+      "seconds": 23.027,
+      "log": "reports/test_curriculum_browser.js.log"
+    },
+    {
+      "test": "test_exploration_browser.js",
+      "command": [
+        "node",
+        "tests/test_exploration_browser.js"
+      ],
+      "exit_code": 0,
+      "seconds": 8.291,
+      "log": "reports/test_exploration_browser.js.log"
+    },
+    {
+      "test": "test_topic_browser.js",
+      "command": [
+        "node",
+        "tests/test_topic_browser.js"
+      ],
+      "exit_code": 0,
+      "seconds": 91.137,
+      "log": "reports/test_topic_browser.js.log"
+    },
+    {
+      "test": "test_training_browser.js",
+      "command": [
+        "node",
+        "tests/test_training_browser.js"
+      ],
+      "exit_code": 0,
+      "seconds": 21.782,
+      "log": "reports/test_training_browser.js.log"
+    },
+    {
+      "test": "test_training_storage_browser.js",
+      "command": [
+        "node",
+        "tests/test_training_storage_browser.js"
+      ],
+      "exit_code": 0,
+      "seconds": 10.877,
+      "log": "reports/test_training_storage_browser.js.log"
+    },
+    {
+      "test": "test_learning_experience.js",
+      "command": [
+        "node",
+        "tests/test_learning_experience.js"
+      ],
+      "exit_code": 0,
+      "seconds": 32.479,
+      "log": "reports/test_learning_experience.js.log"
+    }
+  ]
+}

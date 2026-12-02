@@ -2,6 +2,86 @@
 import itertools
 
 
+# Curriculum expansion examples: identical to the displayed lesson code.
+from collections import deque
+
+def aho_find(patterns, text):
+    assert all(patterns), "每個模式至少有一個字元"
+    go, fail, out, emit = [{}], [0], [[]], [0]
+    alphabet = set("".join(patterns))
+    for pid, word in enumerate(patterns):
+        node = 0
+        for char in word:
+            if char not in go[node]:
+                go[node][char] = len(go)
+                go.append({}); fail.append(0); out.append([]); emit.append(0)
+            node = go[node][char]
+        out[node].append(pid)
+    queue = deque()
+    for char in alphabet:
+        child = go[0].get(char)
+        if child is None:
+            go[0][char] = 0
+        else:
+            queue.append(child)
+    while queue:
+        node = queue.popleft()
+        for char in alphabet:
+            child = go[node].get(char)
+            if child is None:
+                go[node][char] = go[fail[node]][char]
+            else:
+                fail[child] = go[fail[node]][char]
+                f = fail[child]
+                emit[child] = f if out[f] else emit[f]
+                queue.append(child)
+    node, matches = 0, []
+    for index, char in enumerate(text):
+        node = go[node].get(char, 0)
+        current = node
+        while current:
+            for pid in out[current]:
+                matches.append((index-len(patterns[pid])+1, pid))
+            current = emit[current]
+    return sorted(matches)
+
+def suffix_automaton(text):
+    length, link, nxt = [0], [-1], [{}]
+    last = 0
+    for char in text:
+        cur = len(length)
+        length.append(length[last]+1); link.append(0); nxt.append({})
+        p = last
+        while p != -1 and char not in nxt[p]:
+            nxt[p][char] = cur
+            p = link[p]
+        if p == -1:
+            link[cur] = 0
+        else:
+            q = nxt[p][char]
+            if length[p]+1 == length[q]:
+                link[cur] = q
+            else:
+                clone = len(length)
+                length.append(length[p]+1)
+                link.append(link[q]); nxt.append(nxt[q].copy())
+                while p != -1 and nxt[p].get(char) == q:
+                    nxt[p][char] = clone
+                    p = link[p]
+                link[q] = link[cur] = clone
+        last = cur
+    return length, link, nxt
+
+def distinct_substrings(text):
+    length, link, _ = suffix_automaton(text)
+    return sum(length[v]-length[link[v]] for v in range(1,len(length)))
+
+
+def run_curriculum_examples():
+    assert aho_find(["he","she","his","hers"], "ushers") == [(1,1),(2,0),(2,3)]
+    assert distinct_substrings("ababa") == 9
+
+
 def prefix_function(pattern):
     pi = [0] * len(pattern)
     for i in range(1, len(pattern)):
@@ -97,3 +177,7 @@ if __name__ == '__main__':
     assert kmp_find_all('資料資料', '資料') == [0, 2]
     assert suffix_array('香蕉香') == [1, 2, 0]
     print(f'chapter 16: {cases} exact-match cases, collision cases and suffix orders passed')
+
+
+if __name__ == '__main__':
+    run_curriculum_examples()

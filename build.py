@@ -11,8 +11,10 @@ import re
 import tokenize
 from html.parser import HTMLParser
 from pathlib import Path
+import runpy
 
 ROOT = Path(__file__).resolve().parent
+runtime_script = runpy.run_path(str(ROOT / "tools" / "embed_python_runtime.py"))["runtime_script"]
 CHAPTERS = [
     ('學習與分析', 'Big O、遞迴與 Python 的真實成本', '打好基礎'),
     ('陣列與字串', '雙指標、滑動視窗與前綴和', '打好基礎'),
@@ -274,10 +276,10 @@ def build(root: Path = ROOT, output: Path | None = None):
     })
     replacements.update({
         'TRAINING_HTML': (source / 'training.html').read_text(encoding='utf-8'),
-        'TRAINING_JS': chr(10).join((source / name).read_text(encoding='utf-8') for name in ['training-core.js', 'practice-data.js', 'code-arena.js', 'training-ui.js']),
+        'TRAINING_JS': chr(10).join((source / name).read_text(encoding='utf-8') for name in ['training-core.js', 'practice-data.js', 'curriculum-labs.js', 'progress-transfer.js', 'learning-path.js', 'course-sync.js', 'arena-evaluation.js', 'arena-projects.js', 'arena-python.js', 'code-arena.js', 'training-ui.js']),
     })
-    replacements['STYLES'] += chr(10) + chr(10).join((source / name).read_text(encoding='utf-8') for name in ['training.css', 'code-arena.css'])
-    rendered = (source / 'shell.html').read_text(encoding='utf-8')
+    replacements['STYLES'] += chr(10) + chr(10).join((source / name).read_text(encoding='utf-8') for name in ['training.css', 'learning-path.css', 'curriculum-labs.css', 'code-arena.css'])
+    rendered = (source / 'shell.html').read_text(encoding='utf-8').replace('</body>', runtime_script(root) + '</body>')
     for key, value in replacements.items():
         rendered = rendered.replace('{{' + key + '}}', value)
     if re.search(r'\{\{[A-Z_]+\}\}', rendered):

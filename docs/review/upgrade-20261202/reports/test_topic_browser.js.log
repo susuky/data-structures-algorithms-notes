@@ -1,0 +1,48 @@
+Command: node tests/test_topic_browser.js
+Exit code: 0
+Seconds: 91.137
+
+STDOUT
+PASS Page identity, 73 categories and 60 initialized models
+PASS Every category link opens its lesson and an operable model
+PASS English, Chinese, group and empty catalogue filters; clear restores all
+PROGRESS frames: 10/60 models
+PROGRESS frames: 20/60 models
+PROGRESS frames: 30/60 models
+PROGRESS frames: 40/60 models
+PROGRESS frames: 50/60 models
+PROGRESS frames: 60/60 models
+PASS All 60 models: presets and every frame render without undefined or NaN
+PROGRESS controls: 10/60 models
+PROGRESS controls: 20/60 models
+PROGRESS controls: 30/60 models
+PROGRESS controls: 40/60 models
+PROGRESS controls: 50/60 models
+PROGRESS controls: 60/60 models
+PASS All 60 models: next, previous, reset, range, playback and route pause
+PASS Input settings open and close with the keyboard
+PASS Invalid input receives focus and correction restores playback in place
+PASS Self-loops, parallel edges and dark graph text remain distinct
+PASS 390px and 320px catalogue and all model views stay inside the page
+PASS Wide tables scroll locally with keyboard focus on a 320px viewport
+PASS No page errors or external resource requests
+{
+  "file": "D:\\course-materials\\learn_cs\\data-structures-algorithms-notes\\index.html",
+  "verification": "Real Chrome / Playwright",
+  "viewports": [
+    1280,
+    390,
+    320
+  ],
+  "categories": 73,
+  "models": 60,
+  "presets": 179,
+  "frames": 1980,
+  "passed": 11,
+  "failures": [],
+  "errors": [],
+  "requests": [],
+  "screenshots": "D:\\course-materials\\learn_cs\\data-structures-algorithms-notes\\docs\\review\\upgrade-20261202"
+}
+
+STDERR

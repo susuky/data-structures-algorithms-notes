@@ -11,6 +11,7 @@ const input=path.resolve(process.argv[2]||path.join(here,'../index.html'));
 const tree=JSON.parse(execFileSync('python',[path.join(here,'export_dom.py'),input],{maxBuffer:16e6,encoding:'utf8'}));
 const source=fs.readFileSync(path.join(here,'../source/app.js'),'utf8');
 const labsSource=fs.readFileSync(path.join(here,'../source/labs.js'),'utf8');
+const progressSource=fs.readFileSync(path.join(here,'../source/progress-transfer.js'),'utf8');
 const checks=[];
 function pass(label){checks.push(label);}
 function createEnvironment({denied=false,hash='',mobile=false,saved=null}={}){
@@ -74,13 +75,16 @@ function createEnvironment({denied=false,hash='',mobile=false,saved=null}={}){
   }
   function from(node){if(typeof node==='string')return new TextNode(node);const e=new Element(node.tag,node.attrs);e.append(...node.children.map(from));return e;}
   doc=from(tree);doc.documentElement=doc.querySelector('html');doc.body=doc.querySelector('body');doc.activeElement=doc.body;doc.title='';doc.getElementById=id=>doc.querySelector('#'+id);doc.createElement=tag=>new Element(tag);doc.createTextNode=t=>new TextNode(t);doc.addEventListener=(type,fn)=>{(listeners['document:'+type]||=[]).push(fn);};
+  doc.dispatchEvent=event=>{for(const fn of listeners['document:'+event.type]||[])fn(event);return !event.defaultPrevented;};
   doc.createTreeWalker=root=>{const nodes=root.querySelectorAll('*');let i=0;return{nextNode:()=>nodes[i++]||null};};
   const loc={_hash:hash,get hash(){return this._hash;},set hash(v){this._hash=v.startsWith('#')?v:'#'+v;for(const fn of listeners.hashchange||[])fn();}};
   const storage={getItem:k=>savedStorage.get(k)||null,setItem:(k,v)=>savedStorage.set(k,String(v))};
   const window={document:doc,location:loc,innerHeight:900,scrollY:0,matchMedia:q=>({matches:q.includes('max-width')?mobile:false,addEventListener(){},addListener(){}}),addEventListener:(type,fn)=>{(listeners[type]||=[]).push(fn);},scrollTo:opts=>{window.scrollY=opts.top;},print:()=>{for(const f of listeners.beforeprint||[])f();for(const f of listeners.afterprint||[])f();}};
-  const context={document:doc,window,location:loc,history:{scrollRestoration:'auto'},NodeFilter:{SHOW_ELEMENT:1},Node:{DOCUMENT_POSITION_FOLLOWING:4},setTimeout:(fn,delay)=>{const id=nextTimer++;timers.set(id,{fn,delay});return id;},clearTimeout:id=>timers.delete(id),requestAnimationFrame:fn=>fn(),console,Map,Set,JSON,Math,String,Number,Boolean,Object,Array};
+  window.dispatchEvent=event=>{for(const fn of listeners[event.type]||[])fn(event);return !event.defaultPrevented;};
+  class CustomEvent {constructor(type,options={}){this.type=type;this.detail=options.detail;this.defaultPrevented=false;}preventDefault(){this.defaultPrevented=true;}}
+  const context={CustomEvent,document:doc,window,location:loc,history:{scrollRestoration:'auto'},NodeFilter:{SHOW_ELEMENT:1},Node:{DOCUMENT_POSITION_FOLLOWING:4},setTimeout:(fn,delay)=>{const id=nextTimer++;timers.set(id,{fn,delay});return id;},clearTimeout:id=>timers.delete(id),requestAnimationFrame:fn=>fn(),console,Map,Set,JSON,Math,String,Number,Boolean,Object,Array};
   Object.defineProperty(context,'localStorage',{get(){if(denied)throw new Error('SecurityError: storage denied');return storage;}});
-  vm.createContext(context);vm.runInContext(labsSource,context,{filename:'labs.js'});window.DSALabs=context.DSALabs;vm.runInContext(source,context,{filename:'app.js'});
+  vm.createContext(context);vm.runInContext(progressSource,context,{filename:'progress-transfer.js'});window.ProgressTransfer=context.ProgressTransfer;vm.runInContext(labsSource,context,{filename:'labs.js'});window.DSALabs=context.DSALabs;vm.runInContext(source,context,{filename:'app.js'});
   return {$:id=>doc.getElementById(id),doc,loc,window,storage:savedStorage,timers,
     runTimers(max=250){for(const [id,t]of [...timers])if(t.delay<=max){timers.delete(id);t.fn();}},
     event(type,evt={}){for(const f of listeners[type]||[])f(evt);},
@@ -88,11 +92,12 @@ function createEnvironment({denied=false,hash='',mobile=false,saved=null}={}){
   };
 }
 const e=createEnvironment();const $=e.$;
+const courseMeta=JSON.parse($('course-meta').textContent), unitCount=courseMeta.reduce((total,chapter)=>total+chapter.topics.length,0);
 assert.equal($('course-home').hidden,false);assert.equal($('reader').hidden,true);assert.equal(e.doc.body.classList.contains('no-js'),false);pass('Home route initializes with all chapters in the embedded DOM');
 e.loc.hash='chapter-01';assert.equal($('chapter-01').hidden,false);assert.equal($('chapter-02').hidden,true);assert.equal($('next-chapter').href,'#chapter-02');pass('Chapter route selects one article and updates navigation');
 e.doc.querySelector('.skip-link').click();assert.equal(e.doc.activeElement,$('main-content'));assert.equal($('chapter-01').hidden,false);pass('Skip link focuses main without leaving the active chapter');
-$('bookmark-button').click();$('complete-button').click();assert.equal($('bookmark-button').getAttribute('aria-pressed'),'true');assert.equal($('course-progress-text').textContent,'1 / '+JSON.parse($('course-meta').textContent).length);
-const reloaded=createEnvironment({hash:'#chapter-01',saved:e.storage.get('dsa-course-state-v1')});assert.equal(reloaded.$('bookmark-button').getAttribute('aria-pressed'),'true');assert.equal(reloaded.$('complete-button').getAttribute('aria-pressed'),'true');pass('Bookmarks, completion, and resume survive a new app instance');
+$('bookmark-button').click();$('complete-button').click();assert.equal($('bookmark-button').getAttribute('aria-pressed'),'true');assert.equal($('course-progress-text').textContent,'1 / '+unitCount);
+const reloaded=createEnvironment({hash:'#chapter-01',saved:e.storage.get('dsa-course-state-v1')});assert.equal(reloaded.$('bookmark-button').getAttribute('aria-pressed'),'true');assert.equal(reloaded.$('complete-button').getAttribute('aria-pressed'),'true');assert.deepEqual(Object.keys(JSON.parse(reloaded.storage.get('dsa-course-state-v1')).unitRead),[courseMeta[0].topics[0].id]);pass('Bookmarks, single-unit reading progress, and resume survive a new app instance');
 $('show-bookmarks').click();assert.equal($('bookmark-dialog').open,true);assert.equal($('bookmark-list').querySelectorAll('a').length,1);$('bookmark-list').querySelector('a').click();assert.equal($('bookmark-dialog').open,false);pass('Bookmark dialog links to the saved chapter');
 e.key('/');assert.equal($('search-dialog').open,true);$('search-input').value='不變量';$('search-input').dispatch('input');assert.ok($('search-results').querySelectorAll('a').length>0);const result=$('search-results').querySelector('a');const href=result.href;result.click();assert.equal(e.loc.hash,href);assert.equal($('search-dialog').open,false);pass('Search finds full-text results and follows the result anchor');
 $('search-button').click();$('search-input').value='zzzz不存在987654321';$('search-input').dispatch('input');assert.equal($('search-results').querySelectorAll('a').length,0);assert.ok($('search-status').textContent.includes('沒有找到'));pass('No-result search gives an explicit empty state');
@@ -106,7 +111,7 @@ const m=createEnvironment({mobile:true});m.$('menu-button').click();assert.equal
 m.$('menu-button').click();m.key('/');assert.equal(m.$('sidebar').classList.contains('is-open'),false);assert.equal(m.$('main-content').inert,false);assert.equal(m.doc.activeElement,m.$('search-input'));m.$('close-search').click();m.loc.hash='chapter-01';m.$('menu-button').click();m.$('sidebar').querySelector('a[href="#course-home"]').click();assert.equal(m.doc.activeElement,m.$('course-home'));pass('Mobile dialogs release the drawer and home navigation focuses visible content');
 const d=createEnvironment({denied:true,hash:'#chapter-01'});d.$('bookmark-button').click();assert.equal(d.$('bookmark-button').getAttribute('aria-pressed'),'true');assert.ok(d.$('storage-note').textContent.includes('無法保存'));pass('Denied storage keeps in-memory operation and explains limitation');
 const bad=createEnvironment({saved:'{broken JSON'});assert.equal(bad.$('course-home').hidden,false);pass('Corrupt local storage cannot break the app');
-const filtered=createEnvironment({saved:JSON.stringify({completed:['chapter-01','chapter-01','wrong'],bookmarks:['wrong'],last:'absent',theme:'invalid'})});assert.equal(filtered.$('course-progress-text').textContent,'1 / '+JSON.parse($('course-meta').textContent).length);assert.equal(filtered.$('bookmark-count').textContent,'0');pass('Saved state filters duplicates, unknown chapters, and invalid themes');
+const filtered=createEnvironment({saved:JSON.stringify({completed:['chapter-01','chapter-01','wrong'],bookmarks:['wrong'],last:'absent',theme:'invalid'})});assert.equal(filtered.$('course-progress-text').textContent,courseMeta[0].topics.length+' / '+unitCount);assert.equal(filtered.$('bookmark-count').textContent,'0');pass('Saved state filters duplicates, unknown chapters, and invalid themes');
 for(const key of ['two-pointers','sliding-window','binary-search','bfs','backtracking','dp']){
   const lab=$('lab-'+key),act=name=>lab.querySelector(`[data-action="${name}"]`);
   assert.equal(lab.dataset.step,'0');assert.equal(act('prev').disabled,true);assert.equal(act('next').disabled,false);

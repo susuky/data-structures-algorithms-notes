@@ -1,0 +1,60 @@
+{
+  "records": [
+    {
+      "width": 1280,
+      "height": 900,
+      "source": "index.html via file://",
+      "language": "py",
+      "passed": true,
+      "shortcut": "Ctrl／⌘ + Enter 執行。Tab 插入四個空白。",
+      "operation_rows": [
+        "64618通過",
+        "64618通過",
+        "10241026通過",
+        "10241026通過",
+        "655361638通過",
+        "655361638通過"
+      ],
+      "editor_image": "python-practice-1280.png",
+      "result_image": "python-result-1280.png"
+    },
+    {
+      "width": 390,
+      "height": 900,
+      "source": "index.html via file://",
+      "language": "py",
+      "passed": true,
+      "shortcut": "Ctrl／⌘ + Enter 執行。Tab 插入四個空白。",
+      "operation_rows": [
+        "64618通過",
+        "64618通過",
+        "10241026通過",
+        "10241026通過",
+        "655361638通過",
+        "655361638通過"
+      ],
+      "editor_image": "python-practice-390.png",
+      "result_image": "python-result-390.png"
+    },
+    {
+      "width": 320,
+      "height": 900,
+      "source": "index.html via file://",
+      "language": "py",
+      "passed": true,
+      "shortcut": "Ctrl／⌘ + Enter 執行。Tab 插入四個空白。",
+      "operation_rows": [
+        "64618通過",
+        "64618通過",
+        "10241026通過",
+        "10241026通過",
+        "655361638通過",
+        "655361638通過"
+      ],
+      "editor_image": "python-practice-320.png",
+      "result_image": "python-result-320.png"
+    }
+  ],
+  "page_errors": [],
+  "network_requests": []
+}

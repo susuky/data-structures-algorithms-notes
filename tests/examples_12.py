@@ -3,6 +3,43 @@ from collections import deque
 from itertools import product
 
 
+# Curriculum expansion examples: identical to the displayed lesson code.
+from bisect import bisect_left
+
+from itertools import product
+
+def audit_lower_bound(candidate):
+    cases = 0
+    for size in range(5):
+        for raw in product(range(-1, 3), repeat=size):
+            a = sorted(raw)
+            for target in range(-2, 4):
+                got = candidate(a, target)
+                expected = bisect_left(a, target)
+                assert got == expected, (a, target, got, expected)
+                assert all(x < target for x in a[:got])
+                assert all(x >= target for x in a[got:])
+                cases += 1
+    return cases
+
+def minimum_vertex_cover(n, edges):
+    # 教學用精確解：O(2^n * (n + E))，適合小圖當對照。
+    best = list(range(n))
+    for mask in range(1 << n):
+        chosen = [v for v in range(n) if mask & (1 << v)]
+        if len(chosen) >= len(best):
+            continue
+        if all((mask & (1 << u)) or (mask & (1 << v))
+               for u, v in edges):
+            best = chosen
+    return best
+
+
+def run_curriculum_examples():
+    assert audit_lower_bound(bisect_left) == 2046
+    assert len(minimum_vertex_cover(3, [(0,1),(1,2),(2,0)])) == 2
+
+
 def longest_label_window(labels, k):
     """回傳至多 k 種標籤的最長半開區間；同長時選最早。"""
     if k < 0:
@@ -133,3 +170,7 @@ def run_tests():
 
 if __name__ == "__main__":
     run_tests()
+
+
+if __name__ == '__main__':
+    run_curriculum_examples()
