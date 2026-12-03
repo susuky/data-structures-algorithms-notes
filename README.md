@@ -6,7 +6,7 @@
 
 這份教材包含 **25 章、177 個閱讀單元、190 道應用評量與 39 道 Python／JavaScript 實作題**。每個閱讀單元都配有自動評量，圖解系統則提供 74 種逐步模型、6 個探索工作台與 14 個進階互動實驗。內容從基礎的陣列、雜湊與搜尋出發，一路延伸到字串索引、圖論與效能分析，最後帶你把演算法實際用在 RAG 檢索、推論排程與重試去重等系統場景。
 
-日常開啟 `index.html`；離線攜帶時下載 `offline.html`，這一個檔案就包含閱讀、圖解、Python／JavaScript 評測與專題 ZIP。Python 採用隨教材封裝的 Pyodide 與標準函式庫。目錄版會在第一次執行 Python 時才載入執行環境。
+平時可以直接開啟 `index.html` 閱讀；需要帶走離線使用時，下載 `offline.html` 就好，這一個檔案就包含教材閱讀、互動圖解、Python／JavaScript 評測與專題 ZIP。其中的 Python 執行環境採用隨教材封裝的 Pyodide 與標準函式庫，目錄版會等到第一次執行 Python 程式時才載入。
 
 ## 工程實戰：把程式交到別人手上
 
@@ -26,7 +26,7 @@
 
 ## Principal：帶人做出更好的決定
 
-[開始領導情境](../system-design-notes/index.html?project=capstone-principal-leadership&projectTab=build&projectStep=listen#engineering-path)：練習聆聽、主持分歧、向上溝通、授權與教練、事故溝通，以及組織採用。六個主題各有三組限制條件，每輪依序完成自己的決定、利害關係人的追問、兩份提案評閱、條件變更後的修訂，以及新情境遷移。判斷回饋會指出案例依據，首次作答與後續修訂都會留下來，方便回看自己改變了什麼。
+[開始領導情境](../system-design-notes/index.html?project=capstone-principal-leadership&projectTab=build&projectStep=listen#engineering-path)：練習聆聽、主持分歧、向上溝通、授權與教練、事故溝通，以及組織採用。六個主題各有三組限制條件，每輪依序完成自己的決定、利害關係人的追問、兩份提案審閱、條件變更後的修訂，以及新情境遷移。判斷回饋會指出案例依據，首次作答與後續修訂都會留下來，方便回看自己改變了什麼。
 
 每輪都能獨自完成；重新開啟會接回原本的步驟，「我的進展」會記錄獨練完成數，「今天」也會在七天後安排回顧。正式作品另有逐項評審與修訂紀錄。
 
@@ -362,7 +362,7 @@ python practice/projects/build_downloads.py
 python build.py
 ```
 
-建置會同時產生日常用的 `index.html`（搭配 `assets/`、`downloads/`）與完整的 `offline.html`。Python 執行環境取自 `vendor/pyodide/` 的固定版本檔案；目錄版延遲載入，單檔版直接內嵌，建置與離線使用均不需要另外下載。授權與來源說明保留在 vendor 目錄。
+執行建置會一次產出日常用的 `index.html`（搭配 `assets/` 與 `downloads/`），以及獨立完整的 `offline.html`。Python 執行環境來自 `vendor/pyodide/` 的固定版本檔案：目錄版會在使用時延遲載入，單檔版則直接內嵌在檔案裡，因此無論建置或離線執行都不需要額外下載；相關授權與來源說明也保留在 `vendor/` 目錄中。
 
 | 路徑 | 用途 |
 |---|---|
@@ -470,7 +470,7 @@ node tests/test_engineering_storage_browser.js
 
 不帶參數執行 `test_arena_polyglot_browser.js` 時，測試腳本會另外建立 `file://` 離線測試頁；若傳入 `index.html` 參數，則會直接驗證建置完成的整份教材。執行時設定 `COURSE_SCREENSHOTS` 環境變數可保留支援該選項的測試截圖，而學習動線測試的截圖則會另外存放在 `docs/review/upgrade-20261202/`。
 
-GitHub Actions 會重新建置兩種閱讀版、執行核心與瀏覽器回歸，並實際解壓原始碼 ZIP 重建教材。輸出檔隨本次提交一起更新；CI 不會額外建立 commit 或 push。
+GitHub Actions 會重新建置兩種閱讀入口、執行核心與瀏覽器回歸測試，並實際解壓縮原始碼 ZIP 重建一次教材來驗證打包流程。輸出檔會隨本次提交一起更新，CI 不會額外建立 commit 或 push。
 
 ## 參考
 
@@ -487,6 +487,6 @@ GitHub Actions 會重新建置兩種閱讀版、執行核心與瀏覽器回歸�
 - [新實作專案課程](docs/capstone-curriculum.md)
 
 
-## 共用程式與發佈
+## 共用程式與發布
 
-兩課共用來源統一在系統設計 repo 編輯，使用 `python tools/sync_shared.py` 同步。入口、原始碼打包與提交步驟見 [維護兩課教材](docs/maintaining-courses.md)。
+兩門課的共用來源統一在系統設計 repo 編輯，改完後執行 `python tools/sync_shared.py` 同步過來。關於兩種入口、原始碼打包與提交流程，請見 [維護兩課教材](docs/maintaining-courses.md)。

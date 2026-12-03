@@ -210,12 +210,28 @@
     searchIndex.push(section);
   }
   searchIndex.push(...(window.CourseExtensions?.searchEntries() || []));
+  for (const section of searchIndex) {
+    section.searchTitle = section.title.toLocaleLowerCase();
+    section.searchKeywords = (section.keywords || '').toLocaleLowerCase();
+    section.searchIntro = (/^chapter-/.test(section.id) ? '' : (section.nodes || []).find(node => node.tagName === 'P')?.textContent || '').toLocaleLowerCase();
+    section.searchSlug = /^(?:c|ch)\d+-/.test(section.id) ? section.id.replace(/^(?:c|ch)\d+-/, '').replace(/[-_]+/g, ' ').toLocaleLowerCase() : '';
+    section.searchText = section.text.toLocaleLowerCase();
+    section.searchable = [section.searchTitle, section.searchKeywords, section.searchSlug, section.searchText].join(' ');
+  }
   function search() {
     const query = $('search-input').value.trim().toLocaleLowerCase();
     $('search-results').replaceChildren();
     if (!query) { $('search-status').textContent = ''; return; }
     const terms = query.split(/\s+/).filter(Boolean);
-    const results = searchIndex.filter(s => terms.every(term => (s.title + ' ' + s.text + ' ' + s.keywords).toLocaleLowerCase().includes(term))).map(s => ({...s, score: terms.reduce((n, t) => n + (s.title.toLocaleLowerCase().includes(t) ? 10 : s.keywords.toLocaleLowerCase().includes(t) ? 6 : 1), 0)})).sort((a, b) => b.score - a.score);
+    const results = searchIndex.filter(s => terms.every(term => s.searchable.includes(term))).map(s => {
+      const score = terms.reduce((n, term) => n
+        + (s.searchTitle.includes(term) ? 12 : 0)
+        + (s.searchSlug.split(' ').includes(term) ? 16 : 0)
+        + (s.searchIntro.includes(term) ? 8 : 0)
+        + (s.searchKeywords.includes(term) ? (/^chapter-/.test(s.id) ? 2 : 5) : 0)
+        + (s.searchText.includes(term) ? 1 : 0), 0);
+      return {...s, score};
+    }).sort((a, b) => b.score - a.score);
     $('search-status').textContent = results.length ? `${results.length} 筆結果${results.length > 40 ? '，顯示前 40 筆' : ''}` : '沒有找到相符內容，試試看較短的關鍵字。';
     for (const result of results.slice(0, 40)) {
       const li = document.createElement('li'), a = document.createElement('a'), small = document.createElement('small'), strong = document.createElement('strong'), p = document.createElement('p');

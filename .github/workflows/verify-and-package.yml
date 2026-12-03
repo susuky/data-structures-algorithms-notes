@@ -97,6 +97,7 @@ jobs:
           node tests/test_code_arena_browser.js index.html
           node tests/test_arena_polyglot_browser.js index.html
           node tests/test_browser.js
+          python tests/test_search_ranking_browser.py
           node tests/test_topic_browser.js
           node tests/test_exploration_browser.js
           node tests/test_curriculum_browser.js

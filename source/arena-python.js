@@ -83,7 +83,7 @@ function loadRuntime(){
  runtimeLoading=new Promise((resolve,reject)=>{
   const script=document.createElement('script');script.src=data.src;
   script.onload=()=>resolve(runtimeData());
-  script.onerror=()=>{runtimeLoading=null;script.remove();reject(new Error('請把 assets 資料夾與 index.html 放在一起，或開啟單檔離線教材。'));};
+  script.onerror=()=>{runtimeLoading=null;script.remove();reject(new Error('請把 assets 資料夾與 index.html 放在一起，或改開單檔離線版。'));};
   document.head.append(script);
  });
  return runtimeLoading;
