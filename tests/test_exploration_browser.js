@@ -23,18 +23,23 @@ const shots=process.env.COURSE_SCREENSHOTS;
   const panel=key=>page.locator('[data-explore-panel="'+key+'"]');
   async function mode(key){await page.locator('[data-explore-mode="'+key+'"]').click();await panel(key).waitFor({state:'visible'});return panel(key);}
   async function go(id){await page.evaluate(id=>{if(location.hash==='#'+id)window.dispatchEvent(new HashChangeEvent('hashchange'));else location.hash=id;},id);await page.waitForFunction(id=>{const n=document.getElementById(id);return n&&!n.closest('[hidden]');},id);}
+  async function openStudio(){
+   await page.locator('.brand').click();
+   await page.locator('.chapter-directory a[href="#practice-library"]').click();
+   await page.locator('.practice-catalogue a[href="#algorithm-labs"]').click();
+   await page.locator('[data-explore-mode="sort"]').waitFor({state:'visible'});
+  }
   async function setSort(text){const p=panel('sort');await p.locator('[data-explore-sort-input]').fill(text);await p.locator('.exploration-array-form button[type="submit"]').click();}
   const values=async p=>p.locator('.exploration-bars li').evaluateAll(nodes=>nodes.map(n=>Number(n.dataset.value)));
   async function noOverflow(label){assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),label+' overflows viewport');}
   await page.goto(pathToFileURL(file).href);
-  await page.locator('.sidebar-links a[href="#course-home"]').click();
-  await page.locator('[data-explore-mode="sort"]').waitFor();
-  await check('Home mounts one studio with six keyboard tabs',async()=>{
+  await openStudio();
+  await check('Practice catalogue opens one studio with six keyboard tabs',async()=>{
    assert.equal(await page.locator('[data-exploration-studio]').count(),1);
    assert.equal(await page.locator('[data-explore-mode]').count(),6);
    assert.equal(await page.locator('[data-explore-panel]:visible').count(),1);
    assert.equal(await page.locator('[data-explore-mode="sort"]').getAttribute('aria-selected'),'true');
-   await noOverflow('home');
+   await noOverflow('gallery');
   });
   await check('Both sorting tracks sort edited signed values and retain duplicate identities',async()=>{
    const p=await mode('sort');
@@ -148,7 +153,7 @@ const shots=process.env.COURSE_SCREENSHOTS;
    await page.waitForFunction(()=>!document.querySelector('[data-explore-panel="sort"] [data-explore-position]').textContent.startsWith('0 /'));
    await go('chapter-01');const stopped=await p.locator('[data-explore-position]').innerText();await page.waitForTimeout(650);
    assert.equal(await p.locator('[data-explore-position]').innerText(),stopped);
-   await go('course-home');assert.equal((await p.locator('[data-explore-step="play"]').innerText()).trim(),'播放');
+   await openStudio();assert.equal((await p.locator('[data-explore-step="play"]').innerText()).trim(),'播放');
    await page.locator('[data-explore-mode="sort"]').focus();await page.keyboard.press('ArrowRight');
    assert.equal(await page.locator(':focus').getAttribute('data-explore-mode'),'path');
    assert.ok(await panel('path').isVisible());
