@@ -11,6 +11,7 @@
   const meta = JSON.parse($('course-meta').textContent);
   const validChapters = new Set(meta.map(ch => ch.id));
   const validUnits = new Set(meta.flatMap(ch => ch.topics.map(t => t.id)));
+  const validBookmarks = new Set([...validChapters, ...validUnits]);
   let currentUnit = null;
   const storageKey = 'dsa-course-state-v1';
   const systemDark = window.matchMedia('(prefers-color-scheme: dark)');
@@ -20,7 +21,7 @@
     const saved = JSON.parse(localStorage.getItem(storageKey) || 'null');
     if (saved && typeof saved === 'object') {
       if (['system', 'light', 'dark'].includes(saved.theme)) state.theme = saved.theme;
-      for (const key of ['bookmarks', 'completed']) if (Array.isArray(saved[key])) state[key] = [...new Set(saved[key].filter(id => validChapters.has(id)))];
+      for (const key of ['bookmarks', 'completed']) if (Array.isArray(saved[key])) state[key] = [...new Set(saved[key].filter(id => (key === 'bookmarks' ? validBookmarks : validChapters).has(id)))];
       state.lastAt = Number(saved.lastAt) || 0;
       for (const [id, value] of Object.entries(saved.unitRead || {})) {
         if (validUnits.has(id) && value && typeof value.done === 'boolean' && Number.isFinite(value.when)) state.unitRead[id] = {done: value.done, when: value.when};
@@ -29,7 +30,7 @@
         for (const unit of chapter.topics) state.unitRead[unit.id] = {done: true, when: 0};
       }
       for (const [id, value] of Object.entries(saved.bookmarkEdits || {})) {
-        if (validChapters.has(id) && value && typeof value.saved === 'boolean' && Number.isFinite(value.when)) state.bookmarkEdits[id] = value;
+        if (validBookmarks.has(id) && value && typeof value.saved === 'boolean' && Number.isFinite(value.when)) state.bookmarkEdits[id] = value;
       }
       if (typeof saved.last === 'string' && document.getElementById(saved.last)?.closest('article')) state.last = saved.last;
     }
@@ -38,9 +39,9 @@
     if (saved && typeof saved === 'object') {
       const incoming = {
         ...saved,
-        bookmarks: (Array.isArray(saved.bookmarks) ? saved.bookmarks : []).filter(id => validChapters.has(id)),
+        bookmarks: (Array.isArray(saved.bookmarks) ? saved.bookmarks : []).filter(id => validBookmarks.has(id)),
         unitRead: Object.fromEntries(Object.entries(saved.unitRead || {}).filter(([id, value]) => validUnits.has(id) && value && typeof value.done === 'boolean' && Number.isFinite(value.when))),
-        bookmarkEdits: Object.fromEntries(Object.entries(saved.bookmarkEdits || {}).filter(([id, value]) => validChapters.has(id) && value && typeof value.saved === 'boolean' && Number.isFinite(value.when))),
+        bookmarkEdits: Object.fromEntries(Object.entries(saved.bookmarkEdits || {}).filter(([id, value]) => validBookmarks.has(id) && value && typeof value.saved === 'boolean' && Number.isFinite(value.when))),
         progress: Object.fromEntries(Object.entries(saved.progress || {}).filter(([id, value]) => validChapters.has(id) && typeof value === 'number' && Number.isFinite(value)).map(([id, value]) => [id, Math.max(0, Math.min(100, value))]))
       };
       if (typeof incoming.last !== 'string' || !$(incoming.last)?.closest('article')) {delete incoming.last; incoming.lastAt = 0;}
@@ -83,8 +84,9 @@
       link.setAttribute('aria-label', `${link.textContent.replace('✓', '').trim()}${completed ? '，已完成' : ''}`);
     });
     if (current) {
-      const bookmarked = state.bookmarks.includes(current.id), complete = !!state.unitRead[currentUnit]?.done;
+      const bookmarked = state.bookmarks.includes(currentUnit || current.id), complete = !!state.unitRead[currentUnit]?.done;
       $('bookmark-button').setAttribute('aria-pressed', String(bookmarked));
+      $('bookmark-button').setAttribute('aria-label', bookmarked ? '移除本節書籤' : '加入本節書籤');
       $('bookmark-button').querySelector('span').textContent = bookmarked ? '已加入書籤' : '加入書籤';
       $('complete-button').setAttribute('aria-pressed', String(complete));
       $('complete-button').querySelector('span').textContent = complete ? '本節已讀完' : '標記讀完';
@@ -108,11 +110,12 @@
       document.dispatchEvent(new CustomEvent('course:reading-progress'));
       return;
     }
-    const index = state[key].indexOf(current.id);
-    if (index === -1) state[key].push(current.id); else state[key].splice(index, 1);
-    state.bookmarkEdits[current.id] = {saved: index === -1, when: Date.now()};
+    const id = currentUnit || current.id;
+    const index = state[key].indexOf(id);
+    if (index === -1) state[key].push(id); else state[key].splice(index, 1);
+    state.bookmarkEdits[id] = {saved: index === -1, when: Date.now()};
     save(); refreshProgress();
-    toast(key === 'bookmarks' ? (index === -1 ? '已收藏本章' : '已移除本章書籤') : (index === -1 ? '本章已標記完成' : '已取消完成標記'));
+    toast(key === 'bookmarks' ? (index === -1 ? '已收藏本節' : '已移除本節書籤') : (index === -1 ? '本章已標記完成' : '已取消完成標記'));
   }
   function setDrawer(open, restoreFocus = true) {
     $('sidebar').classList.toggle('is-open', open);
@@ -258,13 +261,25 @@
   }
   function showBookmarks() {
     $('bookmark-list').replaceChildren();
-    const saved = meta.filter(ch => state.bookmarks.includes(ch.id));
+    const saved = state.bookmarks.map(id => {
+      const chapter = meta.find(ch => ch.id === id || ch.topics.some(topic => topic.id === id));
+      return chapter && {...chapter, bookmarkId: id, bookmarkTitle: chapter.topics.find(topic => topic.id === id)?.text || chapter.short};
+    }).filter(Boolean);
     $('empty-bookmarks').hidden = saved.length > 0;
     for (const ch of saved) {
       const li = document.createElement('li'), a = document.createElement('a');
-      a.className = 'bookmark-result'; a.href = '#' + ch.id; a.textContent = `${ch.number}　${ch.short}`;
-      a.addEventListener('click', () => { $('bookmark-dialog').close(); if (safeHash() === ch.id) route(); });
-      li.append(a); $('bookmark-list').append(li);
+      a.className = 'bookmark-result'; a.href = '#' + ch.bookmarkId; a.textContent = `${ch.number}　${ch.bookmarkTitle}`;
+      a.addEventListener('click', () => { $('bookmark-dialog').close(); if (safeHash() === ch.bookmarkId) route(); });
+      const remove = document.createElement('button');
+      remove.type = 'button'; remove.className = 'small-button bookmark-remove'; remove.textContent = '移除';
+      remove.setAttribute('aria-label', '移除書籤：' + ch.bookmarkTitle);
+      remove.addEventListener('click', () => {
+        const next = li.nextElementSibling?.querySelector('a') || li.previousElementSibling?.querySelector('a') || $('close-bookmarks');
+        state.bookmarks = state.bookmarks.filter(id => id !== ch.bookmarkId);
+        state.bookmarkEdits[ch.bookmarkId] = {saved: false, when: Date.now()};
+        save(); refreshProgress(); li.remove(); $('empty-bookmarks').hidden = state.bookmarks.length > 0; next.focus();
+      });
+      li.append(a, remove); $('bookmark-list').append(li);
     }
     openDialog($('bookmark-dialog'), $('close-bookmarks'));
   }
