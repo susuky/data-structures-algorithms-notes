@@ -5,18 +5,18 @@
 <h3 id="c11-framework">這一格到底回答什麼</h3>
 <p class="lesson-question">面額 [1,3,4] 要湊 6，先定義 <code>dp[s]</code> 為湊出 s 所需的最少硬幣數。若最後一枚用 coin，前面就要先湊出 s−coin；候選成本是 <code>dp[s−coin]+1</code>。</p>
 
-<p>接著定起點 dp[0]=0，無法到達的狀態用 ∞。所有 coin 為正，所以依賴都在更小的總額，從小到大計算就能在使用前準備好答案。</p>
-<p>狀態、轉移、起點、計算順序、最終回傳位置與複雜度，六者互相連接。把每格意思寫完整，迴圈通常就會自然出現。</p>
+<p>接著定出起點 dp[0] = 0，湊不出來的狀態則設成 ∞。因為每枚硬幣面額都是正數，每個金額依賴的子問題一定更小，所以只要從小到大依序填表，算到 s 的時候需要的資料早就準備好了。</p>
+<p>寫動態規劃時，狀態定義、轉移關係、初始值、填表順序、最後要取哪一格回傳，以及複雜度估算，這幾件事是環環相扣的。只要把每一格代表的意思先寫清楚，迴圈要怎麼寫通常就呼之欲出了。</p>
 <div class="check-yourself"><p>若 dp[s] 改成「湊出 s 的方法數」，轉移中的 min 應改成什麼？</p><details><summary>看推理</summary><p>改成加總合法來源的方式數；dp[0] 也改為 1，代表空選擇這一種形成零的方法。迴圈順序還要依組合或序列的計數規格決定。</p></details></div>
 </section>
 <section class="lesson-unit" data-lesson="c11-memo">
 <h3 id="c11-memo">從要的答案往下問，再把結果留下</h3>
-<p class="lesson-question">best(remain) 試每一種可用面額，遞迴問 best(remain−coin)，取最小值加一。best(0)=0，無法湊出時回傳 ∞。外層將 ∞ 轉成 −1。</p>
+<p class="lesson-question">best(remain) 會把每一種面額都試過一輪，遞迴去問 best(remain − coin)，再從裡面挑最小值加一。終止條件是 best(0) = 0，完全湊不出來時回傳 ∞，最後再由外層函式把 ∞ 轉成題目要求的 −1。</p>
 <div class="topic-lab" data-model="memo-coins"></div>
 
 
 <p>不同選擇常會到達相同 remain，例如先用 1 再用 3，與先用 3 再用 1。@cache 讓第二次查到相同 remain 時直接拿答案。</p>
-<p>若總額 A、不同面額 C，最多 A+1 個狀態，每個看 C 個候選，時間 O(AC)、快取空間 O(A)。遞迴深度最多約 A/minCoin，總額很大時可改用下一節的迭代表格。</p>
+<p>假設總額是 A、共有 C 種不同面額，最多會有 A + 1 個狀態，每個狀態要看 C 個候選，所以時間複雜度是 O(AC)，快取空間是 O(A)。不過遞迴深度最深會到 A / minCoin 層，如果總額很大可能會爆掉呼叫堆疊，這時候改用下一節的迭代表格會比較穩。</p>
 <pre><code class="language-python">from functools import cache
 from math import inf
 
@@ -47,9 +47,9 @@ def minimum_coins_memo(coins, amount):
 <h3 id="c11-tabulation">從零元開始，逐格長出答案</h3>
 <p class="lesson-question">把總額從 1 算到 amount。每一格嘗試最後一枚硬幣：對 s=6、coins=[1,3,4]，候選是 dp[5]+1、dp[3]+1、dp[2]+1，最小值來自 3+3，共兩枚。</p>
 <section class="algorithm-lab" id="inline-dp" data-lab="dp"><div class="lab-heading"><h4 id="inline-dp-title">最少硬幣</h4></div><form class="lab-inputs js-only" novalidate><label for="inline-dp-coins">不重複正面額（1–20）<input id="inline-dp-coins" name="coins" type="text" value="1, 3, 4" autocomplete="off" spellcheck="false"></label><label for="inline-dp-amount">總額（0–18）<input id="inline-dp-amount" name="amount" type="number" value="6" autocomplete="off" spellcheck="false" step="1"></label><button type="submit">套用輸入</button><p class="lab-error" role="status" hidden></p></form><div class="lab-controls js-only"><button type="button" data-action="prev" aria-label="最少硬幣上一步">上一步</button><button type="button" data-action="next" aria-label="最少硬幣下一步">下一步 →</button><button type="button" data-action="reset" aria-label="最少硬幣重設">重設</button><span class="lab-step" aria-live="off"></span></div><div class="lab-stage js-only"><div class="lab-visual"></div><dl class="lab-vars"></dl><p class="lab-explanation" role="status" aria-live="polite" aria-atomic="true"></p></div><div class="lab-principle"><strong>每一步維持的關係</strong><p>dp[s] 保存湊出 s 的最少枚數，依賴的較小總額已經完成。</p><small>O(amount×面額數) 時間、O(amount) 空間。</small></div><noscript><p>本單元的圖解、步驟與 Python 實作可直接閱讀。</p></noscript></section>
-<p>互動顯示當前格 s、依賴格 s−coin 與候選值。選「無法湊出」案例，觀察 ∞ 如何保留；選零元則直接得到空組合。</p>
-<p>想回傳實際硬幣，改善 dp[s] 時一起保存 chosen[s]=coin。從 amount 開始，反覆取 chosen 並扣掉面額，就走回 0。最少枚數無解回傳 −1，方案無解回傳 None，零元方案為 []。</p>
-<p>時間 O(AC)、空間 O(A)。這個成本依總額數值 A 增長，若輸入大小用 A 的位元長度衡量，屬於偽多項式（pseudo-polynomial）時間。</p>
+<p>上面的互動圖會標出目前在算的格子 s、它依賴的格子 s − coin 以及各個候選值。你可以試著切到「無法湊出」的範例看 ∞ 怎麼一路保留下來，或切到零元看為什麼直接就是空組合。</p>
+<p>如果除了枚數還想印出實際用了哪些硬幣，只要在更新 dp[s] 變小的同時順手記下 chosen[s] = coin。算完之後從 amount 開始，反覆查 chosen 並扣掉對應面額，就能一路倒推出完整的硬幣清單。依習慣，求最少枚數無解時回傳 −1，求實際方案無解時回傳 None，零元則回傳空串列 []。</p>
+<p>時間複雜度是 O(AC)，空間則是 O(A)。要注意這個成本是跟著總額數值 A 一起長大的；如果照演算法理論用 A 的位元長度來算輸入大小，這其實屬於偽多項式（pseudo-polynomial）時間。</p>
 <pre><code class="language-python">def minimum_coins(coins, amount):
     values = sorted(set(coins))
     if amount &lt; 0 or any(c &lt;= 0 for c in values):
@@ -99,16 +99,16 @@ def minimum_coins_memo(coins, amount):
 <tr><td>會算哪些狀態</td><td>從 amount 出發，只走到需要的剩餘金額</td><td>依序計算 0 到 amount</td></tr>
 <tr><td>依賴先後</td><td>呼叫更小的剩餘金額，等它回傳後組合答案</td><td>面額皆為正數，所以從小金額往大金額填</td></tr>
 <tr><td>額外工作</td><td>遞迴呼叫與快取查詢</td><td>迴圈與 list 索引讀寫</td></tr>
-<tr><td>記憶體</td><td>這份 @cache 程式保留已算狀態與當前呼叫路徑；若要提早釋放，需分析狀態的最後一次使用</td><td>這份程式保留 A+1 格；回推方案時仍需要來源資訊。其他 DP 若只依賴前一列，可考慮滾動陣列</td></tr>
+<tr><td>記憶體</td><td>這份 @cache 程式保留已算狀態與目前的呼叫路徑；若要提早釋放，需分析狀態的最後一次使用</td><td>這份程式保留 A+1 格；回推方案時仍需要來源資訊。其他 DP 若只依賴前一列，可考慮滾動陣列</td></tr>
 </tbody></table>
 <div class="check-yourself"><p>只保存 dp 最少枚數，還能回推一組方案嗎？</p><details><summary>看推理</summary><p>可以重新找滿足 dp[s]=dp[s−coin]+1 的 coin，再往較小總額走。額外保存 chosen 會讓回推更直接。</p></details></div>
 </section>
 <section class="lesson-unit" data-lesson="c11-knapsack">
 <h3 id="c11-knapsack">每件只有一份，容量要倒著更新</h3>
-<p class="lesson-question">0/1 背包每件物品最多選一次，總重量不超過 capacity，價值最大。完整狀態可寫成「只看前 i 件、容量上限 c 的最佳價值」；取這件時依賴上一列的 c−weight。</p>
+<p class="lesson-question">0/1 背包的規則是每件物品最多只能拿一次，要在總重不超過 capacity 的前提下讓總價值最大。如果用二維表格來寫，狀態就是「只考慮前 i 件物品、容量上限為 c 時的最大價值」；決定要拿第 i 件時，依賴的就是上一列的 c − weight。</p>
 
 <p>壓成一維後，容量由大到小走。更新 dp[c] 時，dp[c−weight] 還保留上一輪的狀態，因此這件物品只會被用一次。</p>
-<p>若由小到大更新，較小容量可能已經放過這件，再拿來更新大容量，就會重複取同一件。下方可不選任何物品，初始 dp 全為 0；重量採正整數，負價值會自然被略過。n 件、容量 W，時間 O(nW)、空間 O(W)。</p>
+<p>要是反過來由小到大更新，較小的容量可能已經把這件物品算進去了，後面較大的容量又去讀它，就會變成同一件物品拿了兩次。下面這段實作允許什麼都不選，所以初始 dp 全設為 0；重量規定為正整數，負價值的物品則會因為不如原本的 0 而自然被略過。n 件物品、容量上限 W 時，時間複雜度是 O(nW)，空間則是 O(W)。</p>
 <pre><code class="language-python">def knapsack_01(items, capacity):
     """items 為 (正整數重量, 價值)；可不選，總重至多 capacity。"""
     if capacity &lt; 0:
@@ -121,7 +121,7 @@ def minimum_coins_memo(coins, amount):
             dp[limit] = max(dp[limit], dp[limit - weight] + value)
     return dp[capacity]</code></pre>
 <figure><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="0/1 背包為何倒序：讀到的 dp[limit−weight] 必須仍來自上一輪物品" viewBox="0 0 760 305"><title>0/1 背包為何倒序：讀到的 dp[limit−weight] 必須仍來自上一輪物品</title><rect x="0" y="0" width="760" height="305" rx="12" fill="#f8fafc"/><text x="35" y="40" font-size="17" fill="#0f172a">只有一件：重量 2、價值 4；容量 4。</text><text x="35" y="90" font-size="16" fill="#0f172a">正序（錯）</text><rect x="180" y="64" width="200" height="44" rx="8" fill="#fee2e2" stroke="#334155"/><text x="280.0" y="91.0" text-anchor="middle" font-size="16" fill="#0f172a">dp[2] ← 4</text><path d="M380,86 L430,86" stroke="#64748b" stroke-width="2" fill="none"/><rect x="430" y="64" width="275" height="44" rx="8" fill="#fee2e2" stroke="#334155"/><text x="567.5" y="91.0" text-anchor="middle" font-size="16" fill="#0f172a">dp[4] ← dp[2]+4 = 8</text><text x="180" y="136" font-size="15" fill="#0f172a">把同一件物品用了兩次。</text><text x="35" y="202" font-size="16" fill="#0f172a">倒序（對）</text><rect x="180" y="176" width="240" height="44" rx="8" fill="#dcfce7" stroke="#334155"/><text x="300.0" y="203.0" text-anchor="middle" font-size="16" fill="#0f172a">dp[4] ← 舊 dp[2]+4 = 4</text><path d="M420,198 L465,198" stroke="#64748b" stroke-width="2" fill="none"/><rect x="465" y="176" width="240" height="44" rx="8" fill="#dcfce7" stroke="#334155"/><text x="585.0" y="203.0" text-anchor="middle" font-size="16" fill="#0f172a">之後 dp[2] ← 4</text><text x="35" y="273" font-size="15" fill="#0f172a">方向由相依關係決定；可無限重用的完全背包則需要另一種更新語意。</text></svg><figcaption>重量 2 的物品只有一件。容量倒序更新時，dp[4] 讀到的是本輪尚未改動的 dp[2]，因此不會重複使用同一件物品。</figcaption></figure>
-<p>三件物品的 (重量,價值) 為 (2,4)、(3,5)、(4,7)，容量上限 5。每列是完成一件物品後的狀態。</p>
+<p>三件物品的（重量、價值）為 (2,4)、(3,5)、(4,7)，容量上限 5。每列是完成一件物品後的狀態。</p>
 <table><thead><tr><th scope="col">完成的物品</th><th scope="col">容量 0</th><th scope="col">1</th><th scope="col">2</th><th scope="col">3</th><th scope="col">4</th><th scope="col">5</th></tr></thead><tbody>
 <tr><td>尚未處理</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
 <tr><td>(2,4)</td><td>0</td><td>0</td><td>4</td><td>4</td><td>4</td><td>4</td></tr>
@@ -136,7 +136,7 @@ def minimum_coins_memo(coins, amount):
 <p class="lesson-question">最長共同子序列（LCS）允許跳過字元，保留相對順序。令 dp[i][j] 是 a 前 i 個字元與 b 前 j 個字元的 LCS 長度。</p>
 
 <p>末字元相同時，把它接在兩邊各退一格的答案後面：dp[i−1][j−1]+1。不同時，至少略過其中一邊的末字元，取 max(dp[i−1][j],dp[i][j−1])。</p>
-<p>空前綴與任何字串的共同子序列長度都是 0，所以第 0 列與第 0 欄為 0。長度 m、n 時，時間 O(mn)，下方二維表空間 O(mn)；只求長度可再壓成前後兩列。</p>
+<p>空前綴跟任何字串的共同子序列長度都是 0，所以第 0 列和第 0 欄一開始都填 0。當兩個字串長度分別為 m 和 n 時，時間複雜度是 O(mn)；底下這份二維表格的空間是 O(mn)，如果只求長度而不回推內容，還能再壓成前後兩列。</p>
 <pre><code class="language-python">def lcs_length(a, b):
     """子序列可跳過元素，但不能改變相對次序。"""
     m, n = len(a), len(b)
@@ -153,12 +153,12 @@ def minimum_coins_memo(coins, amount):
 </section>
 <section class="lesson-unit" data-lesson="c11-matrix">
 <h3 id="c11-matrix">只能往右或下，前面的格子已經完成</h3>
-<p class="lesson-question">網格每格有進入成本，只能右移或下移。到 (r,c) 的最後一步來自上方或左方，所以成本是 <code>min(上方,左方)+當前格成本</code>。</p>
+<p class="lesson-question">網格每一格都有進入成本，而且只能往右或往下走。能走到 (r, c) 的最後一步只能從上方或左方過來，所以成本是 <code>min(上方, 左方) + 這一格的成本</code>。</p>
 <div class="topic-lab" data-model="matrix-cost"></div>
 
 
 <p>壓成一列 dp 時，由左到右更新。尚未覆寫的 dp[c] 是上一列同欄的答案，已更新的 dp[c−1] 是這一列左邊的答案。</p>
-<p>障礙用 None，遇到障礙把 dp[c] 設成 ∞，讓該路徑停止傳遞。起點成本包含在總和中，沒有路或空網格回傳 None。R×C 網格時間 O(RC)、額外空間 O(C)。</p>
+<p>遇到標記為 None 的障礙物時，就把 dp[c] 設回 ∞，阻斷這條路繼續往下傳。記得起點本身的成本也會算進總和，如果完全無路可走或傳入空網格就回傳 None。對於 R × C 的網格，時間複雜度是 O(RC)，壓縮後的額外空間只有 O(C)。</p>
 <pre><code class="language-python">def minimum_grid_path(grid):
     """只能往右或下；None 是障礙。回傳最小總和，無路可走則 None。"""
     if not grid:
@@ -183,15 +183,15 @@ def minimum_coins_memo(coins, amount):
                 dp[c] = min(above, left) + cost
     return None if dp[-1] == infinity else dp[-1]</code></pre>
 <figure><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="矩陣的局部相依：右下格只能從上或左抵達，形成無環的相依圖" viewBox="0 0 760 285"><title>矩陣的局部相依：右下格只能從上或左抵達，形成無環的相依圖</title><rect x="0" y="0" width="760" height="285" rx="12" fill="#f8fafc"/><rect x="245" y="20" width="150" height="58" rx="8" fill="#dbeafe" stroke="#334155"/><text x="320.0" y="54.0" text-anchor="middle" font-size="16" fill="#0f172a">上：dp[r−1][c]</text><rect x="30" y="130" width="165" height="58" rx="8" fill="#dbeafe" stroke="#334155"/><text x="112.5" y="164.0" text-anchor="middle" font-size="16" fill="#0f172a">左：dp[r][c−1]</text><rect x="245" y="130" width="185" height="58" rx="8" fill="#dcfce7" stroke="#334155"/><text x="337.5" y="164.0" text-anchor="middle" font-size="16" fill="#0f172a">目前：dp[r][c]</text><path d="M320,78 L320,130" stroke="#64748b" stroke-width="2" fill="none"/><path d="M195,159 L245,159" stroke="#64748b" stroke-width="2" fill="none"/><text x="475" y="60" font-size="16" fill="#0f172a">取上、左的較小值，</text><text x="475" y="90" font-size="16" fill="#0f172a">再加目前格子的代價。</text><text x="475" y="143" font-size="16" fill="#0f172a">障礙＝不可達（∞）</text><text x="475" y="174" font-size="16" fill="#0f172a">起點＝起點自己的代價</text><text x="35" y="250" font-size="16" fill="#0f172a">列由上到下、欄由左到右；即使代價有負數，仍沒有循環。</text></svg><figcaption>右下格依賴上方和左方，兩者都比它早完成。負數代價也可沿這個順序計算，因為只向右或下走的相依關係沒有循環。</figcaption></figure>
-<div class="check-yourself"><p>壓縮表格裡的 dp[c]，在更新前與更新後各代表哪一列？</p><details><summary>看推理</summary><p>更新前代表上一列的同一欄；更新後代表當前列的同一欄。這就是由左到右更新時能同時取得上方與左方的原因。</p></details></div>
+<div class="check-yourself"><p>壓縮表格裡的 dp[c]，在更新前與更新後各代表哪一列？</p><details><summary>看推理</summary><p>更新前代表上一列的同一欄；更新後代表目前這一列的同一欄。這就是由左到右更新時能同時取得上方與左方的原因。</p></details></div>
 <p class="unit-sources">原始文件與題目：<a href="https://leetcode.com/problems/minimum-path-sum/" target="_blank" rel="noopener">LeetCode 64．Minimum Path Sum</a></p>
 </section>
 <section class="lesson-unit" data-lesson="c11-state-machine">
 <h3 id="c11-state-machine">昨天的資格，決定今天能做什麼</h3>
 <p class="lesson-question">交易後有一天冷卻期，且最多持有一股。一天結束分成 hold（持股）、sold（今天剛賣）、rest（空手且可買）。三個狀態保存各自可能的最高現金。</p>
 
-<p>今天 hold 可延續昨天 hold，或從昨天 rest 扣價格買入；今天 sold 只能從昨天 hold 加價格賣出；今天 rest 可延續 rest，或讓昨天 sold 度過冷卻。</p>
-<p>同一天的三個新值都讀昨天狀態，所以先保存 old_hold、old_sold、old_rest。初始 rest=0，其餘為 −∞；最後回傳 max(rest,sold)，只採空手的已完成收益。時間 O(n)、額外空間 O(1)。</p>
+<p>走到今天結束時，hold 可以延續昨天的持股，或是從昨天的 rest 扣掉股價買入；sold 只能是把昨天的持股加價賣掉；rest 則可以是繼續維持空手，或是讓昨天剛賣出的 sold 度過一天冷卻期。</p>
+<p>因為同一天的三個新狀態都會用到昨天的舊值，實作時先用 old_hold、old_sold、old_rest 接住昨天的數字。一開始還沒有交易過，所以 rest 設為 0，其餘兩個無效狀態設為 −∞；跑到最後一天只取空手的已完成收益，回傳 max(rest, sold)。時間是 O(n)，額外空間只要 O(1)。</p>
 <pre><code class="language-python">def cooldown_profit(prices):
     """可多次交易，最多持有一股；賣出後隔天不能買入。"""
     hold = sold = float("-inf")
@@ -210,19 +210,19 @@ def minimum_coins_memo(coins, amount):
 </section>
 <section class="lesson-unit" data-lesson="c11-state-audit">
 <h3 id="c11-state-audit">兩段歷史能合併，是因為未來相同</h3>
-<p class="lesson-question">一個好的 DP 狀態把與未來無關的歷史丟掉。最少硬幣只需剩餘總額；LCS 需兩邊字串進度；冷卻交易還需目前持股與資格。</p>
+<p class="lesson-question">設計 DP 狀態的核心，就是把「不影響未來決策的歷史細節」通通丟掉。像湊硬幣只需要知道剩多少錢、LCS 需要知道兩個字串各比到哪裡，而冷卻交易還得記住手上現在有沒有股票、能不能買。</p>
 
 <p>判斷狀態是否足夠：任兩段歷史若落在同一狀態，後續可選動作與代價是否一致？若不同，就補上造成差異的維度。</p>
-<p>成本由狀態數乘上每格轉移工作得到。空間壓縮則看依賴的存活時間：只讀上一列可保留兩列，讀較遠歷史就要保留相應資料。</p>
+<p>複雜度就是把狀態總數乘上每格的轉移成本。至於能不能做空間壓縮，就看過去的狀態要活多久：只會讀上一列的資料時保留兩列就夠了；如果會往回讀好幾步之前的歷史，就得把那些資料留著。</p>
 <div class="check-yourself"><p>帶轉乘上限的最便宜路徑，狀態只寫目前城市夠嗎？</p><details><summary>看推理</summary><p>還需要已用或剩餘轉乘次數。同一城市的兩條路可能花費不同，也保留不同後續資格。</p></details></div>
 </section>
 <section class="lesson-unit" data-lesson="c11-exercises">
 <h3 id="c11-exercises">把幾種新題翻成狀態</h3>
 <p class="lesson-question">走階梯的序列數：dp[s] 是走到 s 的有序走法數，dp[0]=1；每個最後步長 step 貢獻 dp[s−step]。以 steps=[1,3,4]、s=4 為例，1+3 與 3+1 分別計數。</p>
 
-<p>不取相鄰元素的最大和：讀到 value，候選是沿用 previous，或用 before_previous+value。允許完全不選，所以全負數回傳 0。</p>
-<p>最少插入字元形成回文：dp[left][right] 描述區間。兩端相同就縮掉兩端，不同則在兩種縮一端的方案中取小值再加一；依區間長度由短到長填表，時間與空間 O(n²)。</p>
-<p>工作指派：mask 表示已使用哪些工作，bit_count(mask) 就是下一個人的編號。嘗試每個未使用工作並更新新 mask，時間 O(n·2ⁿ)、空間 O(2ⁿ)。</p>
+<p>如果題目改成不能選相鄰元素的最大總和，每次讀到新的 value 時只有兩個選擇：要嘛略過它沿用 previous，要嘛選它並加上 before_previous + value。因為題目允許一個都不選，全部都是負數時就會回傳 0。</p>
+<p>若要算最少插入幾個字元能變成回文，可以用 dp[left][right] 代表這段區間的答案。當兩端字元相同時，直接看裡面縮掉一圈的區間就好；兩端不同時，就從「補右邊配對左端」或「補左邊配對右端」兩種縮法裡挑較小的再加一。填表時依區間長度由短到長推進，時間與空間都是 O(n²)。</p>
+<p>工作指派問題則常用位元遮罩 mask 來標記哪些工作已被選走，而 mask 裡 1 的個數（bit_count）剛好就對應到下一個要指派的人。只要把每份還沒人做的工作試一遍並更新狀態即可，時間複雜度是 O(n·2ⁿ)，空間是 O(2ⁿ)。</p>
 <details class="worked-detail"><summary>Python · count_step_sequences</summary><pre><code class="language-python">def count_step_sequences(n, steps=(1, 3, 4)):
     choices = sorted(set(steps))
     if n < 0 or any(step <= 0 for step in choices):
@@ -280,17 +280,17 @@ def minimum_coins_memo(coins, amount):
 <h3 id="c11-checklist">從狀態的意思檢查整張表</h3>
 <p class="lesson-question">每一個初始值都應有故事：dp[0]=0 表示零成本；方法數的 dp[0]=1 表示一個空選擇；∞ 表示尚無可行方案；−∞ 表示尚無可行收益狀態。</p>
 
-<p>拿最小輸入手算兩三格，對照依賴是否已完成。壓縮空間時特別看正向或反向更新讀到的是哪一輪。</p>
-<p>要輸出方案，就保存選擇或前驅。先確定狀態與回傳位置，再決定如何壓縮；需要回推的資訊也屬於結果需求。</p>
+<p>寫完轉移式後，拿最小的測資手算前兩三格，順便確認這格依賴的前置狀態是不是都已經算完了。如果要把陣列壓成一維，更要看清楚正向或反向更新到底讀到上一輪還是這一輪的值。</p>
+<p>如果題目要求輸出具體方案，別忘了另外記下每一步的選擇或前驅。記得先確認狀態定義跟回傳位置完全沒問題了，再來動手壓縮空間——尤其如果要回推路徑，留著必要的來源資訊也是需求的一部分。</p>
 <div class="check-yourself"><p>0/1 背包與可重複取物品的背包，一維更新方向各是什麼？</p><details><summary>看推理</summary><p>0/1 背包容量倒序，讀上一輪狀態；可重複取同一物品時可正序，允許讀本輪已更新的較小容量。</p></details></div>
 </section>
 
 <section class="lesson-unit" data-lesson="c11-digit-dp">
 <h3 id="c11-digit-dp">上界有很多位時，按數字逐位計數</h3>
-<p class="lesson-question">要數出1到N之間，十進位各位數字和能被D整除的整數。N可以有上千位，逐個整數列舉會很慢，逐位選數字只需要保留有限種餘數。</p>
-<p>先備：<a href="#c11-state-audit">狀態語意</a>、<a href="#c13-mod">餘數</a>。狀態保存目前位數、數字和對D的餘數，以及前綴是否仍等於N的前綴（tight）。tight為真時，本位最多選N目前那一位；一旦選更小的數字，後續每位都可選0到9。</p>
-<p>例子N=30、D=4，合法數是4、8、13、17、22、26，共6個。前導零讓4可寫成04，數字和不受影響；全零代表0，最後從答案扣掉。若題目改成統計數字0出現次數，則要新增started狀態，避免把前導零當成真正數字。</p>
-<p>每一位最多2D種狀態，各試10個數字，時間O(LD·10)，滾動陣列空間O(D)。下面採迭代寫法，位數很長也不會增加Python呼叫堆疊。</p>
+<p class="lesson-question">假設要算出 1 到 N 之間，十進位各位數字總和能被 D 整除的整數有幾個。當 N 高達上千位數時，一個個列舉絕對跑不完；改用數位 DP 從高位往低位逐位挑數字，我們就只需要記住有限種餘數狀態。</p>
+<p>先備：<a href="#c11-state-audit">狀態語意</a>、<a href="#c13-mod">餘數</a>。狀態只需記住三個資訊：目前處理到第幾位、累積數字和對 D 取的餘數，以及前面的位數是不是還緊貼著上界 N（tight）。當 tight 為真時，這一位最多只能選到 N 對應的那個數字；一旦某一位選了比 N 更小的數字，後面就可以徹底放開，每位都能選 0 到 9。</p>
+<p>拿 N = 30、D = 4 舉例，合法的數字有 4、8、13、17、22、26 共 6 個。因為前導零不會改變數字總和，4 可以看成 04 一起算進去；唯一要注意的是全選 0 代表數值 0，最後從答案裡扣掉 1 就好。不過如果題目換成要統計「數字 0 出現幾次」，就得另外加一個 started 狀態，免得把前導零也算進去了。</p>
+<p>每一位最多只會有 2D 種狀態，每個狀態再試 0 到 9 共 10 個數字，總時間是 O(LD · 10)，搭配滾動陣列空間只需要 O(D)。底下直接寫成迭代版，就算位數破千也不會拉高 Python 的呼叫堆疊。</p>
 <div class="curriculum-lab" data-curriculum-lab="digit"></div>
 <pre><code class="language-python">def digit_sum_count(bound, divisor, mod=10**9 + 7):
     tight, loose = [0] * divisor, [0] * divisor
@@ -310,16 +310,16 @@ def minimum_coins_memo(coins, amount):
     return (tight[0] + loose[0] - 1) % mod
 
 assert digit_sum_count(&quot;30&quot;, 4) == 6</code></pre>
-<div class="check-yourself"><p>N=20、D=3時，哪些正整數符合？</p><details><summary>看推理</summary><p>3、6、9、12、15、18，共6個。數字和對3的餘數與整數對3的餘數相同，可把這組當成對照測試。</p></details></div>
+<div class="check-yourself"><p>N = 20、D = 3 時，哪些正整數符合？</p><details><summary>看推理</summary><p>3、6、9、12、15、18，共 6 個。數字和對 3 的餘數與整數對 3 的餘數相同，可把這組當成對照測試。</p></details></div>
 <p class="unit-sources">延伸閱讀：<a href="https://atcoder.jp/contests/dp/tasks/dp_s" target="_blank" rel="noopener">AtCoder Educational DP：Digit Sum</a></p>
 </section>
 
 <section class="lesson-unit" data-lesson="c11-convex-hull-trick">
 <h3 id="c11-convex-hull-trick">把平方成本拆成直線，快速找最佳轉移</h3>
-<p class="lesson-question">若dp[i]=min(dp[j]+(h[i]−h[j])²+C)，直接試所有j要O(n²)。展開平方後，每個舊狀態都變成一條直線，查詢新高度時只需找最小函式值。</p>
-<p>先備：<a href="#c11-framework">DP轉移</a>、<a href="#c05-monotonic-deque">單調佇列</a>。把式子改寫為 <code>h[i]²+C+min((-2h[j])·h[i]+dp[j]+h[j]²)</code>。對每個j建立斜率m=−2h[j]、截距b=dp[j]+h[j]²，查詢x=h[i]。</p>
-<p>若高度嚴格遞增，加入的斜率嚴格遞減，查詢x也遞增。保留直線下包絡線，可用deque移除永遠不會最優的中間線；查詢時若第二條已不比第一條差，第一條以後也不會再勝出。每條線最多進出一次，總時間O(n)，空間O(n)。交點順序用整數交叉乘法比較，避開浮點誤差。</p>
-<p>例子高度[1,3,4]、C=2：dp[0]=0；到3成本6；到4可由1直接走得11，或由3走得9，選9。若斜率或查詢順序不單調，改用Li Chao tree或支援二分查詢的線集合，別沿用這個只能向前淘汰的deque。</p>
+<p class="lesson-question">遇到這類轉移式 dp[i] = min(dp[j] + (h[i] − h[j])² + C) 時，暴力試過所有 j 會花上 O(n²)。只要把平方項展開拆開，每個舊狀態 j 就會變成一條一次直線，算新高度時等於在所有直線裡找最小的值。</p>
+<p>先備：<a href="#c11-framework">DP 轉移</a>、<a href="#c05-monotonic-deque">單調佇列</a>。把式子重新整理成 <code>h[i]²+C+min((-2h[j])·h[i]+dp[j]+h[j]²)</code>，你就會發現每個 j 都對應到一條斜率 m = −2h[j]、截距 b = dp[j] + h[j]² 的直線，而我們要查詢的橫座標正是 x = h[i]。</p>
+<p>如果高度 h 嚴格遞增，放進去的斜率就會嚴格遞減，查詢用的 x 也會一路遞增。這時候只要用雙端佇列（deque）維護直線組成的下包絡線：加新線時把永遠不可能最優的中間線從尾端踢掉；查詢時只要發現第二條線已經不比第一條差，因為後面 x 只會更大，第一條就再也沒機會勝出，直接從前端彈出即可。每條線最多進出佇列一次，總時間和空間都降到 O(n)。比較交點順序時改用整數交叉乘法，還能避開浮點數誤差。</p>
+<p>以高度 [1,3,4]、C = 2 來看：dp[0] = 0，跳到 3 的成本是 6；接著要到 4 時，從 1 直接跳過來要 11，從 3 跳過來只要 9，所以選 9。另外提醒，如果題目的斜率或查詢順序沒有單調性，就必須改用 Li Chao tree 或支援二分搜尋的線集合，不能硬套這個只能單向淘汰的 deque。</p>
 <div class="curriculum-lab" data-curriculum-lab="cht"></div>
 <pre><code class="language-python">from collections import deque
 
@@ -347,7 +347,7 @@ def frog_cost(heights, cost):
     return result
 
 assert frog_cost([1,3,4], 2) == 9</code></pre>
-<div class="check-yourself"><p>舊高度h[j]=3、dp[j]=6，轉成直線的斜率與截距是多少？</p><details><summary>看推理</summary><p>斜率−6，截距15。查詢x=4時直線值−9，再加x²+C=18，得到9。</p></details></div>
+<div class="check-yourself"><p>舊高度 h[j] = 3、dp[j] = 6，轉成直線的斜率與截距是多少？</p><details><summary>看推理</summary><p>斜率 −6，截距 15。查詢 x = 4 時直線值為 −9，再加上 x² + C = 18，就得到 9。</p></details></div>
 <p class="unit-sources">延伸閱讀：<a href="https://atcoder.jp/contests/dp/tasks/dp_z" target="_blank" rel="noopener">AtCoder Educational DP：Frog 3</a>；<a href="https://atcoder.jp/contests/dp/editorial?editorialLang=en" target="_blank" rel="noopener">AtCoder：Frog 3 CHT 解說</a></p>
 </section>
 </article>

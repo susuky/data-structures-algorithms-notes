@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # AI：公平的 Token 排程
-# 實作 solve(lengths, budget)，回傳每輪產生 token 的請求索引陣列。初始依索引排隊，長度 0 的請求略過；每輪從隊首取最多 budget 個「不同的活躍請求」，各產生一個 token，未完成者依序排回尾端。
+# 請實作 solve(lengths, budget)，回傳每一輪產生 token 的請求索引陣列。一開始依索引順序排隊，長度為 0 的請求直接略過；每一輪從佇列前端取出最多 budget 個不同的活躍請求，各自產出一個 token，還沒跑完的請求再依序排回佇列尾端。
 # 執行：python code-token-scheduler.py
 
 def solve(lengths, budget):

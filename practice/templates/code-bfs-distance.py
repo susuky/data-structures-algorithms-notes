@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # 配送路線最少幾站
-# 實作 solve(n, edges, start)，在 n 個節點（0 到 n-1）的無向、無權圖中，回傳 start 到各節點的最少邊數陣列。無法抵達填 -1。
+# 請實作 solve(n, edges, start)。在一個包含 n 個節點（編號 0 到 n-1）的無向無權圖中，回傳從起點 start 到各個節點的最少邊數陣列；若無法抵達則填 -1。
 # 執行：python code-bfs-distance.py
 
 def solve(n, edges, start):

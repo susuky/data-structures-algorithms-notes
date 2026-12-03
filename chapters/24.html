@@ -1,4 +1,4 @@
-<article id="chapter-24" data-title="候選很多，時間很長，怎麼少做一點"><h2>24 · 候選很多，時間很長，怎麼少做一點</h2><p class="chapter-intro">遇到暴力搜會超時的題目，不一定要硬背高深結構。先用遞增索引把列舉寫乾淨，再看能不能拆半配對，或乾脆跳過沒有事情發生的空檔時間。</p><section class="lesson-unit" data-lesson="c24-enumeration"><h3 id="c24-enumeration" data-syllabus="Enumeration exhaustive search combinations">每組只出現一次，列舉就容易檢查</h3><p class="lesson-question">從 [1,1,2,3] 選三個不同索引，找出總和為 6 的所有組合。答案有 (0,2,3) 與 (1,2,3)：前兩個 1 位在不同位置，對應兩種選法。</p>
+<article id="chapter-24" data-title="候選很多，時間很長，怎麼少做一點"><h2>24 · 候選很多，時間很長，怎麼少做一點</h2><p class="chapter-intro">遇到暴力搜尋會逾時的題目，不一定要硬背高深結構。先用遞增索引把列舉寫乾淨，再看能不能拆半配對，或乾脆跳過沒有事情發生的空檔時間。</p><section class="lesson-unit" data-lesson="c24-enumeration"><h3 id="c24-enumeration" data-syllabus="Enumeration exhaustive search combinations">每組只出現一次，列舉就容易檢查</h3><p class="lesson-question">從 [1,1,2,3] 選三個不同索引，找出總和為 6 的所有組合。答案有 (0,2,3) 與 (1,2,3)：前兩個 1 位在不同位置，對應兩種選法。</p>
 <div class="topic-lab" data-model="triple-enumeration"></div>
 <p>把合法候選寫成 <code>0 ≤ i &lt; j &lt; k &lt; n</code>。i 選完，j 從 i+1 開始；k 從 j+1 開始。任何三個不同索引都能排成唯一的遞增順序，因此每組都會被走到，而且只出現一次。</p>
 <pre><code class="language-python">def triples_with_sum(values, target):
@@ -31,7 +31,7 @@ def count_subset_sums(values, target):
     return sum(right[target - total] for total in left)</code></pre>
 <table><caption>左右子集合的總和要保留重複次數</caption><thead><tr><th scope="col">半邊</th><th scope="col">子集合</th><th scope="col">總和</th></tr></thead><tbody><tr><td>左 [4,-1]</td><td>[]、[4]、[-1]、[4,-1]</td><td>0、4、−1、3</td></tr><tr><td>右 [6,0]</td><td>[]、[6]、[0]、[6,0]</td><td>0、6、0、6</td></tr><tr><td>配對 a=3</td><td>右半需要 6</td><td>出現 2 次，所以新增 2 個答案</td></tr></tbody></table>
 <p>右半的兩個 6 分別來自 [6] 和 [6,0]。Counter 保留這個重數；換成 set 會少算選了 0 的那一組。左半也逐個子集合累加，即使總和相同，仍對應不同索引選法。負數照樣可以配對，過程只用加法與查表。</p>
-<p>令 h=⌈n/2⌉，兩半各最多 2ʰ 個總和。字典採平均 O(1) 查詢時，總時間與空間都是 O(2ʰ)。n=40 時，每半約 2²⁰ 個候選，規模比直接展開 2⁴⁰ 小得多。若記憶體有限，可排序一側總和，另一側用二分查相同值區間，花 O(2ʰ·h) 時間。</p>
+<p>令 h=⌈n/2⌉，兩半各最多 2ʰ 個總和。字典採平均 O(1) 查詢時，總時間與空間都是 O(2ʰ)。n=40 時，每半約 2²⁰ 個候選，規模比直接展開 2⁴⁰ 小得多。若記憶體有限，可排序一側總和，另一側用二分搜尋找相同值區間，花 O(2ʰ·h) 時間。</p>
 <div class="check-yourself"><p>values=[0,0,0]，target=0。每一個子集合都符合，答案是多少？空陣列 target=0 又是多少？</p><details><summary>看推理</summary><p>三個 0 各自可選或不選，共 2³=8 個子集合。空陣列也有一個子集合，就是空集合，其總和是 0，所以答案為 1。</p></details></div>
 <p class="unit-sources">延伸閱讀：<a href="https://cses.fi/book/book.pdf" target="_blank" rel="noopener">Competitive Programmer’s Handbook：Meet in the middle</a></p>
 <p class="unit-sources">延伸閱讀：<a href="https://cses.fi/problemset/task/1628/" target="_blank" rel="noopener">CSES：Meet in the Middle 的子集合計數題</a></p></section><section class="lesson-unit" data-lesson="c24-simulation"><h3 id="c24-simulation" data-syllabus="Simulation discrete event FIFO scheduling">機器閒著時，直接跳到下一筆抵達</h3><p class="lesson-question">一台機器依到達順序處理工作，不中斷正在做的工作。三筆工作分別是（到達 0，花 3）、（到達 1，花 2）、（到達 8，花 1）。第二筆等到時間 3 才開始；做完它是時間 5，機器直接等到 8。</p>

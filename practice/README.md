@@ -1,16 +1,16 @@
 # Python 實作評測
 
-這裡有 39 道實作題，涵蓋 25 章，共 1014 個案例與 12 個操作量檢查。題目、評測資料與網頁使用相同來源，可完全離線執行。
+這裡收錄了 39 道實作題，涵蓋 25 個章節，包含 1014 個案例與 12 個操作量檢查。所有題目、評測資料和網頁都共用同一份來源，下載後就能完全離線執行。
 
 ## 開始一題
 
-將 templates/ 裡的單題檔案複製到自己的作業資料夾，修改 solve，再執行：
+從 templates/ 挑一題複製到自己的作業資料夾，打開檔案把 solve 寫完，再執行：
 
 ~~~powershell
 python code-kmp-matches.py
 ~~~
 
-程式會逐一顯示結果，並在旁邊產生 code-kmp-matches.result.json。在網頁實作區展開「下載 Python 練習與結果」，匯入這份檔案。未通過的案例會列出輸入、預期與實際輸出。
+程式會逐筆印出測試結果，並在同一個資料夾產生 code-kmp-matches.result.json。回到網頁實作區展開「下載 Python 練習與結果」就能匯入這份檔案；沒通過的案例會把輸入、預期輸出與實際輸出列出來。
 
 ## 使用獨立程序評測
 
@@ -20,9 +20,9 @@ python code-kmp-matches.py
 python practice/judge.py code-kmp-matches C:\my-practice\code-kmp-matches.py --report python-result.json
 ~~~
 
-每個案例與操作量檢查使用獨立 Python 程序，最多執行 2 秒。語法錯誤、執行例外與無限迴圈都會顯示對應結果。報告可直接匯入網頁，輸出正確及操作量達標都會重新判定。
+每個案例與操作量檢查都會開一個獨立 Python 程序來跑，時間上限為 2 秒；不管是語法錯誤、執行期例外還是無窮迴圈，都會回報對應的失敗訊息。產出的報告可以直接匯入網頁，系統會重新判定輸出正確性與操作量是否達標。
 
-二分搜尋、前綴和計數與單調佇列會額外量測多種規模的元素讀取次數。程式即使算出正確答案，操作量超過上限仍會顯示未達標。
+針對二分搜尋、前綴和計數與單調佇列這幾類題目，評測還會額外統計不同資料規模下的元素讀取次數。就算答案算對了，只要操作量超過上限，一樣會判定為未達標。
 
 ## 依章節選題
 
@@ -54,11 +54,11 @@ python practice/judge.py code-kmp-matches C:\my-practice\code-kmp-matches.py --r
 | 24 | [專題：精確滑動窗限流](templates/code-rate-limiter.py) |
 | 25 | [AI：數值穩定的 Softmax](templates/code-stable-softmax.py)、[AI：向量檢索的精確基準](templates/code-nearest-k.py)、[AI：公平的 Token 排程](templates/code-token-scheduler.py)、[整合專題：有期限的推論批次](templates/code-admission-control.py) |
 
-先用題目前兩個案例推導狀態與不變量，再執行完整評測。通過後回到網頁的「延伸實作」，挑選另一個條件不同的題目。
+動手寫之前，先拿題目前兩個案例推導出狀態與不變量，再跑完整評測。通過後回到網頁的「延伸實作」，挑一題限制條件不一樣的題目繼續練習。
 
 ## 教材維護
 
-source/code-arena.js 與 source/arena-projects.js 保存題目，source/arena-evaluation.js 提供延伸案例與操作量檢查。更新題庫後執行：
+題庫內容放在 source/code-arena.js 與 source/arena-projects.js，延伸案例和操作量檢查則定義在 source/arena-evaluation.js。每次更新題庫後，記得執行：
 
 ~~~powershell
 node practice/generate.js
@@ -66,4 +66,4 @@ node tests/test_practice_package.js
 python tests/test_python_judge.py
 ~~~
 
-generate.js 會更新發行用的 templates/、fixtures.json 與這份題目目錄。自己的答案請保存在作業資料夾。
+執行 generate.js 會同步更新發行用的 templates/、fixtures.json 與這份題目目錄；你自己的練習答案記得另外存在作業資料夾裡。

@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # 不重複的最長片段
-# 實作 solve(text)，回傳不含重複字元的最長連續片段長度。每個 Unicode code point 算一個字元，長度與索引都以字元計算。
+# 請實作 solve(text)，回傳不含重複字元的最長連續片段長度。每個 Unicode code point 視為一個字元，長度與索引都以字元為單位計算。
 # 執行：python code-unique-window.py
 
 def solve(text):

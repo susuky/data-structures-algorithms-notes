@@ -1,7 +1,7 @@
 {
   "id": "runtime-engineering",
   "title": "執行緒、程序與記憶體",
-  "subtitle": "修好競爭、排隊與取消，再用量測選擇執行方式。",
+  "subtitle": "修好競爭、排隊與取消，再用量測數據決定執行方式。",
   "level": "Junior → Senior",
   "minutes": 180,
   "prerequisites": [
@@ -10,9 +10,9 @@
     "佇列與共享狀態"
   ],
   "outcomes": [
-    "用 Barrier 穩定重現 lost update，選對臨界區",
+    "用 Barrier 穩定重現 lost update，挑出正確的臨界區範圍",
     "實作有容量上限、deadline、取消與錯誤傳遞的 worker pipeline",
-    "比較 spawn、執行緒、串流 I/O 與資料配置成本"
+    "比較 spawn、執行緒、串流 I/O 與記憶體配置成本"
   ],
   "commands": [
     "python test_project.py",
@@ -50,55 +50,55 @@
     {
       "id": "race",
       "title": "六個人加一，為什麼只剩 25？",
-      "prompt": "六個執行緒各做 25 輪；每輪全部讀完才寫 old + 1。推導結果，畫出兩個執行緒的一輪交錯，並說明鎖與 Barrier 的位置。",
-      "hint": "第二個 Barrier 確保下一輪開始前，這一輪的寫入都完成。",
-      "answer": "每輪只增加一，25 輪得到 25。把 Barrier 放在鎖外；進鎖後才讀、加一、寫回，六人各 25 輪得到 150。持鎖等 Barrier 會阻止其他參與者抵達。"
+      "prompt": "六個執行緒各跑 25 輪；每輪都等大家讀完才各自寫回 old + 1。請推導最後結果、畫出兩個執行緒在一輪內的交錯時序，並說明鎖與 Barrier 該擺在哪裡。",
+      "hint": "第二個 Barrier 用來確保下一輪開始之前，這一輪的寫入通通都已經落地。",
+      "answer": "因為每輪總數只加到一，25 輪下來總共只會拿到 25。正確做法是把 Barrier 放在鎖外面；進鎖後才連續做讀取、加一與寫回，六人各 25 輪就會得到 150。要是先拿著鎖再去等 Barrier，其他執行緒全都會卡在鎖外面。"
     },
     {
       "id": "budget",
       "title": "容量 32 夠不夠？",
-      "prompt": "每筆 64 KiB，4 個 worker，queue 容量 32；到達率 120/s、服務率 100/s。算輸入工作記憶體與 30 秒積壓，提出可持續政策。",
-      "hint": "排隊與執行中的資料都還活著；輸出另算。",
-      "answer": "32+4 筆約 2.25 MiB，另加 producer 當前筆與輸出。30 秒累積 600 筆。選阻塞上游、明確拒絕或提高處理率；大 queue 只延後塞滿。"
+      "prompt": "每筆輸入 64 KiB、配置 4 個 worker、佇列容量 32；到達率 120/s、服務率 100/s。請算出輸入佔用的工作記憶體與 30 秒後的積壓量，並提出能長期運作的策略。",
+      "hint": "排隊中和正在執行的資料都還活在記憶體裡，輸出端佔的空間則另外算。",
+      "answer": "32 + 4 筆輸入大約占 2.25 MiB，另外還要加上 producer 手上目前那一筆與輸出空間。在這種供不應求的速度下，30 秒就會累積 600 筆；想撐住服務只能阻塞上游、明確拒絕或提高處理率，單純把佇列開大只會延後塞滿的時間。"
     },
     {
       "id": "deadline",
       "title": "只有一件工作也要取消",
-      "prompt": "一件工作耗時 250 ms，deadline 20 ms；producer 已送完資料。主執行緒與 worker 各要做什麼，才能及時結束？",
-      "hint": "提交完成和工作完成有不同時刻。",
-      "answer": "入口建唯一 monotonic deadline；等待 worker 時持續檢查；到期設定 Event。worker 使用 Event.wait 或短運算區塊返回，主執行緒 join 完才回報 PipelineTimeout。"
+      "prompt": "單一件工作需要跑 250 ms，但系統給的 deadline 只有 20 ms，且 producer 早就把資料送完了。主執行緒與 worker 各自該怎麼做才能及時停下來？",
+      "hint": "「送交完成」和「工作跑完」是兩個不同的時間點。",
+      "answer": "在入口處建立唯一一個 monotonic deadline，等待 worker 期間也要持續比對它；時間一到就設定 Event。worker 必須用 Event.wait 或拆成短運算區塊定期檢查並回傳，主執行緒等全部 worker 都 join 回來後，才向外回報 PipelineTimeout。"
     },
     {
       "id": "spawn",
       "title": "開程序更慢，要怎麼改？",
-      "prompt": "四件小工作 sequential 29.5 ms，兩個 spawn worker 137.2 ms。提出兩項實驗，判斷該用程序還是執行緒。",
-      "hint": "拆出啟動、序列化、運算與合併。",
-      "answer": "把運算規模放大並重用 pool，固定輸入比較中位數；再把工作改為 I/O 等待測 thread。純 Python CPU 可用 process 平行化，但小批次會被 spawn 成本主導。"
+      "prompt": "四件小工作跑單執行緒只要 29.5 ms，開兩個 spawn worker 卻花掉 137.2 ms。請設計兩項實驗，判斷這類工作到底該用程序還是執行緒。",
+      "hint": "把時間拆成啟動、序列化、實際運算與結果合併來看。",
+      "answer": "第一項實驗把單件運算規模放大並重複使用同一個 pool，固定輸入後比較中位耗時；第二項實驗把工作換成 I/O 等待，改測執行緒表現。純 Python CPU 密集運算確實能靠 process 平行化，但小批次任務往往會被 spawn 啟動成本整個吃掉。"
     },
     {
       "id": "locality",
-      "title": "哪些數字能支持記憶體改動？",
-      "prompt": "streaming、row sequential、column sequential、column shuffled 各跑三種規模。你的效能報告應用哪些量測支持結論？",
-      "hint": "區分 Python 配置、程序記憶體、CPU 硬體計數與總時間。",
-      "answer": "用 tracemalloc 看 Python 配置峰值，程序工具看工作集，perf 看 cache misses/page faults，獨立計時比較中位數。說明物件數、欄位投影、順序與預熱如何影響結果，提出下一個可驗證假設。"
+      "title": "哪些數字能佐證記憶體改動？",
+      "prompt": "分別在 streaming、row sequential、column sequential 與 column shuffled 四種模式下跑三種規模。你的效能報告應該引用哪些量測來佐證結論？",
+      "hint": "把 Python 物件配置、程序整體記憶體、CPU 硬體計數與總執行時間拆開來看。",
+      "answer": "用 tracemalloc 追 Python 配置峰值，用作業系統工具看程序工作集，用 perf 觀察 cache misses 與 page faults，計時則另外單獨跑並比較中位數。報告裡要說明物件數量、欄位投影、存取順序和預熱如何左右數據，最後再提出下一個可驗證的假設。"
     },
     {
       "id": "source-io",
       "title": "來源卡在 next，誰檢查期限？",
-      "prompt": "generator 的 next 裡做一次 recv，發送端150 ms後才送資料，bounded_map timeout=20 ms。解釋為何外層期限延後才被發現，並改成可取消的來源。",
-      "hint": "讓來源拿到同一個stop event與remaining()，每次I/O設定有限timeout。",
-      "answer": "next在producer執行緒執行，阻塞recv期間外層沒有控制權。傳入factory(stop,remaining)，用min(10 ms,remaining())設定recv timeout，超時後檢查stop與剩餘budget；到期返回，主流程join workers後回報PipelineTimeout。source_demo.py提供可執行對照。"
+      "prompt": "generator 的 next 裡面做了一次阻塞 recv，發送端等 150 ms 後才送資料，而 bounded_map 的 timeout 設為 20 ms。請解釋為什麼外層期限會延後才被發現，並說明怎麼改寫成可取消的來源。",
+      "hint": "讓資料來源也拿到同一個 stop event 和 remaining()，每次 I/O 都設下有限的 timeout。",
+      "answer": "因為 next 是在 producer 執行緒裡跑的，在阻塞 recv 還沒結束前，外層迴圈根本拿不到控制權。只要改傳 factory(stop, remaining)，每次都用 min(10 ms, remaining()) 設定 recv 的 timeout，逾時後回頭檢查 stop 與剩餘時間預算；一旦到期就立刻回傳，讓主流程 join 所有 worker 後回報 PipelineTimeout。source_demo.py 裡就有可以直接執行的對照範例。"
     }
   ],
   "checkpoints": [
     {
       "id": "counter",
       "title": "修復共享計數",
-      "deliverable": "starter 修正與兩個執行緒的交錯圖",
+      "deliverable": "starter 修正版與兩個執行緒的交錯時序圖",
       "criteria": [
-        "六人 × 25 輪回傳 150",
-        "鎖包住完整 read-modify-write",
-        "Barrier 不在鎖內"
+        "六人各跑 25 輪能穩定回傳 150",
+        "鎖有完整包住 read-modify-write 區段",
+        "Barrier 確實放在鎖外面"
       ]
     },
     {
@@ -106,31 +106,31 @@
       "title": "完成有界工作流程",
       "deliverable": "工作佇列實作與行為測試輸出",
       "criteria": [
-        "保留輸入順序",
-        "peak_queued 不超過 capacity",
-        "worker 例外回傳且沒有殘留執行緒"
+        "回傳結果保留原本輸入順序",
+        "peak_queued 數值不超過 capacity",
+        "worker 拋出例外時能正確傳回，且沒有殘留執行緒"
       ]
     },
     {
       "id": "lifecycle",
       "title": "取消與期限",
-      "deliverable": "取消／deadline／producer 例外的重現命令",
+      "deliverable": "取消、deadline 與 producer 例外的重現命令",
       "criteria": [
-        "預先取消不執行工作",
-        "只有一件工作也會逾時",
-        "離開函式前 join 全部 worker",
-        "合作式socket來源把剩餘budget傳入I/O，取消後無殘留執行緒"
+        "預先取消時不會啟動任何工作",
+        "就算只有一件工作照樣能準時逾時",
+        "函式離開前一定會 join 全部 worker",
+        "合作式 socket 來源有把剩餘時間預算傳進 I/O，取消後沒有殘留執行緒"
       ]
     },
     {
       "id": "profile",
       "title": "效能決策審查",
-      "deliverable": "三種規模的量測與一頁決策",
+      "deliverable": "三種規模的量測數據與一頁決策說明",
       "criteria": [
-        "功能結果一致",
-        "計時與記憶體追蹤分開",
-        "解釋 spawn 拐點與資料配置",
-        "提出有界串流輸出的延伸設計"
+        "四種存取模式的功能輸出結果完全一致",
+        "計時與記憶體追蹤分開量測",
+        "能解釋 spawn 拐點與資料配置的成本來源",
+        "能提出有界串流輸出的延伸設計方案"
       ]
     }
   ]

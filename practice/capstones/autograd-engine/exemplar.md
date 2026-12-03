@@ -2,25 +2,25 @@
 
 ## 實作判斷
 
-Tensor 的 parents 保存有順序的輸入邊；拓撲遍歷的 visited 用於避免重複排程節點。兩者分工讓 x*x 的兩條導數都能到達 x。每次 backward 使用新的中間 gradient map，leaf 的 grad 接收此次增量。
+Tensor 的 `parents` 用來保存有順序的輸入邊，拓撲走訪的 `visited` 則避免同一個節點被重複排程。兩者各司其職，才能讓 `x*x` 的兩條導數都順利回到 x。每次呼叫 backward 都會建立一份新的中間 gradient map，leaf 的 `grad` 只負責接收這次算出來的增量。
 
-unbroadcast 先歸約多出的前導軸，再處理原 shape 為1的軸。matmul 在計算 VJP 前補回向量的人工維度，對 batch 軸歸約後再移除。這兩個規則讓同一份 backward 同時處理向量內積、矩陣乘法和多維 batch broadcasting。
+`unbroadcast` 會先歸約多出來的前導軸，再處理原本形狀為 1 的軸；`matmul` 則在算 VJP 之前補回向量的人工維度，對 batch 軸歸約後再移除。靠這兩個規則，同一份 backward 就能同時處理向量內積、矩陣乘法和多維 batch broadcasting。
 
 ## 最小反例
 
-q=x²、z=q+qx、x=3，正確梯度33。如果先處理q再處理qx，q只看到加法傳回的1，會漏掉乘法路徑。若把parents改成集合且沒有保留重複邊，x*x的梯度可能少一半。
+以 q=x²、z=q+qx、x=3 為例，正確的梯度是 33。如果先處理 q 再處理 qx，q 只會看到加法傳回來的 1，直接漏掉乘法這條路徑；要是把 `parents` 改成集合卻沒保留重複邊，`x*x` 的梯度也會少掉一半。
 
-另一個修正是x⁰在x=0的梯度。直接套p×x^(p−1)會產生0×∞；此運算的函數值恒為1，VJP直接回傳零。測試加入零張量的零次方，確認數值有限且梯度全0。
+另一個容易出錯的地方是 x⁰ 在 x=0 的梯度。直接套用 `p×x^(p−1)` 會算出 0×∞；但因為 x⁰ 這個運算的函數值恆為 1，VJP 直接回傳零就行。測試裡也加入了零張量的零次方，確認數值有限且梯度全為 0。
 
 ## 獨立驗收
 
-八組驗收涵蓋共享DAG、broadcast有限差分、向量／矩陣／batch matmul、reshape與reduction、大logits loss、power/division/ReLU、PyTorch逐參數梯度對照，以及深圖、constant parent 與非純量 VJP 契約。參考解在seeds17、73、509通過；起始程式在所有learner邊界失敗。
+八組驗收涵蓋了共享 DAG、broadcast 有限差分、向量／矩陣／batch matmul、reshape 與 reduction、大數值 logits 的 loss、power／division／ReLU、PyTorch 逐參數梯度對照，以及深圖、常數 parent 和非純量 VJP 契約。參考解在 seed 17、73、509 都順利通過；起始程式則在所有 learner 邊界測試失敗。
 
-第二輪 review 找到 axes=(-1,0,1) 的反排列錯誤。我先把負軸轉成 (2,0,1)，再求逆排列 (1,2,0)，加入帶不同元素權重的 upstream 回歸。深圖也移入 learner 驗收，使用遞迴 DFS 的版本會在 1,500 層案例失敗。訓練驗收改由 runner 控制固定的非線性資料、訓練迴圈與 heldout 量測；交付的指標可直接由 logits 重算。
+第二輪審閱抓出 `axes=(-1, 0, 1)` 的反排列錯誤。我先把負軸轉成 `(2, 0, 1)` 再求逆排列 `(1, 2, 0)`，並補上一組帶不同元素權重的 upstream 回歸測試。深圖也一起收進 learner 驗收，用遞迴 DFS 寫的版本會在 1,500 層的案例失敗。至於訓練驗收，改由 runner 控制固定的非線性資料、訓練迴圈與 heldout 量測；交付的各項指標都可以直接從 logits 重新算出來。
 
 ## 真正訓練的結果
 
-使用NumPy引擎，seed17、2→16→2網路、tanh、SGD步長0.2、180steps。128個train點與256個validation點獨立生成，目標為x₀×x₁>0。
+這裡使用 NumPy 引擎，在 seed 17 上訓練 2→16→2 兩層網路，隱藏層採用 tanh，以 SGD 步長 0.2 跑 180 步。128 筆訓練點與 256 筆驗證點各自獨立產生，目標規則為 `x₀×x₁ > 0`。
 
 | Step | Train loss | Validation loss | Validation accuracy |
 |---:|---:|---:|---:|
@@ -29,8 +29,8 @@ q=x²、z=q+qx、x=3，正確梯度33。如果先處理q再處理qx，q只看到
 | 120 | 0.480863 | 0.491189 | 0.839844 |
 | 180 | 0.338591 | 0.337591 | 0.882812 |
 
-原始結果在example-training.json。程式沒有呼叫框架的backward；PyTorch只出現在獨立的梯度對照測試。seed73另經同一套訓練回歸通過。
+原始紀錄放在 `example-training.json`。整個訓練流程完全沒有呼叫外部框架的 backward，PyTorch 只出現在獨立的梯度對照測試中；seed 73 也經過同一套訓練回歸測試並通過。
 
 ## 下一次審查
 
-Reviewer把batch從5改成7、增加共享bias，並傳入非全1的VJP向量。我會先用小矩陣手算，再以finite difference驗證。加入gather時，重複索引需要scatter-add；這與共享DAG累積是同一個不變量。
+審查者把 batch size 從 5 改成 7、加上共享 bias，並傳入非全 1 的 VJP 向量。動手改之前，我會先拿小矩陣手算一遍，再用有限差分驗證；之後加入 gather 時，遇到重複索引需要做 scatter-add，這和共享 DAG 的梯度累加守的是同一個不變量。

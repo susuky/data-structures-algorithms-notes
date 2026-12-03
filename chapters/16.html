@@ -1,14 +1,14 @@
 <article id="chapter-16" data-title="字串比對與索引">
 <h2>16 · 字串比對與索引</h2>
-<p class="chapter-intro">字串比對怕的就是每次失敗都退回原點重頭掃。KMP 把剛比對過的資訊留成前綴表，滾動雜湊讓視窗往右一格就能算出新指紋，後綴陣列則乾脆把所有尾巴排好讓查詢變二分。</p>
+<p class="chapter-intro">字串比對最怕每次失敗都退回原點重頭掃。KMP 把剛比對過的資訊留成前綴表，滾動雜湊讓視窗往右一格就能算出新指紋，後綴陣列則乾脆把所有尾巴排好，讓查詢變成二分搜尋。</p>
 <section class="lesson-unit" data-lesson="c16-string-matching">
 <h3 id="c16-string-matching">比對失敗後，已經相同的字可以留下多少？</h3>
 
-<p class="lesson-question">在長文字裡找出所有 <code>ababaca</code>。遇到失敗時，KMP 讓文字指標繼續向前，從已比對字串的相同字首與字尾找下一個起點。</p>
-<p><code>pi[i]</code> 是 pattern[0:i+1] 的最長真字首、且同時也是字尾的長度。「真字首」的長度嚴格小於整段。例如 <code>ababa</code> 的共同字首字尾是 <code>aba</code>，所以 pi[4]=3。若下一字元比對失敗，已匹配長度 j 改為 pi[j−1]，先沿用這 3 個字。</p>
+<p class="lesson-question">想在長文字裡找出所有 <code>ababaca</code>，遇到比對失敗時，KMP 不會把文字指標往回拉，而是從已比對字串裡「字首跟字尾相同」的部分，直接跳到下一個起點。</p>
+<p>前綴函式 <code>pi[i]</code> 代表 pattern[0:i+1] 裡，最長的「同時是真字首也是字尾」的長度（「真字首」要求長度嚴格小於整段字串）。例如 <code>ababa</code> 最長的共同字首字尾是 <code>aba</code>，所以 pi[4] = 3。只要下一個字元比對失敗，就把已匹配長度 j 退回 pi[j−1]，直接沿用這 3 個字繼續比。</p>
 <figure><table><thead><tr><th scope="col">文字索引／字元</th><th scope="col">匹配長度變化</th><th scope="col">原因</th></tr></thead><tbody><tr><td>0…4：ababa</td><td>0→5</td><td>連續符合</td></tr><tr><td>5：b</td><td>5→3→4</td><td>回到 aba，再接 b</td></tr><tr><td>6：a</td><td>4→5</td><td>接成 ababa</td></tr><tr><td>7：c</td><td>5→6</td><td>符合 c</td></tr><tr><td>8：a</td><td>6→7</td><td>找到起點 2</td></tr></tbody></table><figcaption>在 abababaca 搜尋 ababaca。讀到索引 5 的 b 時，預期 c 失敗；回到長度 3 後，同一個 b 可以接上。</figcaption></figure>
-<p>建立 pi 本身也會沿失敗鏈回退。模式 ababaca 處理索引 5 的 c 時，先試已知的長度 3，預期 b；退到 pi[2]=1，預期仍是 b；再退到 pi[0]=0，c 與開頭 a 也不同，所以 pi[5]=0。同一個 c 留在原位，候選長度依序從 3→1→0。</p>
-<p>建立 pi 花 O(m)，掃描文字花 O(n)，總時間 O(n+m)、空間 O(m)，另計輸出。j 每次增加都伴隨一個新字元，回退次數受先前增加量限制。找到完整模式後也回到 pi[j−1]，所以重疊匹配會保留：在 aaaa 找 aa，可回傳 [0,1,2]。如果搜尋空字串，這個函式會回傳每個字元間隙 0…n。</p>
+<p>建立 pi 陣列本身也在做同樣的回退。以模式 ababaca 算到索引 5 的 c 為例，原本已知長度為 3（預期下一個字是 b）；對不上就退到 pi[2] = 1（預期還是 b），還是不合再退到 pi[0] = 0，最後發現 c 跟開頭的 a 也不同，於是確定 pi[5] = 0。整個過程裡，索引 5 的 c 留在原位，只有候選長度依序從 3 → 1 → 0 往回縮。</p>
+<p>建立 pi 要花 O(m)、掃描文字花 O(n)，扣除輸出陣列本身，總時間複雜度 O(n + m)、空間 O(m)。之所以保證線性時間，是因為 j 每增加 1 都伴隨一個新字元，總回退次數不會超過先前的增加量。另外，找到完整模式後一樣會退回 pi[j−1]，所以重疊匹配不會漏掉：例如在 aaaa 裡找 aa，會回傳 [0, 1, 2]；若搜尋空字串，這個函式則會回傳每個字元間隙 0…n。</p>
 <pre><code class="language-python">def prefix_function(pattern):
     pi = [0] * len(pattern)
     for i in range(1, len(pattern)):
@@ -42,10 +42,10 @@ def kmp_find_all(text, pattern):
 <section class="lesson-unit" data-lesson="c16-hash-function">
 <h3 id="c16-hash-function">每個字元都參與計算，最後再找槽位</h3>
 
-<p class="lesson-question">要把字串鍵分散到雜湊表的槽位，可以把字元依序帶入 h=(h×base+字元值) mod modulus。base 讓同樣字母、不同順序得到不同的計算路徑。</p>
-<p>以 base=31、modulus=101 計算 cat，Unicode 碼點依序是 99、97、116。每加入一字，舊內容乘上 31，再加上新字。最後要放進大小 M 的表，可以使用 h%M 找槽位，再在槽位內比對原始鍵。</p>
+<p class="lesson-question">要把字串鍵均勻分散到雜湊表的槽位，可以把字元依序帶進滾動算式 h = (h × base + 字元值) mod modulus。乘上 base 的用意，就是讓組成字母相同但順序不同的字串走進不同的計算路徑。</p>
+<p>以 base = 31、modulus = 101 計算 cat 為例，三個字元的 Unicode 碼點依序是 99、97、116。每讀進一個字元，就把舊內容乘上 31 再加上新字。最後要放進大小為 M 的表格時，就用 h % M 找出槽位，並在槽位裡比對原始鍵確認。</p>
 <figure><table><thead><tr><th scope="col">新字元</th><th scope="col">運算</th><th scope="col">h</th></tr></thead><tbody><tr><td>c</td><td>(0×31+99)%101</td><td>99</td></tr><tr><td>a</td><td>(99×31+97)%101</td><td>35</td></tr><tr><td>t</td><td>(35×31+116)%101</td><td>90</td></tr></tbody></table><figcaption>cat 的多項式可寫成 99×31²+97×31+116，每一步取餘數能維持相同結果。</figcaption></figure>
-<p>長度 m 的鍵需要 O(m) 時間、O(1) 工作空間，以固定大小整數算術計。modulus 個結果要容納任意多字串，碰撞會自然出現；查詢時沿著相同槽位尋找、再比較原始鍵，就能得到正確結果。教材用小 modulus 讓計算清楚，實際選參數時會依鍵的分布與表格大小安排。</p>
+<p>在固定大小整數算術下，長度 m 的鍵需要 O(m) 時間與 O(1) 工作空間。因為區區 modulus 個輸出要容納任意多字串，碰撞自然會出現；查詢時先到相同槽位尋找、再比對原始鍵，就能確保結果正確。教材為了方便手算刻意挑了小 modulus，實務上選參數時會依鍵的分布與表格大小來安排。</p>
 <pre><code class="language-python">def polynomial_hash(text, base=257, modulus=1_000_000_007):
     if base &lt; 1 or modulus &lt; 2:
         raise ValueError(&#x27;base &gt;= 1 and modulus &gt;= 2 required&#x27;)
@@ -61,9 +61,9 @@ def kmp_find_all(text, pattern):
 <h3 id="c16-rolling-hash">視窗往右一格，扣掉最左字元再接上新字</h3>
 
 <p class="lesson-question">每個長度 m 的子字串都重算雜湊，需要 O(nm) 次字元處理。視窗只移動一格時，可以沿用中間 m−1 個字元。</p>
-<p>若 h 表示目前視窗，先扣掉左端字元的 <code>ord(left)×base^(m−1)</code>，接著整體乘 base，最後加上新右端字元並取餘數。前方扣除以模數正規化，讓 h 維持在 0…modulus−1。</p>
+<p>如果 h 是目前視窗的雜湊值，往右滑一格時只要先扣掉左端字元的 <code>ord(left) × base^(m−1)</code>，把剩下的值整體乘上 base，最後加上新右端字元並取餘數就行。前面扣除後直接對模數取餘數，會自動把負值正規化回 0…modulus−1。</p>
 <figure><table><thead><tr><th scope="col">視窗起點</th><th scope="col">視窗</th><th scope="col">雜湊</th><th scope="col">下一步</th></tr></thead><tbody><tr><td>0</td><td>aba</td><td>99</td><td>扣 a 的最高位，再加入 b</td></tr><tr><td>1</td><td>bab</td><td>20</td><td>扣 b 的最高位，再加入 c</td></tr><tr><td>2</td><td>abc</td><td>1</td><td>雜湊相同，逐字確認後回傳 2</td></tr></tbody></table><figcaption>base=31、modulus=101，在 ababc 搜尋 abc。目標雜湊為 1。</figcaption></figure>
-<p>下方 Rabin–Karp 在雜湊相等時比較原字串，精確回傳所有匹配起點。建立與滾動部分花 O(n+m)；若有 v 次雜湊相等，完整成本為 O(n+m+vm)，最壞 O(nm)。工作空間 O(m) 包含 Python 切片，另計答案；大量重複字串會增加確認工作。需要確定的 O(n+m) 比對時間時，可用前一節 KMP。</p>
+<p>下面的 Rabin–Karp 在雜湊值相等時會再比對原字串，確保精確回傳所有匹配起點。建立與滾動部分花 O(n + m)；若觸發了 v 次雜湊相等，完整成本就是 O(n + m + vm)，最壞情況下會退化成 O(nm)。工作空間 O(m) 主要是為了 Python 子字串切片（輸出另計）；大量重複字串會讓碰撞確認的成本往上跳。如果需要保證最壞情況也只有 O(n + m) 的比對時間，可以改用前一節的 KMP。</p>
 <pre><code class="language-python">def polynomial_hash(text, base=257, modulus=1_000_000_007):
     if base &lt; 1 or modulus &lt; 2:
         raise ValueError(&#x27;base &gt;= 1 and modulus &gt;= 2 required&#x27;)
@@ -100,8 +100,8 @@ def rabin_karp(text, pattern, base=257, modulus=1_000_000_007):
 
 <p class="lesson-question">banana 裡重複最長的片段是 ana。將每個起點的後綴依字典序排列，相近的後綴會相鄰，共同字首就容易比較。</p>
 <figure><table><thead><tr><th scope="col">排名</th><th scope="col">起點</th><th scope="col">後綴</th><th scope="col">與前一個的共同字首長度</th></tr></thead><tbody><tr><td>0</td><td>5</td><td>a</td><td>0</td></tr><tr><td>1</td><td>3</td><td>ana</td><td>1</td></tr><tr><td>2</td><td>1</td><td>anana</td><td>3</td></tr><tr><td>3</td><td>0</td><td>banana</td><td>0</td></tr><tr><td>4</td><td>4</td><td>na</td><td>0</td></tr><tr><td>5</td><td>2</td><td>nana</td><td>2</td></tr></tbody></table><figcaption>後綴陣列只保存起點。[5,3,1,0,4,2] 對應由小到大的後綴順序。</figcaption></figure>
-<p>直接建立每個後綴字串會複製 O(n²) 個字元。倍增法用 rank 表示長度 w 的片段排名，再以 <code>(rank[i], rank[i+w])</code> 排長度 2w 的片段。超過字尾的排名設為 −1，讓短字串排在相同字首的長字串前面。每輪把相同的 pair 壓成相同新排名，w 依序變成 1、2、4、8。</p>
-<p>這份實作用比較排序處理 pair，每輪 O(n log n)、共 O(log n) 輪，建置時間 O(n log² n)、額外空間 O(n)。排名全部不同時，後綴順序已確定，可提早停止。建好後能用二分搜尋找模式的後綴區間，基本比較版每次查詢 O(m log n)；相鄰後綴的最長共同字首長度可再用 LCP 陣列加速相關問題。</p>
+<p>如果直接把所有後綴字串建出來排，光複製字元就會耗掉 O(n²) 的時間與空間。倍增法則是每一輪用 rank 存下長度 w 的片段排名，下一輪要排長度 2w 的片段時，只要拿 <code>(rank[i], rank[i+w])</code> 這對數值來比就好（超出字尾的位置排名設為 −1，讓短字串排在相同字首的長字串前面）。每輪再把相同的 pair 壓成同一個新排名，讓 w 照 1、2、4、8 倍數成長。</p>
+<p>下面這份實作用比較排序來處理 pair，每輪 O(n log n)、總共跑 O(log n) 輪，所以建置時間是 O(n log² n)、額外空間 O(n)；當所有後綴的排名都已經互不相同時，順序其實已經確定，就能提早結束。建好後綴陣列後就能用二分搜尋找模式的區間，基本比較版每次查詢 O(m log n)；相鄰後綴的最長共同字首長度則可再算出 LCP 陣列來加速相關問題。</p>
 <pre><code class="language-python">def suffix_array(text):
     n = len(text)
     suffixes = list(range(n))
@@ -125,10 +125,10 @@ def rabin_karp(text, pattern, base=257, modulus=1_000_000_007):
 
 <section class="lesson-unit" data-lesson="c16-multi-pattern">
 <h3 id="c16-multi-pattern">一趟文字掃描，同時找出多個關鍵字</h3>
-<p class="lesson-question">同一份紀錄要搜尋he、she、his、hers。每個詞各掃全文會重複工作；Aho–Corasick把所有詞放進Trie，再用失敗連結延續已讀過的共同尾段。</p>
-<p>先備：<a href="#c13-trie">Trie</a>、<a href="#c16-string-matching">KMP</a>。Trie狀態代表目前匹配到的字首。讀到無法延續的字元時，failure link跳到同時也是某個詞字首的最長真後綴。讀完she時，也應回報he，因此沿輸出連結找到所有在此結束的詞。</p>
-<p>對ushers搜尋上述四詞，會找到she的起點1、he的起點2、hers的起點2。匹配可以重疊；只回報最長詞會漏掉合法結果。下面保存每個詞的ID，因此輸入若有重複詞，會各自回報，便於對應不同規則。</p>
-<p>設Trie有S個狀態，詞總長度M，字母表大小A。下方先把轉移表補齊，建表時間O(M+SA)、空間O(SA+M)，掃描長度T的文字花O(T+匹配數)。大量Unicode字母表可改用稀疏轉移與失敗跳轉，以減少完整轉移表的成本。</p>
+<p class="lesson-question">想在同一份文字紀錄裡搜尋 he、she、his、hers 四個關鍵字，每個詞各自重掃全文會做很多重複工。Aho–Corasick 的做法是把所有詞放進同一棵 Trie，再用失敗連結（failure link）接續已經讀過的共同尾段。</p>
+<p>先備知識：<a href="#c13-trie">Trie</a>、<a href="#c16-string-matching">KMP</a>。Trie 裡的狀態代表目前已經匹配到的字首；當讀到無法延續的字元時，failure link 會跳到「同時也是某個詞字首」的最長真後綴。此外，讀完 she 時其實末尾的 he 也同時命中了，因此還要沿著輸出連結找出所有在這裡結束的詞。</p>
+<p>以對 ushers 搜尋上述四個詞為例，會找到起點 1 的 she、起點 2 的 he，以及起點 2 的 hers。這類比對允許結果重疊，如果只回報最長詞就會漏掉合法匹配；下面程式保存了每個詞的 ID，就算輸入裡有重複的詞也會各自回報，方便對應不同的規則。</p>
+<p>假設 Trie 有 S 個狀態、所有詞總長為 M、字母表大小是 A。下面的實作先把轉移表補齊，建表時間 O(M + SA)、空間 O(SA + M)，掃描長度 T 的文字花 O(T + 匹配數)。若面對字元種類極多的 Unicode 字母表，可以改用稀疏轉移搭配沿失敗連結動態回退，省下整張轉移表的空間成本。</p>
 <div class="curriculum-lab" data-curriculum-lab="aho"></div>
 <pre><code class="language-python">from collections import deque
 
@@ -173,16 +173,16 @@ def aho_find(patterns, text):
     return sorted(matches)
 
 assert aho_find([&quot;he&quot;,&quot;she&quot;,&quot;his&quot;,&quot;hers&quot;], &quot;ushers&quot;) == [(1,1),(2,0),(2,3)]</code></pre>
-<div class="check-yourself"><p>在aaaa裡搜尋aa與aaa，允許重疊，共有幾次匹配？</p><details><summary>看推理</summary><p>aa有3次，aaa有2次，共5次。輸出量可能比文字長度大，因此時間分析要包含匹配數。</p></details></div>
+<div class="check-yourself"><p>在 aaaa 裡搜尋 aa 與 aaa，允許重疊，共有幾次匹配？</p><details><summary>看推理</summary><p>aa 有 3 次，aaa 有 2 次，共 5 次。因為輸出量可能比原文字長度還大，所以時間複雜度分析一定要把匹配數算進去。</p></details></div>
 <p class="unit-sources">延伸閱讀：<a href="https://courses.cs.vt.edu/cs5124/Fall2001/lectures/AhoCorasick.html" target="_blank" rel="noopener">Virginia Tech：Aho–Corasick 講義</a>；<a href="https://xlinux.nist.gov/dads/HTML/ahoCorasick.html" target="_blank" rel="noopener">NIST：Aho–Corasick</a></p>
 </section>
 
 <section class="lesson-unit" data-lesson="c16-suffix-automaton">
 <h3 id="c16-suffix-automaton">把所有子字串的結尾位置濃縮成狀態</h3>
-<p class="lesson-question">字串長度n可能有n(n+1)/2個子字串，但許多子字串會在相同的位置結束。Suffix automaton用等價的endpos集合把它們合併，線性數量狀態就能查子字串。</p>
-<p>先備：<a href="#c16-suffix-array">後綴索引</a>、<a href="#c13-trie">字元轉移</a>。每個狀態v保存最長長度len[v]，suffix link指向更短的後綴等價類。同一狀態代表的長度範圍是 <code>len[link[v]]+1…len[v]</code>，所以不同非空子字串數為所有非根狀態的 <code>len[v]−len[link[v]]</code> 總和。</p>
-<p>加入新字元時，沿suffix link補上缺少的轉移。若已有轉移指向q，但q的長度跨過目前所需的邊界，就建立clone：複製q的轉移、縮短最長長度，再把相關舊轉移導向clone。clone拆開等價類，讓每條轉移與長度關係保持一致。</p>
-<p>固定或可常數時間查找的字母表下，建構時間與空間O(n)；Python字典的查找採平均成本分析。ababa共有9個不同非空子字串。從根依序走查詢字元，全部走得到就表示該字串出現在原文，查詢成本O(查詢長度)。</p>
+<p class="lesson-question">長度為 n 的字串最多可能有 n(n+1)/2 個子字串，但其中許多子字串都在完全相同的幾個位置結束。後綴自動機（Suffix Automaton）把擁有相同結束位置集合（endpos）的子字串併成等價類，只要線性數量的狀態就能查詢子字串。</p>
+<p>先備知識：<a href="#c16-suffix-array">後綴索引</a>、<a href="#c13-trie">字元轉移</a>。每個狀態 v 會存下它代表的最長長度 len[v]，並用 suffix link 指向更短的後綴等價類。同一個狀態涵蓋的長度範圍是 <code>len[link[v]]+1…len[v]</code>，因此整份字串不同的非空子字串數，就是所有非根狀態的 <code>len[v]−len[link[v]]</code> 總和。</p>
+<p>每加入一個新字元，就沿著 suffix link 補上缺少的轉移。若走到某個狀態時發現已有轉移指向 q，但 q 的長度跨過目前所需的邊界，就得建立 clone 來拆分等價類：複製 q 的轉移、把最長長度縮短到所需的邊界，再把相關舊轉移改導向 clone，讓所有轉移與長度關係維持一致。</p>
+<p>只要字母表大小固定、或是能以常數時間查詢轉移邊，建構時間與空間複雜度都是 O(n)；Python 字典則採平均 O(1) 查詢成本分析。以 ababa 為例，總共有 9 個不同非空子字串。想查某個字串有沒有出現在原文裡，只要從根依序走查詢字元，全部走得到就表示存在，查詢成本 O(查詢長度)。</p>
 <div class="curriculum-lab" data-curriculum-lab="sam"></div>
 <pre><code class="language-python">def suffix_automaton(text):
     length, link, nxt = [0], [-1], [{}]
@@ -216,7 +216,7 @@ def distinct_substrings(text):
     return sum(length[v]-length[link[v]] for v in range(1,len(length)))
 
 assert distinct_substrings(&quot;ababa&quot;) == 9</code></pre>
-<div class="check-yourself"><p>某狀態len=7，suffix link所指狀態len=3。它代表幾種不同長度的子字串？</p><details><summary>看推理</summary><p>4種，長度4、5、6、7；計數貢獻為7−3=4。根沒有非空子字串的貢獻。</p></details></div>
+<div class="check-yourself"><p>某狀態 len = 7，suffix link 所指狀態 len = 3。它代表幾種不同長度的子字串？</p><details><summary>看推理</summary><p>4 種，分別對應長度 4、5、6、7；對總數的貢獻就是 7 − 3 = 4。根節點本身沒有非空子字串的貢獻。</p></details></div>
 <p class="unit-sources">延伸閱讀：<a href="https://cp-algorithms.com/string/suffix-automaton.html" target="_blank" rel="noopener">CP-Algorithms：Suffix Automaton 實作與證明</a></p>
 </section>
 </article>

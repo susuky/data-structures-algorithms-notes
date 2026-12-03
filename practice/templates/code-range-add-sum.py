@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # 區間加值，再查區間總和
-# 實作 solve(nums, operations)。["add",l,r,delta] 把半開區間 [l,r) 加上 delta；["sum",l,r] 查詢同一區間總和。依序回傳所有 sum 的結果。空區間總和為 0。
+# 實作 solve(nums, operations)。操作 ["add",l,r,delta] 會把半開區間 [l,r) 內的每個元素加上 delta；["sum",l,r] 則查詢該區間的總和。請依序回傳所有 sum 操作的查詢結果，空區間的總和為 0。
 # 執行：python code-range-add-sum.py
 
 def solve(nums, operations):

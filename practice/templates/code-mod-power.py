@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # 大指數也能精確取模
-# 實作 solve(base, exponent, modulus)，回傳 base 的 exponent 次方除以 modulus 的非負餘數。exponent=0 時使用 1 mod modulus，包括 base=0。
+# 實作 solve(base, exponent, modulus)，回傳 base 的 exponent 次方除以 modulus 後的非負餘數。當 exponent = 0 時（包含 base = 0），一律以 1 mod modulus 計算。
 # 執行：python code-mod-power.py
 
 def solve(base, exponent, modulus):

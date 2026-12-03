@@ -3,29 +3,29 @@
 <p class="chapter-intro">這章用兩個小型模擬題串起前面的工具：一題追蹤連續資料，一題規劃轉乘路線。從輸出規格一路走到實作、推理與測試。</p>
 <section class="lesson-unit" data-lesson="c12-process">
 <h3 id="c12-process">把思路變成一條可追蹤的過程</h3>
-<p class="lesson-question">拿到題目，把一組小輸入與預期輸出寫出來。例如標籤 [A,B,A,C]、最多兩種，應回傳哪個區間？同長時選哪段？這些決定會直接落在比較式與回傳值。</p>
+<p class="lesson-question">拿到題目後，先挑一組小輸入把預期輸出親手寫出來。譬如標籤是 [A,B,A,C]、最多保留兩種時，應該回傳哪個區間？如果遇到一樣長的兩段又該選哪邊？這些細節會直接決定程式裡的比較式和回傳值怎麼寫。</p>
 
-<p>先走一遍最直接的解法，找出重複工作。枚舉每個起點再往右掃會重算很多區間；頻率與左右邊界能把相鄰區間接起來。</p>
-<p>實作時保持一條連續說明：目前狀態代表什麼、下一步為何可行、何時更新答案、每項資料共處理幾次。這樣程式與理由會使用同一組變數。</p>
+<p>想加速之前，先順著最直覺的暴力解走一遍，看看電腦到底重複算了什麼。像枚舉每個起點再一路往右掃，就會反覆重算一堆重疊的區間；這時如果改用頻率統計搭配左右邊界，就能把相鄰區間的計算結果直接接起來。</p>
+<p>動手寫程式時，心裡最好能一路對照四件事：目前的狀態代表什麼、為什麼下一步可以這樣推、什麼時候該更新最佳答案，以及每筆資料總共被處理幾次。讓這四點跟程式碼裡的變數直接對應，邏輯就不會寫散。</p>
 <figure><svg role="img" aria-label="澄清、基準解、選方法、實作、驗證、延伸的練習流程" viewBox="0 0 780 280" xmlns="http://www.w3.org/2000/svg"><title>澄清、基準解、選方法、實作、驗證、延伸的練習流程</title><rect width="780" height="280" rx="16" fill="#f3f7fc"/><g font-family="system-ui, sans-serif" font-size="18" fill="#132b45"><text x="25" y="35" font-weight="bold">40 分鐘練習安排</text><rect x="22" y="70" width="112" height="105" rx="8" fill="#256e61"/><text x="40" y="107" fill="white">澄清</text><text x="28" y="145" fill="white" font-size="16">0–5 分</text><rect x="148" y="70" width="112" height="105" rx="8" fill="#466d9b"/><text x="166" y="107" fill="white">基準解</text><text x="154" y="145" fill="white" font-size="16">5–9 分</text><rect x="274" y="70" width="112" height="105" rx="8" fill="#256e61"/><text x="292" y="107" fill="white">選方法</text><text x="280" y="145" fill="white" font-size="16">9–15 分</text><rect x="400" y="70" width="112" height="105" rx="8" fill="#466d9b"/><text x="418" y="107" fill="white">寫程式</text><text x="406" y="145" fill="white" font-size="16">15–28 分</text><rect x="526" y="70" width="112" height="105" rx="8" fill="#256e61"/><text x="544" y="107" fill="white">驗證</text><text x="532" y="145" fill="white" font-size="16">28–36 分</text><rect x="652" y="70" width="112" height="105" rx="8" fill="#466d9b"/><text x="670" y="107" fill="white">延伸</text><text x="658" y="145" fill="white" font-size="16">36–40 分</text><text x="30" y="222">卡住時：說出已確定的事，提出最小下一步。</text><text x="30" y="256">每一階段都要讓對方知道：假設、理由、目前狀態。</text></g></svg><figcaption>這是一組 40 分鐘練習的時間安排。先拿可執行的基準解建立對照，再把省下的重複工作說清楚，最後用反例驗證。</figcaption></figure>
 <div class="check-yourself"><p>「同長取最早」會讓更新最佳答案的比較用 > 還是 ≥？</p><details><summary>看推理</summary><p>用 >。只有嚴格更長才更新，後面同長的候選就不會覆蓋較早答案。</p></details></div>
 </section>
 <section class="lesson-unit" data-lesson="c12-selection">
 <h3 id="c12-selection">從限制找出能沿用的資訊</h3>
-<p class="lesson-question">題目給排序資料，可試整批排除候選的雙指標或二分；要求連續區間，可看相鄰視窗是否能增量更新；要向過去找值或次數，可設計雜湊鍵。</p>
+<p class="lesson-question">看到題目給的線索，通常就能先縮小工具範圍：資料已經排好序的話，可以試著用雙指標或二分搜尋來整批排除候選；問連續區間時，先看左右滑動視窗能不能增量更新；要是得回頭找某個值出現過幾次或在哪裡出現，就該設計雜湊鍵。</p>
 
-<p>每次只取目前最重要候選，用堆積；所有邊等成本的最短路徑，用 BFS；選擇互相影響且需列舉，畫回溯樹；不同路徑反覆遇到相同子問題，試記憶化或 DP。</p>
-<p>限制可以幫你排除無效方法。負數會改變部分視窗的單調性，邊權會改變最短路徑順序，原索引要求會影響是否可直接排序。</p>
-<table><thead><tr><th scope="col">要完成的工作</th><th scope="col">候選方法</th><th scope="col">選擇依據</th></tr></thead><tbody><tr><td>記住是否出現、出現幾次或補數位置</td><td>set / dict</td><td>鍵可雜湊，且雜湊與相等語意在使用期間保持穩定；成本另計建立鍵的時間。</td></tr><tr><td>維持連續區間</td><td>滑動視窗、前綴和</td><td>左端移走後，是否能永久排除？非負數的總和上限可收縮；任意正負數的精確總和可查前綴字典。</td></tr><tr><td>在排序資料或單調答案中找邊界</td><td>二分搜尋</td><td>先寫出左右兩側已知的條件，以及判定器 False → True 的方向。</td></tr><tr><td>配對最近的開頭、解決下一個更大值</td><td>stack、單調堆疊</td><td>資料何時得到答案？相等時保留或刪除，依題目的嚴格程度決定。</td></tr><tr><td>無權圖中走最少邊數</td><td>BFS</td><td>佇列按距離分層；發現節點時記錄，讓它只排入一次。</td></tr><tr><td>深入樹、走訪連通分量或探索分支</td><td>DFS</td><td>圖要記錄已發現節點；深鏈可用顯式堆疊控制走訪。</td></tr><tr><td>反覆取極值或保留前 k 名</td><td>heap</td><td>根代表當下需要的極值；更新既有優先權時可保存新版標記，再跳過舊項目。</td></tr><tr><td>相同未來反覆出現在不同決策路徑</td><td>DP</td><td>狀態保存影響未來的資訊，轉移依已算好的狀態完成。</td></tr><tr><td>列出每個合法排列、組合或棋盤</td><td>回溯</td><td>先估算輸出數量；每次撤銷恢復分支入口狀態，剪枝需有排除理由。</td></tr><tr><td>每輪定下一個局部選擇</td><td>貪心</td><td>找交換或領先理由，證明這一步仍能接成最優答案。</td></tr></tbody></table>
+<p>其他常見情境也有對應的切入點：每次只挑目前優先度最高的候選就交給堆積；所有邊權都相等的最短路徑直接跑 BFS；如果每個決定互相牽扯又得全部列舉，就畫出回溯樹；當不同決策路徑一直撞見相同的子問題時，記憶化搜尋或動態規劃就能派上用場。</p>
+<p>同時也要盯緊題目給的限制，它們能幫你直接淘汰行不通的做法。例如陣列裡有負數就會破壞某些視窗的單調性、邊有權重就不能直接套無權重 BFS，而題目如果要回傳原本的索引位置，就不能隨便直接對原陣列排序。</p>
+<table><thead><tr><th scope="col">要完成的工作</th><th scope="col">候選方法</th><th scope="col">選擇依據</th></tr></thead><tbody><tr><td>記住是否出現、出現幾次或補數位置</td><td>set / dict</td><td>鍵可雜湊，且雜湊與相等語意在使用期間保持穩定；成本另計建立鍵的時間。</td></tr><tr><td>維持連續區間</td><td>滑動視窗、前綴和</td><td>左端移走後，是否能永久排除？非負數的總和上限可收縮；任意正負數的精確總和可查前綴字典。</td></tr><tr><td>在排序資料或單調答案中找邊界</td><td>二分搜尋</td><td>先寫出左右兩側已知的條件，以及判定器 False → True 的方向。</td></tr><tr><td>配對最近的開頭、解決下一個更大值</td><td>stack、單調堆疊</td><td>資料何時得到答案？相等時保留或刪除，依題目的嚴格程度決定。</td></tr><tr><td>無權圖中走最少邊數</td><td>BFS</td><td>佇列按距離分層；發現節點時立刻標記，確保每個節點只進佇列一次。</td></tr><tr><td>深入樹、走訪連通分量或探索分支</td><td>DFS</td><td>走訪圖時要標記已走過的節點；遇到太深的鏈狀結構，可改用顯式堆疊避免遞迴爆掉。</td></tr><tr><td>反覆取極值或保留前 k 名</td><td>heap</td><td>根代表當下需要的極值；更新既有優先權時可保存新版標記，再跳過舊項目。</td></tr><tr><td>相同未來反覆出現在不同決策路徑</td><td>DP</td><td>狀態保存影響未來的資訊，轉移依已算好的狀態完成。</td></tr><tr><td>列出每個合法排列、組合或棋盤</td><td>回溯</td><td>先估算輸出數量級；進出遞迴都要對稱還原狀態，剪枝也要有明確的排除理由。</td></tr><tr><td>每輪定下一個局部選擇</td><td>貪心</td><td>找交換或領先理由，證明這一步仍能接成最優答案。</td></tr></tbody></table>
 <div class="check-yourself"><p>查一百萬筆靜態資料的多個區間總和，適合先做什麼？</p><details><summary>看推理</summary><p>建立前綴和。一次 O(n) 預處理後，每次區間和只做兩個前綴相減。</p></details></div>
 </section>
 <section class="lesson-unit" data-lesson="c12-python-costs">
 <h3 id="c12-python-costs">把每一行背後的工作補上</h3>
 <p class="lesson-question">外層迴圈 n 次，裡面若呼叫 list.count、list.index 或建立長切片，總成本就需要乘上該次掃描或複製量。程式行數少，工作量仍可能很大。</p>
 
-<p>用 deque 做 FIFO，避免反覆 pop(0)；字串片段使用 join；比較長字串鍵時，計入鍵生成與相等性成本。排序的 key 通常每項計算一次，重複二分的 key 則可能反覆計算。</p>
-<p>時間統計整個過程，空間看同時保留的峰值。輸出答案的清單、遞迴路徑、候選容器，各自依實際大小計算。</p>
-<table><thead><tr><th scope="col">操作</th><th scope="col">常用成本</th><th scope="col">計算時一起帶上的工作</th></tr></thead><tbody><tr><td>list[i]、len(list)</td><td>O(1)</td><td>切片長度為 k 時，另花 O(k) 時間與空間複製參照。</td></tr><tr><td>append()、尾端 pop()</td><td>攤銷 O(1)</td><td>pop(0) 或前端 insert 會移動後續參照，單次 O(n)。</td></tr><tr><td>deque 的兩端操作</td><td>O(1)</td><td>中間索引需要跨區塊，最壞 O(n)。</td></tr><tr><td>dict / set 查詢與新增</td><td>平均 O(1)</td><td>新字串鍵的首次雜湊需要讀取其字元；碰撞與鍵比較也有成本。</td></tr><tr><td>sorted()、list.sort()</td><td>最壞 O(n log n)</td><td>另計 key 函式與比較成本；CPython 排序暫存空間為 O(n)，sorted 還會建立新 list。</td></tr><tr><td>heapify / push / pop</td><td>O(n) / O(log n) / O(log n)</td><td>根可直接讀取；遍歷 heap 陣列得到的是父子偏序。</td></tr><tr><td>bisect_left()</td><td>O(log n)</td><td>insort 找到位置後需要搬動 list 元素，整次插入 O(n)。</td></tr><tr><td>鄰接串列 BFS / DFS</td><td>O(V+E)</td><td>visited、parent、待處理容器通常另用 O(V)；輸入圖使用 O(V+E)。</td></tr><tr><td>遍歷 n 節點的樹</td><td>O(n)</td><td>遞迴額外空間隨高度 h 增加；鏈狀樹的 h 可達 n。</td></tr><tr><td>列出 n 個不同元素的全排列</td><td>Ω(n × n!) 的輸出時間</td><td>n! 份答案各長 n；儲存答案時也要計入複製工作。</td></tr></tbody></table>
+<p>想做先進先出（FIFO）佇列就用 deque，千萬別對 list 反覆呼叫 pop(0)；串接大量字串片段時記得用 join；如果拿很長的字串當鍵，別忘了算進雜湊跟比對字元的成本。另外 sorted 的 key 通常每個元素只算一次，但要是拿著 key 去反覆做二分搜尋，每次比較都可能重新呼叫它。</p>
+<p>估算時間複雜度看的是整個流程的總工作量，空間複雜度看的則是同一時間佔用記憶體的峰值。計算空間時，別忘了把裝答案的清單、遞迴路徑和暫存容器各自的大小一起算進去。</p>
+<table><thead><tr><th scope="col">操作</th><th scope="col">常用成本</th><th scope="col">計算時一起帶上的工作</th></tr></thead><tbody><tr><td>list[i]、len(list)</td><td>O(1)</td><td>切片長度為 k 時，另花 O(k) 時間與空間複製參照。</td></tr><tr><td>append()、尾端 pop()</td><td>攤銷 O(1)</td><td>pop(0) 或前端 insert 會移動後續參照，單次 O(n)。</td></tr><tr><td>deque 的兩端操作</td><td>O(1)</td><td>中間索引需要跨區塊，最壞 O(n)。</td></tr><tr><td>dict / set 查詢與新增</td><td>平均 O(1)</td><td>新字串鍵的首次雜湊需要讀取其字元；碰撞與鍵比較也有成本。</td></tr><tr><td>sorted()、list.sort()</td><td>最壞 O(n log n)</td><td>另計 key 函式與比較成本；CPython 排序暫存空間為 O(n)，sorted 還會建立新 list。</td></tr><tr><td>heapify / push / pop</td><td>O(n) / O(log n) / O(log n)</td><td>根可直接讀取；走訪 heap 陣列得到的是父子偏序。</td></tr><tr><td>bisect_left()</td><td>O(log n)</td><td>insort 找到位置後需要搬動 list 元素，整次插入 O(n)。</td></tr><tr><td>鄰接串列 BFS / DFS</td><td>O(V+E)</td><td>visited、parent、待處理容器通常另用 O(V)；輸入圖使用 O(V+E)。</td></tr><tr><td>走訪 n 節點的樹</td><td>O(n)</td><td>遞迴額外空間隨高度 h 增加；鏈狀樹的 h 可達 n。</td></tr><tr><td>列出 n 個不同元素的全排列</td><td>Ω(n × n!) 的輸出時間</td><td>n! 份答案各長 n；儲存答案時也要計入複製工作。</td></tr></tbody></table>
 <div class="check-yourself"><p>把每輪完整陣列快照保存下來做動畫，教材裡演算法的 O(1) 空間要怎麼理解？</p><details><summary>看推理</summary><p>O(1) 描述原演算法的額外狀態。互動播放器為了回看每一步，另外保存教學快照；這部分記憶體隨步數與快照大小成長。</p></details></div>
 <p class="unit-sources">參考文件：<a href="https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-fall-2011/pages/readings/python-cost-model/" target="_blank" rel="noopener">MIT 6.006 · Python Cost Model</a> · <a href="https://docs.python.org/3/library/bisect.html#performance-notes" target="_blank" rel="noopener">Python · bisect 效能說明</a></p>
 </section>
@@ -33,8 +33,8 @@
 <h3 id="c12-mock-window">最多 k 種標籤，保留最長一段</h3>
 <p class="lesson-question">監測紀錄是 <code>[A,B,A,C,C,B,B]</code>，要選至多兩種標籤的最長連續區間。右端加入新標籤，頻率加一；種類超過 k，就從左端移出直到重新合法。</p>
 <section class="algorithm-lab" id="inline-label-window" data-lab="label-window"><div class="lab-heading"><h4 id="inline-label-window-title">最多 k 種標籤</h4></div><form class="lab-inputs js-only" novalidate><label for="inline-label-window-labels">標籤（1–12 個）<input id="inline-label-window-labels" name="labels" type="text" value="A, B, A, C, C, B, B" autocomplete="off" spellcheck="false"></label><label for="inline-label-window-k">最多種類 k（0–6）<input id="inline-label-window-k" name="k" type="number" value="2" autocomplete="off" spellcheck="false" step="1"></label><button type="submit">套用輸入</button><p class="lab-error" role="status" hidden></p></form><div class="lab-controls js-only"><button type="button" data-action="prev" aria-label="最多 k 種標籤上一步">上一步</button><button type="button" data-action="next" aria-label="最多 k 種標籤下一步">下一步 →</button><button type="button" data-action="reset" aria-label="最多 k 種標籤重設">重設</button><span class="lab-step" aria-live="off"></span></div><div class="lab-stage js-only"><div class="lab-visual"></div><dl class="lab-vars"></dl><p class="lab-explanation" role="status" aria-live="polite" aria-atomic="true"></p></div><div class="lab-principle"><strong>每一步維持的關係</strong><p>頻率字典只保存視窗內的種類；數量歸零就刪除該鍵。</p><small>平均 O(n) 時間、O(min(n,k+1)) 額外空間。</small></div><noscript><p>本單元的圖解、步驟與 Python 實作可直接閱讀。</p></noscript></section>
-<p>頻率歸零時刪掉鍵，讓 len(counts) 正好表示視窗內種類。每輪縮完得到以目前 right 結尾的最長合法區間，再與 best 比較。此例最佳 [3,7) 是 C,C,B,B，長度 4。</p>
-<p>回傳半開區間，同長取較早。k=0 與空輸入回傳 (0,0)，k&lt;0 回報 ValueError。左右端各前進至多 n 次，平均時間 O(n)，頻率字典大小受目前種類數限制。</p>
+<p>當某個標籤的次數降到 0，就直接把這個鍵從字典刪掉，這樣 len(counts) 就能直接代表視窗裡目前的種類數。每一輪左端收縮完畢後，我們就拿到以這個 right 結尾的最長合法區間，再拿去跟 best 比較。這個例子裡最佳區間是 [3,7) 的 C,C,B,B，長度為 4。</p>
+<p>函式回傳半開區間，遇到一樣長時保留較早出現的那段；若 k = 0 或輸入為空則回傳 (0, 0)，k &lt; 0 會丟出 ValueError。因為左右端最多各自往右走 n 步，平均時間是 O(n)，而頻率字典的大小上限則取決於目前視窗內的種類數。</p>
 <pre><code class="language-python">def longest_label_window(labels, k):
     """回傳至多 k 種標籤的最長半開區間；同長時選最早。"""
     if k &lt; 0:
@@ -62,8 +62,8 @@
 <h3 id="c12-mock-route">園區接駁，找最少搭車次數</h3>
 <p class="lesson-question">每一站是一個節點，有向邊表示可直接搭到另一站，每搭一段算一次。用 BFS 找最少邊數，再由 parent 回推出完整站點路徑。</p>
 
-<p>起點先加入 parent，值為 None。首次發現鄰站時保存前一站；若有多條同長路徑，鄰接清單的順序決定先找到哪條。</p>
-<p>shortest_route 的起終點相同時回傳 [start]，不可達回傳 []。時間 O(V+E)、空間 O(V)。若改成總行車時間最少，就把每條邊的時間納入權重並使用相應最短路徑方法。</p>
+<p>開始搜尋前先把起點放進 parent，父節點設為 None。每當第一次掃到某個鄰站，就記下它是從哪一站過來的；如果剛好有多條轉乘次數一樣的最短路徑，鄰接清單的排列順序會決定哪一條先被走到。</p>
+<p>在 shortest_route 中，如果起點和終點相同會回傳 [start]，走不到則回傳 []；整體時間複雜度是 O(V + E)，空間是 O(V)。要是題目改成求「總行車時間最少」，就得把每段路的時間當作邊權，改用帶權重最短路徑演算法來解。</p>
 <pre><code class="language-python">from collections import deque
 
 def shortest_route(graph, start, goal):
@@ -88,10 +88,10 @@ def shortest_route(graph, start, goal):
 </section>
 <section class="lesson-unit" data-lesson="c12-templates">
 <h3 id="c12-templates">模板保留的是關係，不是變數名字</h3>
-<p class="lesson-question">first_at_least 保留「lo 左側太小、hi 起的右側夠大」；count_target_sum 保留「字典只包含目前右端之前的前綴頻率」。兩個模板的分支與更新時機都來自這些關係。</p>
+<p class="lesson-question">first_at_least 維護的是「lo 左側都太小、hi 起的右側都夠大」，而 count_target_sum 維護的則是「字典裡只存目前右端之前出現過的前綴和頻率」。這兩個模板的判斷分支與更新順序，全都順著這層關係長出來。</p>
 
 <p>把 target 換成其他判斷時，同時檢查相等分支如何歸類。把區間個數換成最長區間時，同時把字典 value 換成最早位置。</p>
-<p>下方兩段實作可以拿來對照新題。每次套用時，讓變數的含義與當前輸出要求保持一致。</p>
+<p>下方兩段實作可以拿來對照新題。每次套用時，讓變數的含義與目前題目的輸出要求保持一致。</p>
 <pre><code class="language-python">def first_at_least(values, target):
     lo, hi = 0, len(values)
     while lo &lt; hi:
@@ -115,9 +115,9 @@ def shortest_route(graph, start, goal):
 </section>
 <section class="lesson-unit" data-lesson="c12-validation">
 <h3 id="c12-validation">一個例子只測一種容易出錯的決定</h3>
-<p class="lesson-question">挑例子時，讓預期結果能指出某一條分支是否寫對。全負數檢查最大值初始化；重複值檢查嚴格比較；空陣列檢查邊界；無解檢查回傳規格。</p>
+<p class="lesson-question">挑測試例子時，最好讓每個測資都專門盯緊一條容易寫錯的分支。像全負數可以用來測最大值有沒有錯設成 0，重複值能檢查不等式有沒有寫反，空陣列看邊界防呆，而無解案例則用來核對回傳規格。</p>
 
-<p>對優化後的程式，用很小的輸入與枚舉解比較。最長區間可以列出所有 (left,right)，Top K 可以排序比較，圖最短路徑可用另一種小規模計算方式對照。</p>
+<p>寫完高效版的程式後，記得拿小規模輸入去跟暴力枚舉對答案。譬如找最長區間就順手列出所有 (left, right) 來比對，Top K 可以直接全排序檢查，圖的最短路徑也能拿另一種小圖的暴力法來驗證。</p>
 <p>找到錯誤時，把輸入縮到仍會失敗的最小版本。兩三個元素通常就能看出更新前後哪一個狀態不符合原本定義。</p>
 <div class="check-yourself"><p>要檢查二分搜尋的相等分支，哪個例子比 [1,2,3] 更直接？</p><details><summary>看推理</summary><p>像 [1,3,3,3,7]、target=3。左界應為 1、右界應為 4，能看出相等元素被分到哪一側。</p></details></div>
 </section>
@@ -125,7 +125,7 @@ def shortest_route(graph, start, goal):
 <h3 id="c12-practice">同一題改一個條件，再推一次</h3>
 <p class="lesson-question">標籤視窗若由「至多 k 種」改成「恰好 k 種」，擴張與收縮仍可維持至多 k 種，但只有目前種類數等於 k 時才更新候選。</p>
 
-<p>接駁問題若允許最多一次免費轉乘，狀態加入是否已用優惠；若限制最多 K 次中停，狀態加入已用邊數。到同一站的路徑，可能保留不同後續資格。</p>
+<p>同樣地，如果園區接駁改成允許最多一次免費轉乘，狀態就得加上「是否已經用掉優惠」；要是限制最多只能中停 K 次，就得加上「目前已搭了幾段」。這樣一來，就算兩條路都走到同一站，也可能因為剩下的資格不同而不能合併成同一個狀態。</p>
 <p>先修改狀態與評分，再調整程式。這樣每個新條件都能在一個具體欄位或分支裡找到位置。</p>
 <div class="check-yourself"><p>若要數出恰好 k 種標籤的子陣列數，有什麼可重用的關係？</p><details><summary>看推理</summary><p>恰好 k 種的數量等於至多 k 種減去至多 k−1 種。每個右端縮成合法視窗後，可累加 right−left+1 個以它為終點的區間。</p></details></div>
 </section>
@@ -140,10 +140,10 @@ def shortest_route(graph, start, goal):
 
 <section class="lesson-unit" data-lesson="c12-property-tests">
 <h3 id="c12-property-tests">讓小型正確解替大演算法找反例</h3>
-<p class="lesson-question">一組普通輸入成功後，重複值、空資料與邊界組合仍可能暴露新錯誤。把輸入空間縮小到可以完整列舉，就能系統性比較你的算法與簡單正確解。</p>
-<p>先備：<a href="#c12-validation">邊界測試</a>、<a href="#c09-invariant">二分不變量</a>。差異測試（differential testing）讓兩種獨立實作吃相同輸入，再比較結果。例如把快速 lower_bound 與標準函式庫 <code>bisect_left</code> 比較；最短路可在小圖上用 Floyd–Warshall 當對照。</p>
-<p>性質測試（property-based testing）檢查每個合法輸入都應成立的關係。排序後必須非遞減、元素多重集合不變、再次排序結果相同。只檢查「排好」會讓把整個陣列清空的錯誤程式通過，因此把輸出內容與次數也納入。</p>
-<p>下面完整列舉長度0到4、值域−1到2的陣列。失敗時印出最小輸入，再把它加入固定回歸案例。Hypothesis 的 strategies 可生成更大輸入，並自動縮減失敗案例；有狀態的 LRU 或 Union-Find 則生成操作序列，與簡單字典或DFS對照。</p>
+<p class="lesson-question">一組普通輸入跑過之後，重複值、空資料與極端組合還是可能藏著新 bug。只要把輸入規模縮到能完整列舉，就能有系統地拿你的演算法去跟簡單的暴力正確解對答案。</p>
+<p>先備：<a href="#c12-validation">邊界測試</a>、<a href="#c09-invariant">二分不變量</a>。所謂差異測試（differential testing），就是準備兩種彼此獨立的實作，餵進一模一樣的輸入來比對結果。譬如拿自己寫的 lower_bound 去跟標準函式庫的 <code>bisect_left</code> 對答案，或是小圖上的最短路徑直接拿 Floyd–Warshall 當標準答案。</p>
+<p>性質測試（property-based testing）則是去驗證「只要輸入合法，輸出就一定得滿足的條件」。以排序為例，除了要符合非遞減、再排一次結果不變之外，還必須確認元素內容與出現次數都沒少。要是只單純檢查「有沒有由小排到大」，一個把陣列直接清空的錯程式也會被放過。</p>
+<p>底下的測試把長度 0 到 4、數值 −1 到 2 的所有陣列都跑過一輪；一旦失敗就印出當下最小的那組測資，順手收進回歸測試裡。實務上也可以用 Hypothesis 的 strategies 隨機產生更大的測資並自動縮減反例；遇到 LRU 快取或 Union-Find 這類帶狀態的結構，則可以生成一串操作序列，拿去跟簡單的字典或 DFS 實作對照。</p>
 <div class="curriculum-lab" data-curriculum-lab="property"></div>
 <pre><code class="language-python">from bisect import bisect_left
 from itertools import product
@@ -163,16 +163,16 @@ def audit_lower_bound(candidate):
     return cases
 
 assert audit_lower_bound(bisect_left) == 2046</code></pre>
-<div class="check-yourself"><p>某個排序函式對所有輸入都回傳空陣列。『輸出非遞減』與『再排序結果不變』都通過，哪個性質能抓到它？</p><details><summary>看推理</summary><p>比較輸入與輸出的元素多重集合，例如 Counter(before)==Counter(after)。輸入[2,2,1]變成空陣列時，元素與次數都丟失。</p></details></div>
+<div class="check-yourself"><p>某個排序函式對所有輸入都回傳空陣列。「輸出非遞減」與「再排序結果不變」都通過，哪個性質能抓到它？</p><details><summary>看推理</summary><p>比對輸入與輸出的元素多重集合，例如檢查 Counter(before) == Counter(after)。當輸入 [2,2,1] 變成空陣列時，裡面的元素跟出現次數就全都遺失了。</p></details></div>
 <p class="unit-sources">延伸閱讀：<a href="https://hypothesis.readthedocs.io/en/latest/tutorial/introduction.html" target="_blank" rel="noopener">Hypothesis：Introduction</a>；<a href="https://docs.python.org/3/library/bisect.html" target="_blank" rel="noopener">Python：bisect</a></p>
 </section>
 
 <section class="lesson-unit" data-lesson="c12-hardness">
 <h3 id="c12-hardness">遇到 NP-complete，先改看輸入大小與結構</h3>
-<p class="lesson-question">要在圖裡選最少節點，讓每條邊至少碰到一個選中的節點，這是最小頂點覆蓋。換成『k個以內能否覆蓋全部邊』，就得到可回答是或否的決策問題。</p>
-<p>先備：<a href="#c10-tree">子集合搜尋</a>、<a href="#c06-model">圖模型</a>。NP 表示答案候選能在多項式時間驗證。給一組節點，掃描所有邊即可驗證頂點覆蓋。NP-hard 描述至少和所有NP問題一樣困難；同時屬於NP的決策問題才稱為NP-complete。</p>
-<p>歸約（reduction）要保留答案。集合 C 是頂點覆蓋，恰好等價於剩下的 V\C 是獨立集：若剩下的兩點之間仍有邊，那條邊就沒被 C 覆蓋。因此大小 ≤k 的覆蓋，對應大小 ≥|V|−k 的獨立集。證明困難時，從已知困難問題轉成你正在研究的問題，方向會決定你實際證明了什麼。</p>
-<p>工程上依規模選方法。n很小可列舉2ⁿ個子集合；圖是樹可用「選這點／不選這點」的DP；只需可行近似解可從未覆蓋邊的兩端一起加入，得到一般無向圖頂點覆蓋的2近似。背包的O(nW)還要看W的二進位輸入長度，這種依數值大小的時間叫偽多項式（pseudo-polynomial）。</p>
+<p class="lesson-question">要在圖上挑出最少的節點，讓每條邊至少碰到一個被選中的點，這叫作「最小頂點覆蓋」。如果把問題換成「k 個點以內能不能覆蓋全部的邊」，就成了回答是或否的決策問題。</p>
+<p>先備：<a href="#c10-tree">子集合搜尋</a>、<a href="#c06-model">圖模型</a>。所謂 NP，是指只要給你一組候選答案，就能在多項式時間內驗證它對不對——像給一組節點，掃過所有邊就能確定它是不是頂點覆蓋。如果一個問題至少跟所有 NP 問題一樣難，就叫 NP-hard；要是它自己也剛好屬於 NP 的決策問題，這類問題就是 NP-complete。</p>
+<p>做歸約（reduction）時必須保持「有解對有解、無解對無解」。例如集合 C 是頂點覆蓋，剛好等價於剩下的點集合 V\C 是獨立集——因為只要剩下的任意兩點之間還有邊，就代表那條邊沒被 C 蓋到。所以大小 ≤ k 的頂點覆蓋，就對應到大小 ≥ |V| − k 的獨立集。要證明某個問題很難時，記得是把「已知困難的問題」轉成「你手上的問題」，轉換方向寫反了，證出來的意義就完全不一樣。</p>
+<p>在工程實務上遇到這類問題，就是看資料規模與圖形結構來選解法。如果 n 很小，直接暴力列舉 2ⁿ 個子集合最快；若圖本身是棵樹，就可以套「選這點／不選這點」的樹上 DP；要是只求可行的近似解，每次挑一條還沒覆蓋的邊把兩端點都加進去，就能得到一般無向圖頂點覆蓋的 2-近似解。至於前面提過背包的 O(nW)，因為 W 的大小是指數於它的二進位輸入長度，這種跟著數值本身成長的時間複雜度，就稱為偽多項式（pseudo-polynomial）時間。</p>
 <div class="curriculum-lab" data-curriculum-lab="cover"></div>
 <pre><code class="language-python">def minimum_vertex_cover(n, edges):
     # 教學用精確解：O(2^n * (n + E))，適合小圖當對照。
@@ -187,7 +187,7 @@ assert audit_lower_bound(bisect_left) == 2046</code></pre>
     return best
 
 assert len(minimum_vertex_cover(3, [(0,1),(1,2),(2,0)])) == 2</code></pre>
-<div class="check-yourself"><p>三角形的最小頂點覆蓋是2。取其補集合，最大獨立集有幾點？</p><details><summary>看推理</summary><p>1點。三角形任何兩點都有邊，選兩點就不是獨立集；補集合關係也給出3−2=1。</p></details></div>
-<p class="unit-sources">延伸閱讀：<a href="https://ocw.mit.edu/courses/6-046j-design-and-analysis-of-algorithms-spring-2015/pages/lecture-notes/" target="_blank" rel="noopener">MIT 6.046J：NP-completeness、近似與參數化算法</a></p>
+<div class="check-yourself"><p>三角形的最小頂點覆蓋是 2。取它的補集合，最大獨立集有幾點？</p><details><summary>看推理</summary><p>1 點。因為三角形任意兩點之間都有邊，只要選兩點就不是獨立集；用補集合關係來算同樣是 3 − 2 = 1。</p></details></div>
+<p class="unit-sources">延伸閱讀：<a href="https://ocw.mit.edu/courses/6-046j-design-and-analysis-of-algorithms-spring-2015/pages/lecture-notes/" target="_blank" rel="noopener">MIT 6.046J：NP-completeness、近似與參數化演算法</a></p>
 </section>
 </article>

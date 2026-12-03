@@ -3,9 +3,9 @@
 <p class="chapter-intro">有些資料等著最近一次開啟的事件，有些等著最早到達的工作。堆疊、佇列與單調結構，都是在決定下一個該處理誰。</p>
 <section class="lesson-unit" data-lesson="c05-operations">
 <h3 id="c05-operations">最近的先處理，還是最早的先處理</h3>
-<p class="lesson-question">撤銷編輯時，最後做的修改先撤銷，使用後進先出的堆疊（stack）。排隊處理工作時，先到的先離開，使用先進先出的佇列（queue）。兩者的差別就是等待規則。</p>
+<p class="lesson-question">復原編輯時，最後做的修改會最先被撤銷，這使用的是後進先出的堆疊（stack）；排隊處理工作時，先到的先離開，對應的則是先進先出的佇列（queue）。兩者差在資料進出的等待規則。</p>
 
-<p>Python list 的尾端 append/pop 適合堆疊；collections.deque 的 append/popleft 適合佇列。list.pop(0) 每次搬動後面的參照，重複使用會增加大量移動成本。</p>
+<p>在 Python 裡，list 從尾端做 append 和 pop 很適合當成堆疊；若是佇列，就該用 collections.deque 的 append 與 popleft。如果拿 list.pop(0) 來處理佇列，每次都得把後面所有元素的參照往前搬一格，重複呼叫會累積大量移動成本。</p>
 <p>雙端佇列（deque）可以從兩端操作，後面會用一端移除過期候選，另一端移除被新資料壓過的候選。</p>
 <pre><code class="language-python">from collections import deque
 
@@ -29,16 +29,16 @@ assert queue[0] == "B"</code></pre>
 <text x="219" y="109" fill="#66758c">先取 C</text><text x="298" y="195" fill="#66758c">先取 A</text><text x="654" y="195" fill="#66758c">加入 D</text>
 <text x="74" y="236" fill="#66758c">pop() → C</text><text x="436" y="236" fill="#66758c">popleft() → A</text>
 </g></svg><figcaption>同樣依序放入 A、B、C，stack 從同一端拿走 C，queue 從另一端拿走 A；資料的等待順序由操作端點決定。</figcaption></figure>
-<table><thead><tr><th scope="col">操作</th><th scope="col">成本</th><th scope="col">原因</th></tr></thead><tbody><tr><td>list.append()、尾端 pop()</td><td>攤銷 O(1)</td><td>多數操作只改動尾端；偶爾調整容量時需要搬移參照。</td></tr><tr><td>list.pop(0)、list.insert(0, v)</td><td>O(n)</td><td>前端有變動，後續參照需要移位。頻繁從隊首取資料時，選 deque.popleft()。</td></tr><tr><td>deque 的兩端 append / pop</td><td>O(1)</td><td>兩端的區塊能直接定位，適合反覆入隊、出隊。</td></tr><tr><td>deque[0]、deque[-1]</td><td>O(1)</td><td>直接讀取兩端元素。</td></tr><tr><td>deque 中間的索引存取</td><td>O(n)</td><td>索引接近中間時，需要跨過多個區塊；頻繁隨機讀取可選 list。</td></tr></tbody></table>
-<div class="check-yourself"><p>BFS 需要每層依序擴展，應從哪端加入、哪端取出？</p><details><summary>看推理</summary><p>從尾端 append、前端 popleft，維持 FIFO。當前較近的節點會先被處理。</p></details></div>
+<table><thead><tr><th scope="col">操作</th><th scope="col">成本</th><th scope="col">原因</th></tr></thead><tbody><tr><td>list.append()、尾端 pop()</td><td>攤銷 O(1)</td><td>多數操作只改動尾端；偶爾調整容量時需要搬移參照。</td></tr><tr><td>list.pop(0)、list.insert(0, v)</td><td>O(n)</td><td>前端有變動時，後面的參照全都得移位。頻繁從佇列前端取資料時，選 deque.popleft() 才合適。</td></tr><tr><td>deque 的兩端 append / pop</td><td>O(1)</td><td>兩端的區塊都能直接定位，適合反覆從兩端加入與取出。</td></tr><tr><td>deque[0]、deque[-1]</td><td>O(1)</td><td>直接讀取兩端元素。</td></tr><tr><td>deque 中間的索引存取</td><td>O(n)</td><td>索引落在中間時得跨過多個區塊；若常需要隨機讀取，改用 list 會比較快。</td></tr></tbody></table>
+<div class="check-yourself"><p>BFS 需要每層依序擴展，應從哪端加入、哪端取出？</p><details><summary>看推理</summary><p>從尾端 append、前端 popleft，維持 FIFO，目前距離較近的節點就會先被處理。</p></details></div>
 <p class="unit-sources">參考文件：<a href="https://docs.python.org/3/library/collections.html#collections.deque" target="_blank" rel="noopener">Python · collections.deque</a></p>
 </section>
 <section class="lesson-unit" data-lesson="c05-brackets">
 <h3 id="c05-brackets">右括號要接上最近的左括號</h3>
-<p class="lesson-question">讀到 <code>(</code>、<code>[</code>、<code>{</code> 就放進堆疊；讀到右括號，堆疊頂端應是對應的左括號，配對成功就彈出。這正好符合內層先關閉的巢狀結構。</p>
+<p class="lesson-question">讀到 <code>(</code>、<code>[</code>、<code>{</code> 就放進堆疊；遇到右括號時，堆疊頂端必須正好是對應的左括號，配對成功就彈出。這剛好符合「內層要先關閉」的巢狀結構。</p>
 
-<p>例如 <code>([)]</code>：讀到 ) 時，頂端是 [，當下就出現型別衝突。<code>(()</code> 雖然每個右括號都能配到，結束後還留一個左括號，所以整體不完整。</p>
-<p>valid_brackets 只接受六種括號，其他字元回報 ValueError；空字串回傳 True。每個字元各處理一次，時間 O(n)，最深巢狀需要 O(n) 空間。</p>
+<p>例如 <code>([)]</code>：讀到 ) 時，頂端卻是 [，當場就出現型別衝突。至於 <code>(()</code>，雖然每個右括號都有配對到，但整段掃完後還留著一個左括號，所以整體還是不完整。</p>
+<p>valid_brackets 只接受這六種括號，遇到其他字元就拋出 ValueError，空字串則回傳 True。每個字元只處理一次，時間複雜度是 O(n)；最深巢狀的情況需要 O(n) 空間。</p>
 <pre><code class="language-python">def valid_brackets(text):
     &quot;&quot;&quot;只接受六種括號；其他字元拋 ValueError。&quot;&quot;&quot;
     partner = {&quot;)&quot;: &quot;(&quot;, &quot;]&quot;: &quot;[&quot;, &quot;}&quot;: &quot;{&quot;}
@@ -55,9 +55,9 @@ assert queue[0] == "B"</code></pre>
         else:
             raise ValueError(&quot;輸入只能包含括號&quot;)
     return valid and not stack</code></pre>
-<p>完整配對的 <code>{[()]}</code> 會讓堆疊依序長大，再從最內層退回空。</p>
-<table><thead><tr><th scope="col">當前字元</th><th scope="col">執行的決策動作</th><th scope="col">stack 內部狀態（由底至頂）</th></tr></thead><tbody>
-<tr><td>{</td><td>開啟最外層大括號，push</td><td>['{']</td></tr><tr><td>[</td><td>開啟中層中括號，push</td><td>['{', '[']</td></tr><tr><td>(</td><td>開啟最內層小括號，push</td><td>['{', '[', '(']</td></tr><tr><td>)</td><td>遇到閉小括號，比對頂端 '(' 吻合，執行 pop</td><td>['{', '[']</td></tr><tr><td>]</td><td>遇到閉中括號，比對頂端 '[' 吻合，執行 pop</td><td>['{']</td></tr><tr><td>}</td><td>遇到閉大括號，比對頂端 '{' 吻合，執行 pop</td><td>[]（空堆疊）</td></tr>
+<p>完整配對的 <code>{[()]}</code> 會讓堆疊一層層疊起來，接著再從最內層一路彈出直到清空。</p>
+<table><thead><tr><th scope="col">目前字元</th><th scope="col">執行的動作</th><th scope="col">stack 狀態（由底到頂）</th></tr></thead><tbody>
+<tr><td>{</td><td>讀進左大括號，push</td><td>['{']</td></tr><tr><td>[</td><td>讀進左中括號，push</td><td>['{', '[']</td></tr><tr><td>(</td><td>讀進左小括號，push</td><td>['{', '[', '(']</td></tr><tr><td>)</td><td>遇到右小括號，比對頂端 '(' 吻合，pop</td><td>['{', '[']</td></tr><tr><td>]</td><td>遇到右中括號，比對頂端 '[' 吻合，pop</td><td>['{']</td></tr><tr><td>}</td><td>遇到右大括號，比對頂端 '{' 吻合，pop</td><td>[]（空堆疊）</td></tr>
 </tbody></table>
 <div class="check-yourself"><p>為什麼只比較左右括號總數，無法辨認 ([)]？</p><details><summary>看推理</summary><p>三種括號的數量都平衡，但關閉順序違反巢狀關係。堆疊保存了尚未關閉的順序與型別。</p></details></div>
 <p class="unit-sources">原始文件與題目：<a href="https://leetcode.com/problems/valid-parentheses/" target="_blank" rel="noopener">LeetCode 20 · Valid Parentheses</a></p>
@@ -66,8 +66,8 @@ assert queue[0] == "B"</code></pre>
 <h3 id="c05-parsing">運算子取出最近的兩個結果</h3>
 <p class="lesson-question">逆波蘭式 <code>8 3 - 2 *</code> 把運算子放在運算元之後。讀到數字就推入；讀到 −，先取出的 3 是右運算元 b，再取 8 作左運算元 a，算 a−b=5，放回堆疊。最後乘 2 得到 10。</p>
 
-<p>每個堆疊項目是一個已算完、等待後續使用的子運算式。運算子把兩個子答案合成一個，整段讀完應恰好剩一個值。</p>
-<p>下方實作支援整數的 +、−、*、//；// 遵循 Python 向下取整，例如 −7//3=−3。若題目要求朝零截斷，要調整除法規則。運算元不足或最後剩多個值都回報輸入不完整。</p>
+<p>堆疊裡的每個項目，都代表一段已經算完、等著被合併的子運算式。遇到運算子就把兩個子答案合成一個，整段讀完時應該剛好只剩一個值。</p>
+<p>底下的實作支援整數的 +、−、*、//；其中 // 遵循 Python 向下取整的規則，例如 −7//3=−3。如果題目要求朝零截斷，就得另外調整除法寫法。運算元不足或最後剩超過一個值，都會拋出錯誤回報輸入不完整。</p>
 <pre><code class="language-python">def evaluate_rpn(tokens):
     &quot;&quot;&quot;逆波蘭式整數運算，// 採 Python 向下取整。&quot;&quot;&quot;
     stack = []
@@ -94,10 +94,10 @@ assert queue[0] == "B"</code></pre>
 </section>
 <section class="lesson-unit" data-lesson="c05-monotonic-stack">
 <h3 id="c05-monotonic-stack">下一個更大的值，一次解決一批等待</h3>
-<p class="lesson-question">在 <code>[2,1,2,4,3]</code> 中，逐一找每個位置右側第一個嚴格較大值。堆疊放尚未解決的索引；4 到來時，可以依序解決等待中的 2 與 2，因為中間都沒有更早的較大值。</p>
+<p class="lesson-question">在 <code>[2,1,2,4,3]</code> 裡，我們要找出每個位置右側第一個嚴格較大的值。堆疊裡放的是還沒找到答案的索引；4 到來時，就能依序把等待中的 2 與 2 解決掉，因為中間都沒有出現更早的較大值。</p>
 <section class="algorithm-lab" id="inline-monotonic-stack" data-lab="monotonic-stack"><div class="lab-heading"><h4 id="inline-monotonic-stack-title">下一個較大值</h4></div><form class="lab-inputs js-only" novalidate><label for="inline-monotonic-stack-array">整數（0–12 個）<input id="inline-monotonic-stack-array" name="array" type="text" value="2, 1, 2, 4, 3" autocomplete="off" spellcheck="false"></label><button type="submit">套用輸入</button><p class="lab-error" role="status" hidden></p></form><div class="lab-controls js-only"><button type="button" data-action="prev" aria-label="下一個較大值上一步">上一步</button><button type="button" data-action="next" aria-label="下一個較大值下一步">下一步 →</button><button type="button" data-action="reset" aria-label="下一個較大值重設">重設</button><span class="lab-step" aria-live="off"></span></div><div class="lab-stage js-only"><div class="lab-visual"></div><dl class="lab-vars"></dl><p class="lab-explanation" role="status" aria-live="polite" aria-atomic="true"></p></div><div class="lab-principle"><strong>每一步維持的關係</strong><p>等待堆疊對應數值由底到頂非遞增，每個索引各進出一次。</p><small>O(n) 時間、O(n) 空間；答案為右側第一個較大值的索引。</small></div><noscript><p>本單元的圖解、步驟與 Python 實作可直接閱讀。</p></noscript></section>
-<p>堆疊對應的數值由底到頂非遞增。新值大於頂端時就彈出並填答案，直到頂端至少一樣大，再放入新索引。相等時留著等待，符合「嚴格較大」的條件。</p>
-<p>每個索引最多入堆疊、出堆疊各一次，總時間 O(n)、空間 O(n)。Python 答案保存較大值的索引，找不到用 −1；互動中以 — 顯示。若題目問等待天數，再用答案索引減目前索引。</p>
+<p>堆疊對應的數值從底到頂維持非遞增。新值大於頂端就彈出並填上答案，直到頂端至少跟新值一樣大，再放進新索引。遇到相等的值時先留著繼續等，才能符合「嚴格較大」的條件。</p>
+<p>每個索引最多只會進出堆疊各一次，所以總時間與空間都是 O(n)。Python 實作裡會保存較大值的索引，找不到就填 −1，上方互動則顯示成 —。如果題目問的是等待天數，再用答案索引減去目前索引就行了。</p>
 <pre><code class="language-python">def next_greater_indices(values):
     answer = [-1] * len(values)
     stack = []  # 未找到右側「嚴格較大」值的索引。
@@ -119,20 +119,20 @@ assert queue[0] == "B"</code></pre>
 <text x="45" y="235" fill="#66758c">pop 2、1、0，各記答案 3；最後 push 3，stack = [3]</text>
 </g></svg><figcaption>以 [18, 15, 15, 20] 為例，20 依序解決索引 2、1、0；三者第一次遇到更大值的位置都是 3。</figcaption></figure>
 <p>另一組 <code>[18, 15, 15, 20, 17]</code> 保留兩個相等的 15，等 20 到來一起解決。</p>
-<table><thead><tr><th scope="col">當前處理的 i／數值</th><th scope="col">本輪觸發並 pop 的歷史索引</th><th scope="col">操作後的 stack（存放索引）</th><th scope="col">本輪確定並填入的答案</th></tr></thead><tbody>
-<tr><td>0／18</td><td>無</td><td>[0]</td><td>無</td></tr><tr><td>1／15</td><td>無</td><td>[0, 1]</td><td>無</td></tr><tr><td>2／15</td><td>無（相等不符合嚴格較大）</td><td>[0, 1, 2]</td><td>無</td></tr><tr><td>3／20</td><td>依序彈出 2、1、0</td><td>[3]</td><td>answer[2] = 3、answer[1] = 3、answer[0] = 3</td></tr><tr><td>4／17</td><td>無</td><td>[3, 4]</td><td>無</td></tr>
+<table><thead><tr><th scope="col">目前處理的 i／數值</th><th scope="col">本輪彈出的索引</th><th scope="col">操作後的 stack（存放索引）</th><th scope="col">本輪填入的答案</th></tr></thead><tbody>
+<tr><td>0／18</td><td>無</td><td>[0]</td><td>無</td></tr><tr><td>1／15</td><td>無</td><td>[0, 1]</td><td>無</td></tr><tr><td>2／15</td><td>無（相等不算嚴格較大）</td><td>[0, 1, 2]</td><td>無</td></tr><tr><td>3／20</td><td>依序彈出 2、1、0</td><td>[3]</td><td>answer[2] = 3、answer[1] = 3、answer[0] = 3</td></tr><tr><td>4／17</td><td>無</td><td>[3, 4]</td><td>無</td></tr>
 </tbody></table>
 <div class="check-yourself"><p>[3,3,3] 的三個答案是什麼？</p><details><summary>看推理</summary><p>都找不到嚴格較大的右側值，所以 Python 回傳 [−1,−1,−1]。將比較條件改成 ≤ 會改變題意。</p></details></div>
 <p class="unit-sources">原始文件與題目：<a href="https://leetcode.com/problems/daily-temperatures/" target="_blank" rel="noopener">LeetCode 739 · Daily Temperatures</a></p>
 </section>
 <section class="lesson-unit" data-lesson="c05-monotonic-deque">
 <h3 id="c05-monotonic-deque">視窗最大值，把過期與落敗分開處理</h3>
-<p class="lesson-question">固定長度 k 的視窗需要最大值。候選佇列保存索引，前端是最大者。視窗右移時，從前端移除落在視窗外的索引；新值加入時，從尾端刪掉所有不大於它的候選。</p>
+<p class="lesson-question">長度固定為 k 的視窗需要找出最大值。候選佇列裡放的是索引，前端永遠是目前最大的值。視窗往右滑動時，先從前端移除掉出視窗範圍的索引；新值進來前，再從尾端刪掉所有小於或等於它的候選。</p>
 <div class="topic-lab" data-model="monotonic-queue"></div>
 
 
 <p>較舊又較小的值已經沒有競爭力：新值更大，而且會更晚離開視窗。兩者相等時保留較新的位置，因為它能服務後續更多視窗。</p>
-<p>索引由前到後遞增，值由前到後嚴格遞減。每個索引各進出一次，時間 O(n)、候選空間 O(k)，輸出另計。k 要在 1 到陣列長度之間。</p>
+<p>這樣一來，索引會從前到後遞增，對應的數值則嚴格遞減。每個索引一樣只會進出一次，所以總時間是 O(n)、候選佇列佔 O(k) 空間（輸出另計），且 k 必須介於 1 到陣列長度之間。</p>
 <pre><code class="language-python">from collections import deque
 
 def sliding_maximum(values, k):
@@ -161,8 +161,8 @@ def sliding_maximum(values, k):
 <rect x="270" y="214" width="230" height="46" rx="8" fill="#d8f3e8" stroke="#387b64"/><text x="291" y="244">候選 [3:3]，最大值 3</text>
 </g></svg><figcaption>圖中 k = 3。索引 0 已離開視窗；新索引 3 的值與索引 2 同為 3、卻更晚過期，所以保留新位置。</figcaption></figure>
 <p>以 <code>[4,1,3,3,0,5]</code>、k = 3 為例，分別追蹤過期與被新值淘汰的索引。</p>
-<table><thead><tr><th scope="col">當前 i／值</th><th scope="col">頭端過期移除</th><th scope="col">尾端被支配淘汰</th><th scope="col">deque 當前狀態（索引:數值）</th><th scope="col">當前視窗產出最大值</th></tr></thead><tbody>
-<tr><td>0／4</td><td>無</td><td>無</td><td>[0:4]</td><td>視窗未滿 3</td></tr><tr><td>1／1</td><td>無</td><td>無</td><td>[0:4, 1:1]</td><td>視窗未滿 3</td></tr><tr><td>2／3</td><td>無</td><td>淘汰 1:1（因 1 ≤ 3）</td><td>[0:4, 2:3]</td><td>4（取頭端）</td></tr><tr><td>3／3</td><td>移除 0:4（因 0 ≤ 3 − 3）</td><td>淘汰 2:3（因 2 號值 3 ≤ 當前 3）</td><td>[3:3]</td><td>3（取頭端）</td></tr><tr><td>4／0</td><td>無</td><td>無</td><td>[3:3, 4:0]</td><td>3（取頭端）</td></tr><tr><td>5／5</td><td>無</td><td>依序淘汰 4:0 與 3:3</td><td>[5:5]</td><td>5（取頭端）</td></tr>
+<table><thead><tr><th scope="col">目前 i／值</th><th scope="col">前端過期移除</th><th scope="col">尾端被新值淘汰</th><th scope="col">deque 目前狀態（索引：數值）</th><th scope="col">目前視窗產出最大值</th></tr></thead><tbody>
+<tr><td>0／4</td><td>無</td><td>無</td><td>[0:4]</td><td>視窗未滿 3</td></tr><tr><td>1／1</td><td>無</td><td>無</td><td>[0:4, 1:1]</td><td>視窗未滿 3</td></tr><tr><td>2／3</td><td>無</td><td>淘汰 1:1（因 1 ≤ 3）</td><td>[0:4, 2:3]</td><td>4（取前端）</td></tr><tr><td>3／3</td><td>移除 0:4（因 0 ≤ 3 − 3）</td><td>淘汰 2:3（因索引 2 的值 3 ≤ 目前的 3）</td><td>[3:3]</td><td>3（取前端）</td></tr><tr><td>4／0</td><td>無</td><td>無</td><td>[3:3, 4:0]</td><td>3（取前端）</td></tr><tr><td>5／5</td><td>無</td><td>依序淘汰 4:0 與 3:3</td><td>[5:5]</td><td>5（取前端）</td></tr>
 </tbody></table>
 <div class="check-yourself"><p>為什麼佇列保存索引，而不是只保存數值？</p><details><summary>看推理</summary><p>索引用來判斷候選是否已離開目前視窗，也能辨識相同數值的不同出現位置。</p></details></div>
 <p class="unit-sources">原始文件與題目：<a href="https://leetcode.com/problems/sliding-window-maximum/" target="_blank" rel="noopener">LeetCode 239 · Sliding Window Maximum</a></p>
@@ -191,7 +191,7 @@ def sliding_maximum(values, k):
 </section>
 <section class="lesson-unit" data-lesson="c05-summary">
 <h3 id="c05-summary">被彈出的資料，為什麼不用再看</h3>
-<p class="lesson-question">括號堆疊彈出已配對的開啟事件；單調堆疊彈出已找到第一個答案的索引；單調佇列則彈出已過期或被更新候選壓過的索引。</p>
+<p class="lesson-question">括號堆疊彈出的是已配對的左括號，單調堆疊彈出的是已找到第一個答案的索引，單調佇列則是彈出已過期、或被更新更大候選壓過去的索引。</p>
 
 <p>用這個問題檢查程式：被刪除的資料還可能影響後面的答案嗎？若有，表示狀態保存得太少，或比較條件把相等情況處理錯了。</p>
 <p>複雜度沿著資料生命週期計算。每項只進出各一次，while 在整段輸入中的工作總和就是 O(n)。</p>

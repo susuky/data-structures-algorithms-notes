@@ -14,7 +14,7 @@
 <p class="lesson-question">讀取每個元素一次，n 筆資料做 n 次工作；把每一對元素都拿來比較，工作量接近 n²。n 從 1,000 變成 2,000，前者約增為兩倍，後者約增為四倍。Big O（大 O 表示法）用成長率描述這種差距。</p>
 
 <p><code>T(n) = O(f(n))</code> 表示 n 夠大後，T(n) 有一個常數倍的 f(n) 作為上界。Θ 表示上下界同階，Ω 表示下界。例如 <code>3n + 20 = Θ(n)</code>，<code>n² + 5n = Θ(n²)</code>。報出最緊確的量級，資訊才足夠。</p>
-<p>搜尋第一格就命中是最佳情況，掃完整段才知道沒有答案是最壞情況。平均成本要指定輸入分布；攤銷成本則看一整串操作的總費用。例如動態陣列偶爾要搬移全部元素，但連續 append 的總成本仍可攤成每次 O(1)。實際毫秒數再由實作、資料布局與硬體決定。</p>
+<p>搜尋第一格就命中是最佳情況，掃完整段才知道沒有答案是最壞情況。平均成本必須先指定輸入怎麼分布，攤銷成本則是把一整串操作的總費用攤平來看。例如動態陣列雖然偶爾要搬移全部元素，連續 append 的總成本仍可攤成每次 O(1)。至於實際執行幾毫秒，就由實作細節、資料配置與硬體決定。</p>
 <figure><svg role="img" aria-labelledby="c01-growth-title" viewBox="0 0 680 270" width="680" style="max-width:100%;background:#f8fafc;border-radius:12px;font-family:system-ui,sans-serif">
 <title id="c01-growth-title">輸入從三十二倍增到六十四，不同成長模型的操作次數比較</title>
 <g fill="#0f172a" font-size="16"><text x="24" y="30" font-weight="700">同一輸入倍增，不同工作量反應</text><text x="30" y="69">模型</text><text x="216" y="69">n = 32</text><text x="377" y="69">n = 64</text><text x="541" y="69">倍率</text></g>
@@ -52,17 +52,17 @@
 <h3 id="c01-python-cost">一行 Python 裡藏了多少工作</h3>
 <p class="lesson-question"><code>nums[i]</code> 直接找到第 i 個參照；<code>nums[lo:hi]</code> 會建立一份新清單。若視窗長 k，每輪都切片再 sum，一輪就要 O(k)，掃 n 輪變成 O(nk)。改成保留總和、移出一項再加入一項，一輪就能做完。</p>
 
-<p>常見 CPython 操作中，list 索引與 len 是 O(1)，尾端 append/pop 為攤銷 O(1)，前端插入或 pop(0) 要移動後面的參照而花 O(n)。頻繁從兩端進出時，使用 <code>collections.deque</code>。dict/set 的平均查詢成本以鍵的計算與比較為 O(1) 為前提。</p>
-<p>空間成本看同一時刻保留多少資料。新切片、排序緩衝、集合、遞迴堆疊都佔空間；輸出另列。遇到 b 位元的大整數或長字串，把算術與共同前綴比較的成本也放進模型。</p>
+<p>在常見的 CPython 操作裡，list 索引與 len 都是 O(1)，尾端 append 與 pop 則是攤銷 O(1)；但若從前端插入或執行 pop(0)，後面的元素參照都得整批搬移，成本會變成 O(n)。如果資料需要頻繁從兩端進出，改用 <code>collections.deque</code> 會更適合。至於 dict 與 set 的平均 O(1) 查詢成本，前提是鍵的雜湊計算與比較本身為 O(1)。</p>
+<p>空間成本看的是同一時刻保留了多少資料。新建立的切片、排序暫存緩衝、集合與遞迴呼叫堆疊都佔空間，輸出空間通常另外計算。遇到 b 位元的大整數或長字串時，算術運算與共同前綴比較的成本也要一起放進模型。</p>
 <table><thead><tr><th scope="col">常用動作</th><th scope="col">通常成本</th><th scope="col">注意事項</th></tr></thead><tbody>
 <tr><td>list 索引、len(list)</td><td>O(1)</td><td>Python 的 list 在底層是連續存放物件參照的陣列，透過索引可直接計算位址定位</td></tr>
 <tr><td>list.append、尾端 pop()</td><td>攤銷 O(1)</td><td>底層空間不足時會觸發擴容或縮容搬移；但平均分攤至連續操作時仍是 O(1)</td></tr>
 <tr><td>list.pop(0)、前端 insert</td><td>O(n)</td><td><mark class="mark-pitfall">移除或插入前端元素時，後續所有元素參照都必須整批往前或往後搬移</mark>；若需頻繁操作雙端，應改用 collections.deque</td></tr>
 <tr><td>x in list</td><td>O(n)</td><td>底層需進行線性掃描逐一比對（假設每次相等比對耗時 O(1)）</td></tr>
 <tr><td>list[l:r]、複製 list</td><td>O(k)，k 為切片長度</td><td>切片操作會建立一個全新 list，需要分配 O(k) 的記憶體空間來存放參照，屬於淺複製</td></tr>
-<tr><td>dict / set 查找</td><td>平均 O(1)</td><td>依賴良好的雜湊函式分布與較短的鍵值；若發生嚴重雜湊碰撞，最壞情況可能退化為線性，詳見第 03 章</td></tr>
-<tr><td>sorted(items)</td><td>最壞 O(n log n)</td><td>會建立並回傳全新排序後的 list；如果 key 函式本身耗時或元素比較成本高，需額外加成計算</td></tr>
-<tr><td>''.join(parts)</td><td>O(片段數 + 總字元數)</td><td>產生新字串需要分配對應記憶體；若在迴圈中逐次用 + 串接字串，很容易導致嚴重的重複複製成本</td></tr>
+<tr><td>dict / set 查詢</td><td>平均 O(1)</td><td>依賴良好的雜湊函式分布與較短的鍵值；若發生嚴重雜湊碰撞，最壞情況可能退化為線性，詳見第 03 章</td></tr>
+<tr><td>sorted(items)</td><td>最壞 O(n log n)</td><td>會建立並回傳全新排序後的 list；如果 key 函式本身耗時或元素比較成本高，得把這部分成本一併加上去</td></tr>
+<tr><td>''.join(parts)</td><td>O(片段數 + 總字元數)</td><td>產生新字串需要配置對應記憶體；若在迴圈裡逐次用 + 串接字串，很容易造成大量的重複複製成本</td></tr>
 </tbody></table>
 <div class="check-yourself"><p>for 迴圈做 n 次，每輪呼叫 sum(nums[:i])，總時間是多少？</p><details><summary>看推理</summary><p>第 i 輪複製並加總 i 個元素，累計 0+1+…+(n−1)，所以是 Θ(n²)。每輪切片使用後釋放，峰值額外空間是 O(n)。</p></details></div>
 <p class="unit-sources">參考文件：<a href="https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-fall-2011/pages/readings/python-cost-model/" target="_blank" rel="noopener">MIT 6.006 · Python Cost Model</a></p>
@@ -74,7 +74,7 @@
 
 
 <p>呼叫 <code>total(0, 4)</code> 時，外層停下來等待 <code>total(0, 2)</code>。左半算出 5，再算右半得到 9，回到外層合成 14。傳入的是索引邊界，因此分割時只建立新的呼叫狀態。</p>
-<p>每一個元素成為一個葉節點；非空輸入的完整二元遞迴樹有 2n−1 次呼叫，時間 Θ(n)。同時等待的是一條深度 O(log n) 的路徑，所以堆疊空間 O(log n)。若每次都傳切片，各層會重複複製資料，時間升為 O(n log n)，峰值空間 O(n)。CPython 深度上限會影響很長的鏈狀遞迴，這類走訪可改用顯式堆疊。</p>
+<p>每個元素都會成為一個葉節點；非空輸入的完整二元遞迴樹共有 2n−1 次呼叫，時間為 Θ(n)。同一時間在等待的是一條深度 O(log n) 的路徑，因此堆疊空間為 O(log n)。若每次都傳切片，各層會重複複製資料，時間會升到 O(n log n)，峰值空間也會變成 O(n)。此外，很長的鏈狀遞迴容易受限於 CPython 的遞迴深度上限，這類走訪可以改用顯式堆疊。</p>
 <pre><code class="language-python">def linear_total(nums: list[int]) -&gt; int:
     total = 0
     for value in nums:
@@ -101,14 +101,14 @@ def recursive_total(nums: list[int]) -&gt; int:
 <g fill="#dbeafe" stroke="#2563eb"><rect x="250" y="30" width="180" height="45" rx="8"/><rect x="100" y="113" width="160" height="44" rx="8"/><rect x="420" y="113" width="160" height="44" rx="8"/></g>
 <g fill="#dcfce7" stroke="#16a34a"><rect x="28" y="204" width="125" height="43" rx="8"/><rect x="187" y="204" width="125" height="43" rx="8"/><rect x="368" y="204" width="125" height="43" rx="8"/><rect x="527" y="204" width="125" height="43" rx="8"/></g>
 <g fill="#0f172a" text-anchor="middle" font-size="16"><text x="340" y="59">[0, 4) → 14</text><text x="180" y="141">[0, 2) → 5</text><text x="500" y="141">[2, 4) → 9</text><text x="90" y="232">[0, 1) → 7</text><text x="250" y="232">[1, 2) → −2</text><text x="430" y="232">[2, 3) → 5</text><text x="590" y="232">[3, 4) → 4</text><text x="340" y="280">共 7 次呼叫；同時存在的最深路徑只有 3 層</text></g></svg><figcaption>圖中以 [7, −2, 5, 4] 示範分治加總。7 次呼叫分散在整棵樹，同時佔住堆疊的是最深的一條路徑。</figcaption></figure>
-<table><thead><tr><th scope="col">執行階段</th><th scope="col">當前堆疊中等待中的呼叫</th><th scope="col">子呼叫回傳的結果</th></tr></thead><tbody><tr><td>向左深入探底</td><td>[0,4) → [0,2) → [0,1)</td><td>抵達基本情況，回傳 7</td></tr><tr><td>完成左半部分</td><td>[0,4) → [0,2)</td><td>取得右子 [1,2) 的 −2，相加合為 5</td></tr><tr><td>完成右半部分</td><td>[0,4) → [2,4)</td><td>分別取得 5 與 4，相加合為 9</td></tr><tr><td>完成根節點匯總</td><td>[0,4)</td><td>左半 5 + 右半 9 = 14</td></tr></tbody></table>
-<div class="check-yourself"><p>把長度 n 每次減 1，與每次分半，堆疊深度各是多少？</p><details><summary>看推理</summary><p>每次減 1 要等到最內層才返回，最多同時保留 n 層，深度 O(n)。每次分半約經 log₂n 層抵達單元素，深度 O(log n)。</p></details></div>
+<table><thead><tr><th scope="col">執行階段</th><th scope="col">目前堆疊中等待的呼叫</th><th scope="col">子呼叫回傳的結果</th></tr></thead><tbody><tr><td>向左深入探底</td><td>[0,4) → [0,2) → [0,1)</td><td>抵達終止條件，回傳 7</td></tr><tr><td>完成左半部分</td><td>[0,4) → [0,2)</td><td>取得右子 [1,2) 的 −2，相加合為 5</td></tr><tr><td>完成右半部分</td><td>[0,4) → [2,4)</td><td>分別取得 5 與 4，相加合為 9</td></tr><tr><td>完成根節點彙總</td><td>[0,4)</td><td>左半 5 + 右半 9 = 14</td></tr></tbody></table>
+<div class="check-yourself"><p>把長度 n 每次減 1，與每次分半，堆疊深度各是多少？</p><details><summary>看推理</summary><p>每次減 1 要等到最內層才開始回傳，最多同時保留 n 層，深度 O(n)。每次分半約經 log₂n 層抵達單元素，深度 O(log n)。</p></details></div>
 </section>
 <section class="lesson-unit" data-lesson="c01-practice">
 <h3 id="c01-practice">拿三個小程式練習計算成本</h3>
 <p class="lesson-question">把 13 不斷整除 2，數值是 <code>13 → 6 → 3 → 1 → 0</code>，一共四輪。對 n &gt; 0，輪數為 <code>floor(log₂n)+1</code>；n = 0 直接回傳 0。這個例子讓對數成本對應到實際縮小的次數。</p>
 
-<p>串接 k 段文字、總長 L，使用 <code>''.join(tokens)</code> 一次安排輸出，時間 O(k+L)、結果空間 O(L)。反覆把新片段接到既有字串，會讓已完成的前綴反覆被複製；等長片段的累計複製量可能成為平方級。</p>
+<p>串接 k 段文字、總長 L，使用 <code>''.join(tokens)</code> 一次組好輸出，時間 O(k+L)、結果空間 O(L)。反覆把新片段接到既有字串，會讓已完成的前綴反覆被複製；等長片段的累計複製量可能成為平方級。</p>
 <p>下面的實作可直接執行。試著在執行前算出結果：<code>halving_steps(0)</code>、<code>halving_steps(8)</code>，以及空 tokens 的 join。</p>
 <details class="worked-detail"><summary>Python · halving_steps</summary><pre><code class="language-python">def halving_steps(n: int) -&gt; int:
     if n &lt; 0:
@@ -127,7 +127,7 @@ def recursive_total(nums: list[int]) -&gt; int:
 <p class="lesson-question">面對一道新題，拿三到五個元素手動走一遍。圈出重複掃描的位置：每個右端都回頭找搭檔、每個視窗都重算總和、每次查詢都重走同一段路。那些被反覆求出的資訊，就是值得保存的狀態。</p>
 
 <p>接著寫一句可以隨迴圈延續的描述，例如「seen 包含目前位置之前出現的所有值」。用空輸入、重複值與無解各走一次，看更新順序是否符合這句話。從具體例子推到每一步的理由，再把成本加總起來。</p>
-<p>本書後續會反覆使用這個過程：雙指標排除候選，視窗保留重疊區間的資訊，雜湊索引過去，動態規劃保存子問題答案。</p>
+<p>本書後續會反覆使用這套思路：雙指標負責排除候選，視窗負責保留重疊區間的資訊，雜湊用來查詢過去的資料，動態規劃則把子問題的答案存起來。</p>
 <div class="check-yourself"><p>某一步刪掉一個候選，你要能回答哪個問題？</p><details><summary>看推理</summary><p>說明被刪掉的候選為何在後續也不會成為更好的答案。例如有序兩數和太小時，最左值即使配上剩餘最大值也不足，整批以它為左端的配對都可排除。</p></details></div>
 <p class="unit-sources">原始文件與題目：<a href="https://docs.python.org/3/library/stdtypes.html#sequence-types-list-tuple-range" target="_blank" rel="noopener">Python 序列型別官方文件</a> <a href="https://docs.python.org/3/library/stdtypes.html#text-sequence-type-str" target="_blank" rel="noopener">文字序列與字串型別</a> <a href="https://github.com/python/cpython/blob/3.14/Objects/listobject.c" target="_blank" rel="noopener">CPython list 底層 C 原始碼實作</a></p>
 </section>
@@ -135,9 +135,9 @@ def recursive_total(nums: list[int]) -&gt; int:
 <section class="lesson-unit" data-lesson="c01-profile-cache">
 <h3 id="c01-profile-cache">從操作次數走到實際效能</h3>
 <p class="lesson-question">兩段程式都寫 O(n)，一段連續讀取數值，另一段追著節點指標到處找下一筆。當資料變大，差距常出在記憶體如何被讀取。</p>
-<p>先備：<a href="#c01-big-o">成長率</a>、<a href="#c01-python-cost">Python 操作成本</a>。先以可重現的工作量比較演算法，再量實際時間。下方二分搜尋每次只讀一個中點；線性搜尋會一路讀到插入位置。把 n 從 1,024 提到 65,536，二分搜尋最壞約多 6 次比較，線性搜尋最壞多 64 倍。</p>
-<p>CPU 會以快取列（cache line）搬移相鄰位元組。連續的數值緩衝區容易沿用已載入資料；指標追逐可能每一步都要等新的記憶體讀取。Python list 連續保存的是物件參照，數字物件仍可能分散；<code>array('d')</code> 則把浮點值放在連續緩衝區。要比較布局，需固定資料型態、相同工作與相同輸出。</p>
-<p>用 <code>cProfile</code> 先找整個任務最花時間的函式，再用 <code>timeit.repeat</code> 比較那一小段。資料生成放在計時外，會修改輸入的算法每輪準備同等資料。以多個 n、重複數次、每輪時間及記憶體峰值觀察，找出哪個成本隨規模增長。<code>tracemalloc</code> 可觀察 Python 管理的配置，CPU 快取未命中則需要硬體效能計數器。</p>
+<p>建議先看過<a href="#c01-big-o">成長率</a>與<a href="#c01-python-cost">Python 操作成本</a>。比較演算法時，先看可重現的操作次數，再量實際時間。下方範例中，二分搜尋每次只讀一個中點，線性搜尋則會一路讀到插入位置。當 n 從 1,024 提到 65,536，二分搜尋最壞約多 6 次比較，線性搜尋最壞卻會多出 64 倍。</p>
+<p>CPU 會以快取列（cache line）為單位整批載入相鄰位元組。把數值連續擺在同一個緩衝區，後續讀取就容易沿用已載入的資料；若是順著指標到處跳躍，往往每一步都得等新的記憶體讀取。Python list 雖然連續存放物件參照，但數字物件本身仍可能分散在各處；<code>array('d')</code> 才會把浮點值直接放進連續緩衝區。要公平比較不同的資料配置，得固定資料型態、執行相同工作並產出相同輸出。</p>
+<p>量測效能時，先用 <code>cProfile</code> 找出整支程式最花時間的函式，再用 <code>timeit.repeat</code> 比較那一小段。準備資料的動作要放在計時之外；若演算法會修改輸入，每輪都得重新準備同等資料。實測時建議挑選多組不同的 n、每組重複執行數次，同時觀察每輪時間與記憶體峰值，找出哪個成本會隨規模增長。<code>tracemalloc</code> 可以觀察 Python 管理的記憶體配置，CPU 快取未命中則需要透過硬體效能計數器來確認。</p>
 <pre><code>python -m cProfile -s cumulative your_program.py
 python -m timeit -s "from array import array; a=array('d',range(10000))" "sum(a)"</code></pre>
 <div class="curriculum-lab" data-curriculum-lab="probes"></div>
@@ -159,7 +159,7 @@ python -m timeit -s "from array import array; a=array('d',range(10000))" "sum(a)
     return linear, binary
 
 assert search_probes(1024, 1024) == (1024, 10)</code></pre>
-<div class="check-yourself"><p>掃描尾端目標時，n 從 1,024 變 2,048。線性比較次數與二分比較次數各變多少？</p><details><summary>看推理</summary><p>線性由1,024變2,048；二分由10變11。實際毫秒數再用同一台機器量測，操作次數可直接對照算法的成長。</p></details></div>
+<div class="check-yourself"><p>掃描尾端目標時，n 從 1,024 變 2,048。線性比較次數與二分比較次數各變多少？</p><details><summary>看推理</summary><p>線性搜尋會從 1,024 次變成 2,048 次，二分搜尋則從 10 次變成 11 次。操作次數可以直接拿來對照演算法的成長，實際毫秒數再放到同一台機器上量測即可。</p></details></div>
 <p class="unit-sources">延伸閱讀：<a href="https://docs.python.org/3/library/timeit.html" target="_blank" rel="noopener">Python：timeit</a>；<a href="https://docs.python.org/3/library/profile.html" target="_blank" rel="noopener">Python：cProfile</a>；<a href="https://docs.python.org/3/library/array.html" target="_blank" rel="noopener">Python：array</a></p>
 </section>
 </article>

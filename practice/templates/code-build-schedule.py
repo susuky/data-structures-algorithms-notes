@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # 相依工作何時全部完成
-# 實作 solve(durations, edges)。工作編號為 0..n-1，[u,v] 表示 u 完成後 v 才能開始。沒有相依的工作從時間 0 同時開始，工作者數不限。回傳 {finish,makespan}，finish 是各工作最早完成時間；有環時回傳 null（Python 回傳 None）。重複相依邊只算一次。
+# 實作 solve(durations, edges)。工作編號為 0..n-1，邊 [u, v] 代表工作 u 完成後工作 v 才能開始。沒有前置相依的工作會在時間 0 同步啟動，且可同時執行的人手不限。請回傳 {finish,makespan}，其中 finish 為每項工作的最早完成時間陣列；若相依關係形成循環，則回傳 null（Python 回傳 None）。輸入中重複的相依邊只算一次。
 # 執行：python code-build-schedule.py
 
 def solve(durations, edges):

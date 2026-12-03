@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # 端點與重疊都算相交
-# 實作 solve(a,b,c,d)，判斷閉線段 ab 與 cd 是否相交，回傳布林值。接觸端點、共線重疊，以及長度為零的線段都要正確處理。每點為 [x,y]。
+# 實作 solve(a,b,c,d)，判斷兩條閉線段 ab 與 cd 是否相交，並回傳布林值。包含端點相接、共線重疊，以及長度為零（退化成點）的線段都要能正確判定。每個點座標以 [x, y] 表示。
 # 執行：python code-segment-intersection.py
 
 def solve(a, b, c, d):

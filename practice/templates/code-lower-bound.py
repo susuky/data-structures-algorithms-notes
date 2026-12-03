@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # 找出第一個合格位置
-# 實作 solve(nums, target)，回傳第一個 nums[i] >= target 的索引；全部較小時回傳陣列長度。nums 已升序排列，允許重複與空陣列。
+# 請實作 solve(nums, target)，回傳第一個滿足 nums[i] >= target 的索引；若所有元素都小於 target，就回傳陣列長度。輸入 nums 已由小到大排序，可能包含重複值，也可能是空陣列。
 # 執行：python code-lower-bound.py
 
 def solve(nums, target):

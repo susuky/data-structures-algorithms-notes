@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval' blob:; style-src 'unsafe-inline'; img-src data:; font-src 'none'; connect-src 'none'; worker-src blob: data:; base-uri 'none'; form-action 'none'">
-<meta name="description" content="資料結構與演算法互動教材：以逐步情境、可調參數與完整推導學習。">
+<meta name="description" content="資料結構與演算法互動教材：透過逐步視覺化推演、可調參數的互動實驗與完整推導，紮實掌握核心演算法。">
 <title>資料結構與演算法</title>
 <style>{{STYLES}}</style>
 </head>
@@ -29,7 +29,7 @@
 </aside>
 <div class="reading-line js-only" aria-hidden="true"><span id="reading-progress"></span></div>
 <main id="main-content" tabindex="-1">
-<noscript><div class="notice"><a href="#engineering-reading">工程實戰教學</a> · 完整教材在下方，使用目錄跳到章節。</div></noscript>
+<noscript><div class="notice"><a href="#engineering-reading">工程實戰教學</a> · 完整教材列在下方，請透過目錄跳轉到各章節。</div></noscript>
 <section id="course-home" class="home-page" aria-labelledby="course-title" tabindex="-1">
 <div class="course-overview" data-home-overview>
   <div><h1 id="course-title">資料結構與演算法</h1><div class="course-facts"><span>{{CHAPTER_COUNT}} 章</span><a href="#topic-categories">{{CATEGORY_COUNT}} 類別</a><span>{{TOPIC_COUNT}} 個單元</span></div></div>
@@ -56,9 +56,9 @@
 <div class="section-heading"><h2 id="categories-title">73 類別</h2></div>
 <search class="js-only"><form id="category-filter-form" class="category-search" aria-label="篩選類別"><label for="category-search">找類別<input id="category-search" name="query" type="search" placeholder="Segment Tree、線段樹…" spellcheck="false" autocapitalize="none"></label><label for="category-group-filter">範圍<select id="category-group-filter" name="group"><option value="">全部類別</option></select></label></form></search>
 <p id="category-count" class="category-count js-only" role="status" aria-live="polite">{{CATEGORY_COUNT}} / {{CATEGORY_COUNT}} 類</p>
-<div class="category-directory">{{CATEGORIES}}</div><p id="category-empty" class="category-empty js-only" hidden>沒有符合的類別，試試英文名稱或較短的關鍵字。</p></section>
+<div class="category-directory">{{CATEGORIES}}</div><p id="category-empty" class="category-empty js-only" hidden>找不到符合的類別，試試改用英文名稱或縮短關鍵字。</p></section>
 
-<section class="home-section editorial-note" data-home-overview aria-labelledby="editorial-title"><h2 id="editorial-title">來源與下載</h2><p>各單元附原始文件與課程來源。<a href="https://github.com/susuky/data-structures-algorithms-notes">原始碼</a> · <a href="index.html" download="data-structures-algorithms.html">下載離線教材</a> · <a href="data-structures-algorithms-source.zip">教材原始碼</a></p></section>
+<section class="home-section editorial-note" data-home-overview aria-labelledby="editorial-title"><h2 id="editorial-title">來源與下載</h2><p>每個單元都附上原始文件與課程參考來源。<a href="https://github.com/susuky/data-structures-algorithms-notes">原始碼</a> · <a href="index.html" download="data-structures-algorithms.html">下載離線教材</a> · <a href="data-structures-algorithms-source.zip">教材原始碼</a></p></section>
 </section>
 <div class="reader" id="reader">
 <div class="reader-tools js-only"><div class="reader-location"><a href="#course-home" class="back-to-map">課程</a><span class="reader-position" id="reader-position"></span><span id="reader-context"></span></div><div class="reader-tool-buttons"><div class="reading-view" role="group" aria-label="閱讀方式"><button type="button" data-reading-view="unit" aria-pressed="true">單元</button><button type="button" data-reading-view="chapter" aria-pressed="false">全章</button></div><button class="small-button" id="bookmark-button" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span>加入書籤</span></button><button class="small-button" id="complete-button" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg><span>標記讀完</span></button></div></div>

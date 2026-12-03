@@ -5,7 +5,7 @@
 <h3 id="c07-shape">陣列裡的完全二元樹</h3>
 <p class="lesson-question">最小堆積（min-heap）讓每個父節點都不大於它的孩子，因此根節點就是全體最小值。樹從上到下、從左到右填滿，可以直接存在陣列裡。</p>
 
-<p>0 起算時，索引 i 的孩子是 2i+1 與 2i+2，父節點是 (i−1)//2。孩子索引超過長度，就表示那個孩子不存在。這個布局省掉每個節點額外保存左右參照的需求。</p>
+<p>若索引從 0 起算，位置 i 的孩子是 2i+1 與 2i+2，父節點則是 (i−1)//2；一旦算出的孩子索引超過陣列長度，就表示這個孩子不存在。這樣的排列方式直接用陣列就能表達樹狀結構，省去每個節點額外保存左右參照的空間。</p>
 <p>堆積只要求父子關係，左右兄弟與不同子樹之間可有不同順序。要依序取出所有值，就反覆取根並修復堆積。Python heapq 的 heap[0] 可直接讀最小值。</p>
 <figure><svg role="img" aria-labelledby="c07-tree-title" viewBox="0 0 760 370" xmlns="http://www.w3.org/2000/svg">
 <title id="c07-tree-title">最小堆積樹形與陣列索引對照，根為三，但陣列不是完整排序</title>
@@ -23,8 +23,8 @@
 <h3 id="c07-repair">插入往上，取根往下</h3>
 <p class="lesson-question">插入時先把新值放到陣列尾端；若比父節點小，就交換並繼續上浮。取出根時，把最後一個值搬到根，再與較小的孩子比較，需要時交換並向下走。</p>
 
-<p>每次最多沿樹高移動，完全二元樹高度 O(log n)，所以 push/pop 各花 O(log n)。查看根只需 O(1)。</p>
-<p>一次建堆可以從最後一個非葉節點向前逐個下沉。大量節點靠近底部，只需走零到一層；把各高度的工作量加總，heapify 為 O(n)。逐筆 heappush 建堆則為 O(n log n) 上界。</p>
+<p>因為完全二元樹的高度是 O(log n)，每次上浮或下沉最多只走這段距離，所以 push 與 pop 各花 O(log n)；單純讀取根節點只需 O(1)。</p>
+<p>如果手邊已經有一份現成陣列想一次建立堆積，可以從最後一個非葉節點往前逐個下沉。由於大量節點都靠近樹的底層，頂多往下走零到一層，把各高度的工作量加總起來，heapify 只要 O(n)；相對地，如果逐筆呼叫 heappush 來建立堆積，上界就會是 O(n log n)。</p>
 <pre><code class="language-python">import heapq
 
 heap = [12, 3, 8, 7, 9, 5, 6]
@@ -44,10 +44,10 @@ assert heapq.heappop(heap) == 3</code></pre>
 </section>
 <section class="lesson-unit" data-lesson="c07-topk">
 <h3 id="c07-topk">保留最大的 k 個，根要放誰</h3>
-<p class="lesson-question">想保留最大的三個值，維持大小最多 3 的最小堆積。根是入選者中最小的那個，也就是新值要超過的門檻。讀到 8，若根是 5，就讓 8 取代 5，再向下修復。</p>
+<p class="lesson-question">想從資料裡保留最大的三個值，只要維護一個大小上限為 3 的最小堆積。這時根節點是入選者裡最小的那個，等於新值必須跨過的門檻；讀到 8 時，若根是 5，就讓 8 取代 5 再往下修復。</p>
 <section class="algorithm-lab" id="inline-heap-top-k" data-lab="heap-top-k"><div class="lab-heading"><h4 id="inline-heap-top-k-title">串流 Top K</h4></div><form class="lab-inputs js-only" novalidate><label for="inline-heap-top-k-array">整數（1–12 個）<input id="inline-heap-top-k-array" name="array" type="text" value="5, 2, 9, 1, 7, 3, 8" autocomplete="off" spellcheck="false"></label><label for="inline-heap-top-k-k">保留數量 k<input id="inline-heap-top-k-k" name="k" type="number" value="3" autocomplete="off" spellcheck="false" step="1"></label><button type="submit">套用輸入</button><p class="lab-error" role="status" hidden></p></form><div class="lab-controls js-only"><button type="button" data-action="prev" aria-label="串流 Top K上一步">上一步</button><button type="button" data-action="next" aria-label="串流 Top K下一步">下一步 →</button><button type="button" data-action="reset" aria-label="串流 Top K重設">重設</button><span class="lab-step" aria-live="off"></span></div><div class="lab-stage js-only"><div class="lab-visual"></div><dl class="lab-vars"></dl><p class="lab-explanation" role="status" aria-live="polite" aria-atomic="true"></p></div><div class="lab-principle"><strong>每一步維持的關係</strong><p>處理完一個前綴，堆積保存其中最大的 k 個值。</p><small>O(n log k) 時間（k=1 時為 O(n)）、O(k) 額外空間。</small></div><noscript><p>本單元的圖解、步驟與 Python 實作可直接閱讀。</p></noscript></section>
-<p>已讀每一個前綴後，堆積保存該前綴最大的 k 個值。堆積未滿就加入；已滿且新值不大於根，入選名單維持原狀。相同值按照出現次數計名次。</p>
-<p>下方 largest_k 回傳由大到小的至多 k 個值，k=0 回傳 []，k&lt;0 回報 ValueError。維護候選花 O(n log k)，最後排序候選再花 O(k log k)，空間 O(k)；k=1 時為線性掃描。</p>
+<p>每走完一個前綴，堆積裡都會剛好保留這個前綴中最大的 k 個值。堆積還沒滿就直接加入；已滿時，新值只要不大於根節點就不收進來，重複出現的數值則按出現次數計名次。</p>
+<p>底下的 largest_k 會由大到小回傳最多 k 個值，k=0 回傳 []，k&lt;0 則拋出 ValueError。過程中維護候選花 O(n log k)，最後排序候選花 O(k log k)，空間複雜度 O(k)；當 k=1 時就等同於線性掃描。</p>
 <pre><code class="language-python">import heapq
 
 def largest_k(numbers, k):
@@ -83,8 +83,8 @@ def largest_k(numbers, k):
 <h3 id="c07-stream">新的一筆抵達，更新第 k 大</h3>
 <p class="lesson-question">KthLargest 把堆積保留在物件裡。每次 add(value) 都沿用之前最大的 k 個候選，更新後直接讀根；資料不足 k 筆時，回傳 None。</p>
 
-<p>這個狀態與整段 largest_k 使用同一個原理。差別在輸出時機：串流每抵達一筆就回答一次，無須保存全部歷史。</p>
-<p>每次新增 O(log k)，空間 O(k)。當需求改成第 k 個不同值時，還要處理去重規則；本實作把重複值當作各自獨立的一筆。</p>
+<p>這個狀態與整段 largest_k 使用同樣的原理，差別只在輸出時機：串流每抵達一筆就回答一次，不必保存全部歷史資料。</p>
+<p>每次新增的時間複雜度是 O(log k)，空間 O(k)。如果需求改成第 k 個不同值，還得另外處理去重規則；這裡的實作把重複值視為各自獨立的一筆。</p>
 <pre><code class="language-python">import heapq
 
 class KthLargest:
@@ -131,7 +131,7 @@ class StablePriorityQueue:
 <p class="lesson-question">有 k 條已排序串流，整體下一個最小值一定出現在某條串流的前端。堆積各放一筆，取出最小者後，只向同一條串流再讀一筆補回。</p>
 
 <p>每一條輸入已經有序，所以它後面的值會等到前端取出後才取得資格。空串流直接略過，已耗盡的來源不再補值。</p>
-<p>初始化先讀取 k 條來源的前端並 heapify，花 O(k)。總共輸出 N 筆，每次從至多 k 個候選中取最小，總時間 O(k + N log(k+1))、候選空間 O(k)。generator 逐筆產出結果，呼叫端可隨用隨取。</p>
+<p>初始化先讀取 k 條來源的前端並執行 heapify，這步花 O(k)。總共要輸出 N 筆資料，每次從至多 k 個候選裡挑最小者，總時間為 O(k + N log(k+1))、候選空間 O(k)。透過 generator 逐筆產出結果，呼叫端可以隨用隨取。</p>
 <pre><code class="language-python">import heapq
 
 def merge_sorted_streams(streams):
@@ -178,14 +178,14 @@ assert list(heapq.merge([-2, 5, 10], [1, 5], [0, 6, 9])) == [-2, 0, 1, 5, 5, 6, 
 <h3 id="c07-practice">第三大、第三個不同值與中位數</h3>
 <p class="lesson-question">一般第三大按出現次數計算；第三個不同最大值要先處理相同值的重複資格。拿 [5,5,4,3] 對照：第三大是 4，第三個不同值是 3。</p>
 
-<p>串流中位數可用兩個堆積。較小一半放最大堆積，較大一半放最小堆積；讓兩邊大小差至多一個，且左半所有值不大於右半所有值。</p>
-<p>新增後先維持分組大小與大小關係。奇數筆讀較大那邊的根，偶數筆取兩根平均。Python 3.14 起提供 heapq 的 max-heap API；較早版本常用數值取負來表示最大堆積。</p>
+<p>計算串流中位數可以搭配兩個堆積：較小的一半放最大堆積，較大的一半放最小堆積，維持兩邊大小差至多一個，且左半邊所有值都不大於右半邊。</p>
+<p>每次加入新值後，要先維護好兩邊的分組大小與邊界關係。總筆數為奇數時讀較多那邊的根，偶數筆則取兩根平均。Python 3.14 起 heapq 已提供 max-heap API；較早版本通常會把數值取負來表示最大堆積。</p>
 <div class="check-yourself"><p>資料 [1,4,8,10] 的兩個中間根可以是什麼，中位數是多少？</p><details><summary>看推理</summary><p>左半最大值為 4，右半最小值為 8，中位數 (4+8)/2=6。</p></details></div>
 <p class="unit-sources">原始文件與題目：<a href="https://leetcode.com/problems/third-maximum-number/" target="_blank" rel="noopener">LeetCode 414 · Third Maximum Number</a> <a href="https://leetcode.com/problems/find-median-from-data-stream/" target="_blank" rel="noopener">LeetCode 295 · Find Median from Data Stream</a></p>
 </section>
 <section class="lesson-unit" data-lesson="c07-summary">
 <h3 id="c07-summary">候選很少，就保留候選</h3>
-<p class="lesson-question">每次只取最小或最大者，用優先佇列；只要最大的 k 個，用小堆積維持門檻；合併已排序來源，每個來源只保留前端。</p>
+<p class="lesson-question">每次只取最小或最大者，用優先佇列；只要最大的 k 個，用最小堆積維持門檻；合併多條已排序來源，每條來源只保留前端。</p>
 
 <p>若最後必須依序輸出全部資料，排序通常是直接的選擇。若需要持續接收資料並即時回覆，堆積能把工作分攤到每次更新。</p>
 <p>驗證堆積時，檢查父子關係與回傳結果，無須要求內部陣列完整排序。重複值、負數、k=0 與資料不足 k 筆，各自對應一項輸出規格。</p>

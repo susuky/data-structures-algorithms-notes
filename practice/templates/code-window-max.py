@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # 即時視窗最大值
-# 實作 solve(nums, k)，回傳每個連續長度 k 視窗的最大值。若 nums 為空或 k 大於 n，回傳空陣列。
+# 請實作 solve(nums, k)，回傳每個長度為 k 的連續視窗內的最大值；若 nums 為空或 k 大於陣列長度，請回傳空陣列。
 # 執行：python code-window-max.py
 
 def solve(nums, k):

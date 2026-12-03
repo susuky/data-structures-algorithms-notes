@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # 每一步都得替對手想
-# 實作 solve(stones, moves)，兩人輪流從同一堆拿取 stones 顆石頭。每次可拿 moves 中任一正整數顆，無合法操作的人輸。回傳讓先手能保證獲勝的所有第一步，去重後由小到大排列。
+# 實作 solve(stones, moves)。兩人輪流從同一堆共 stones 顆石頭中拿取石頭，每次只能拿取 moves 裡任一個正整數的數量，輪到自己卻沒有合法步數可拿的人就輸了。請找出所有「能讓先手保證獲勝」的第一步拿法，去除重複後由小到大排列回傳。
 # 執行：python code-subtraction-game.py
 
 def solve(stones, moves):

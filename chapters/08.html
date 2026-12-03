@@ -3,18 +3,18 @@
 <p class="chapter-intro">貪婪法每一步只看當下做一個決定。它能省下大量搜尋，全靠你能證明這個決定不會把最佳解排除在外。</p>
 <section class="lesson-unit" data-lesson="c08-choice">
 <h3 id="c08-choice">把選擇規則說成一句可檢查的話</h3>
-<p class="lesson-question">排活動時可以按開始最早、時間最短，或結束最早選第一場。這些規則看起來都有道理，答案由目標與限制決定。本章目標是「安排最多場互不重疊活動」。</p>
+<p class="lesson-question">安排活動時，可以照開始最早、時間最短，或結束最早來選第一場。這幾種規則聽起來都合情合理，但究竟該選哪個，得看目標與限制決定。本章目標很明確：安排出最多場互不重疊的活動。</p>
 
 <p>一個可推導的貪婪規則會說清楚：現在可選誰、按照什麼指標選、選了之後剩下哪個子問題，以及最優解如何接受這個選擇。</p>
-<p>最常用的證法是交換：從某個最優解出發，把它的一項換成貪婪選擇，並證明總目標不變差。交換後，剩下部分仍是同類問題，就能反覆使用。</p>
+<p>最常用的證明手法是「交換論證」：從某個最優解出發，把其中一項換成我們的貪婪選擇，再證明總目標沒有變差。交換之後，剩下的部分依然是同類子問題，就能一路套用下去。</p>
 <div class="check-yourself"><p>活動每場收入不同，原本「最多場」的評分方式要改哪裡？</p><details><summary>看推理</summary><p>目標改成收入加總。場數相同的兩種安排可能價值差很多，要重新推導狀態與選擇規則。</p></details></div>
 </section>
 <section class="lesson-unit" data-lesson="c08-intervals">
 <h3 id="c08-intervals">最早結束，留下最多後續時間</h3>
 <p class="lesson-question">一間工作室有多個活動申請，使用半開區間 [start,end)。挑最早結束的相容活動，接著再選開始時間不早於上一場結束的下一場。</p>
 <section class="algorithm-lab" id="inline-interval-greedy" data-lab="interval-greedy"><div class="lab-heading"><h4 id="inline-interval-greedy-title">活動怎麼排最多</h4></div><form class="lab-inputs js-only" novalidate><label for="inline-interval-greedy-intervals">活動區間（1–10 組）<input id="inline-interval-greedy-intervals" name="intervals" type="text" value="1-4, 3-5, 0-6, 5-7, 8-9, 5-9" autocomplete="off" spellcheck="false"></label><button type="submit">套用輸入</button><p class="lab-error" role="status" hidden></p></form><div class="lab-controls js-only"><button type="button" data-action="prev" aria-label="活動怎麼排最多上一步">上一步</button><button type="button" data-action="next" aria-label="活動怎麼排最多下一步">下一步 →</button><button type="button" data-action="reset" aria-label="活動怎麼排最多重設">重設</button><span class="lab-step" aria-live="off"></span></div><div class="lab-stage js-only"><div class="lab-visual"></div><dl class="lab-vars"></dl><p class="lab-explanation" role="status" aria-live="polite" aria-atomic="true"></p></div><div class="lab-principle"><strong>每一步維持的關係</strong><p>每次挑相容且最早結束的活動，保留後面的可用時間。</p><small>排序 O(n log n)，掃描 O(n)；半開區間允許端點相接。</small></div><noscript><p>本單元的圖解、步驟與 Python 實作可直接閱讀。</p></noscript></section>
-<p>互動把活動依結束時間排列。接受一場後，觀察它的結束時間如何成為下一次的門檻；端點相接的活動可以連排。長活動即使最早開始，也可能擋掉好幾個短活動。</p>
-<p>每個區間需要 start&lt;end，輸出最多場的其中一組。排序 O(n log n)，之後只掃一次 O(n)，保存排序與答案的空間 O(n)。</p>
+<p>互動圖解把活動依結束時間排序。接受一場後，可以觀察它的結束時間怎麼成為下一場的門檻；由於採用半開區間，端點相接的活動也能連排。長活動就算最早開始，還是有可能擋掉後面好幾個短活動。</p>
+<p>每個區間都必須滿足 start&lt;end，最後輸出最多場的其中一組解。排序花 O(n log n)，之後掃描一次只要 O(n)，保存排序與答案的空間為 O(n)。</p>
 <figure><svg role="img" aria-label="最早結束的選擇保留最多後續時間" viewBox="0 0 780 320" xmlns="http://www.w3.org/2000/svg"><title>最早結束的選擇保留最多後續時間</title><rect width="780" height="320" rx="16" fill="#f3f7fc"/><g font-family="system-ui, sans-serif" font-size="18" fill="#132b45"><text x="25" y="32" font-weight="bold">同一間工作室：選最多場，允許前一場結束即開始</text><line x1="75" y1="68" x2="715" y2="68" stroke="#5b6b80" stroke-width="2"/><text x="70" y="59">0</text><text x="140" y="59">1</text><text x="210" y="59">2</text><text x="280" y="59">3</text><text x="350" y="59">4</text><text x="420" y="59">5</text><text x="490" y="59">6</text><text x="560" y="59">7</text><text x="630" y="59">8</text><text x="700" y="59">9</text><text x="15" y="117">A</text><rect x="75" y="97" width="280" height="26" rx="5" fill="#bed1e4"/><text x="363" y="117">略過</text><text x="15" y="152">B</text><rect x="145" y="132" width="140" height="26" rx="5" fill="#256e61"/><text x="293" y="152">選</text><text x="15" y="187">C</text><rect x="285" y="167" width="140" height="26" rx="5" fill="#256e61"/><text x="433" y="187">選</text><text x="15" y="222">D</text><rect x="355" y="202" width="210" height="26" rx="5" fill="#bed1e4"/><text x="573" y="222">略過</text><text x="15" y="257">E</text><rect x="425" y="237" width="210" height="26" rx="5" fill="#256e61"/><text x="643" y="257">選</text><text x="15" y="292">F</text><rect x="565" y="272" width="140" height="26" rx="5" fill="#bed1e4"/><text x="713" y="292">略過</text></g></svg><figcaption>依結束時間挑選 B、C、E；每次留下最早空出的時間，下一場的開始時間只需與最後一次結束比較。</figcaption></figure>
 <div class="check-yourself"><p>[0,10)、[1,3)、[3,5)、[5,7)，最多能安排幾場？</p><details><summary>看推理</summary><p>選後面三場，共 3 場。先選最早開始的 [0,10) 只會留下 1 場。</p></details></div>
 <p class="unit-sources">原始文件與題目：<a href="https://leetcode.com/problems/non-overlapping-intervals/" target="_blank" rel="noopener">LeetCode 435 · Non-overlapping Intervals</a> · <a href="https://www.cs.princeton.edu/~wayne/kleinberg-tardos/" target="_blank" rel="noopener">Princeton · Greedy Algorithms I 講義</a></p>
@@ -23,7 +23,7 @@
 <h3 id="c08-proof">把最優解的第一場換掉</h3>
 <p class="lesson-question">設 g 是全體最早結束的活動，某個最優解第一場選 o。因為 g.end≤o.end，把 o 換成 g 後，原本排在 o 後面的每場活動仍然排得下。</p>
 
-<p>交換後場數相同，而且最優解已經採用貪婪的第一場。刪去與 g 衝突的活動，餘下問題與原題相同；重複這個交換理由，就得到整個貪婪序列的最優性。</p>
+<p>交換後總場數維持不變，而且這個最優解已經採用貪婪的第一場了。接著刪去與 g 衝突的活動，剩下的問題和原題完全相同；不斷重複這個交換步驟，就證出整個貪婪序列的最優性。</p>
 <p>這個證明靠的是活動數量與結束時間。select_intervals 先按 (end,start) 排序，逐一接上 start≥last_end 的活動。</p>
 <pre><code class="language-python">def select_intervals(intervals):
     """選最多個互不重疊半開區間 [start, end)；要求 start < end。"""
@@ -56,7 +56,7 @@
 <p class="lesson-question">所有工作在時間 0 都可開始，只有一台機器、工作不拆開，目標是總等待時間最少。相鄰兩項工時 a、b，在共同等待時間 t 之後執行：a 先做時，它們總等待為 2t+a；b 先做則為 2t+b。</p>
 
 <p>a≤b 時，把 a 放前面不會增加這兩項的總等待；後面的工作開始時間仍是 t+a+b。反覆交換逆序相鄰項，就得到工時由短到長的順序。</p>
-<p>schedule_shortest_first 回傳排序後工時與總等待時間。每項的等待等於之前工時累計；排序 O(n log n)，掃描 O(n)，工時允許 0、拒絕負數。</p>
+<p>schedule_shortest_first 會回傳排好的工時順序與總等待時間。每項工作的等待等於前面所有工時的累加；排序花 O(n log n)，掃描加總花 O(n)，工時允許為 0 但不接受負數。</p>
 <pre><code class="language-python">def schedule_shortest_first(durations):
     """所有工作在時間 0 可開始，回傳順序及總等待時間。"""
     order = sorted(durations)
@@ -77,7 +77,7 @@
 <p class="lesson-question">jumps[i] 表示從 i 最多往右走幾格。維護 farthest，代表目前已處理位置能到達的最遠索引。只要 i≤farthest，就能從位置 i 繼續更新 <code>max(farthest,i+jumps[i])</code>。</p>
 
 <p>若遇到 i&gt;farthest，前面所有能出發的位置都接不上它，搜尋便停下。若 farthest 已達最後一格，就知道存在路徑。</p>
-<p>這裡只問能否抵達，空陣列視為完成，跳躍距離為非負。每個位置看一次，時間 O(n)、額外空間 O(1)。若題目改成回傳路徑或最少跳數，狀態需要增加對應資訊。</p>
+<p>這裡只問能否抵達終點，空陣列直接算達成，跳躍步數必須為非負整數。每個位置只看一次，時間 O(n)、額外空間 O(1)。如果題目改成回傳路徑或最少跳數，狀態裡就得加上對應資訊。</p>
 <pre><code class="language-python">def can_reach_end(jumps):
     """jumps[i] 是由 i 往右最多前進的步數；空陣列視為可完成。"""
     if any(jump < 0 for jump in jumps):
@@ -108,11 +108,11 @@
 
 <p>區間排程則從最優解第一場交換成 g，確認後續仍可行。兩種證法分別處理「排序次序」與「保留哪些項目」。</p>
 <p>試著把約束增加一項：工作有不同到達時間、活動有收入、跳躍要付代價。每次都回到交換後的目標，看看原不等式是否還成立。</p>
-<div class="check-yourself"><p>短工作先做若加上工作尚未到達的限制，原推導哪一步需要重查？</p><details><summary>看推理</summary><p>原推導假設 a、b 在同一時間 t 都可開始。有不同到達時間時，交換可能造成空等，後續開始時間也可能改變。</p></details></div>
+<div class="check-yourself"><p>短工作先做若加上工作尚未到達的限制，原推導的哪一步需要重新檢查？</p><details><summary>看推理</summary><p>原推導假設 a、b 在同一時間 t 都可開始。有不同到達時間時，交換可能造成空等，後續開始時間也可能改變。</p></details></div>
 </section>
 <section class="lesson-unit" data-lesson="c08-checklist">
 <h3 id="c08-checklist">讓規則與證明使用同一個目標</h3>
-<p class="lesson-question">選之前說清楚評分：最多場、最短等待、能否到達，還是總收入。接著把當前決策寫成具體條件，並指出保留哪些狀態給下一輪。</p>
+<p class="lesson-question">動手選之前先說清楚評分標準：要比最多場、最短等待、能否到達，還是總收入？接著把目前的決策寫成具體條件，並指出要留給下一輪哪些狀態。</p>
 
 <p>若交換能維持可行性且目標不變差，就能把局部決策串成全局解。若小例子已經找到反例，就保留必要選擇，改用搜尋或動態規劃。</p>
 <p>實作時的平手、端點與空輸入，應與證明裡的條件一致。半開區間的接續判斷就是 start≥end。</p>

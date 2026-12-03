@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # 連線後能否互通
-# 實作 solve(n, operations)。操作 ["union",a,b] 連接兩組；["same",a,b] 查詢是否同組。回傳每次 same 的布林值陣列。
+# 請實作 solve(n, operations)。其中 ["union", a, b] 代表合併節點 a 與 b 所在的集合，["same", a, b] 則查詢兩者是否在同一集合內。請回傳每次 same 查詢的布林值陣列。
 # 執行：python code-union-find.py
 
 def solve(n, operations):

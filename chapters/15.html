@@ -7,7 +7,7 @@
 <p class="lesson-question">100! 的十進位尾端有幾個 0？把整個階乘算出來會產生 158 位數，但答案只取決於裡面有多少組 2×5。</p>
 <p>在 1 到 n 的整數中，因數 2 的總數至少與因數 5 一樣多，因此每個因數 5 都能配到一個 2。5 的倍數貢獻一次，25 的倍數再貢獻一次，125 的倍數還要再加一次。答案是 ⌊n/5⌋+⌊n/25⌋+⌊n/125⌋+⋯。</p>
 <figure><table><thead><tr><th scope="col">因數層</th><th scope="col">倍數數量</th><th scope="col">累計零數</th></tr></thead><tbody><tr><td>5</td><td>20</td><td>20</td></tr><tr><td>25</td><td>4</td><td>24</td></tr><tr><td>125</td><td>0</td><td>24</td></tr></tbody></table><figcaption>100! 裡的 25、50、75、100 各含兩個 5；第二層補上它們的額外貢獻。</figcaption></figure>
-<p>每次直接令 n 整除 5，可把所有層累加起來。時間 O(log₅ n)、工作空間 O(1)，使用整數除法保留精確值。這個思路在問末尾零、整除性、餘數與重複週期時很常見：找出答案需要的因數或狀態，再決定要計算哪些量。</p>
+<p>寫成程式時，只要每輪直接令 n 整除 5 再加進總數，就能把所有層的貢獻累加起來。時間複雜度 O(log₅ n)、工作空間 O(1)，全程用整數除法即可保留精確值。遇到問末尾零、整除性、餘數或重複週期的題目時很常用到這個思路：先找出決定答案的關鍵因數或狀態，再決定真正要計算哪些量。</p>
 <pre><code class="language-python">def factorial_zeroes(n):
     if n &lt; 0:
         raise ValueError(&#x27;n must be nonnegative&#x27;)
@@ -26,7 +26,7 @@
 <p class="lesson-question">長度 84 與 30 的兩條繩子，要全部切成一樣長的小段且用完，每段最多多長？答案是最大公因數 gcd(84,30)。</p>
 <p>84=2×30+24。能同時整除 84 與 30 的數，也能整除餘數 24；能整除 30 與 24 的數，也能整除 2×30+24。因此 gcd(84,30)=gcd(30,24)，把較大的數替換成餘數，答案保持不變。</p>
 <figure><table><thead><tr><th scope="col">a</th><th scope="col">b</th><th scope="col">a % b</th><th scope="col">下一組</th></tr></thead><tbody><tr><td>84</td><td>30</td><td>24</td><td>(30,24)</td></tr><tr><td>30</td><td>24</td><td>6</td><td>(24,6)</td></tr><tr><td>24</td><td>6</td><td>0</td><td>(6,0)</td></tr></tbody></table><figcaption>餘數逐次變小，直到 0；最後的非零數就是最大公因數。</figcaption></figure>
-<p>整除步數為 O(log min(|a|,|b|))，工作空間 O(1)；這裡把整數除法視為基本操作。程式先取絕對值，gcd(a,0)=|a|，並約定 gcd(0,0)=0。已知 gcd，最小公倍數可用 <code>abs(a // gcd(a,b) * b)</code> 計算，任一輸入是 0 時結果設為 0。</p>
+<p>整趟輾轉相除的步數為 O(log min(|a|, |b|))、工作空間 O(1)（把整數除法視為單步基本操作）。函式先取絕對值，約定 gcd(a, 0) = |a| 且 gcd(0, 0) = 0。算出最大公因數後，最小公倍數就能用 <code>abs(a // gcd(a,b) * b)</code> 求出來；只要任一輸入是 0，結果就直接是 0。</p>
 <pre><code class="language-python">def gcd(a, b):
     a, b = abs(a), abs(b)
     while b:
@@ -38,9 +38,9 @@
 </section>
 <section class="lesson-unit" data-lesson="c15-prime-sieve"><h3 id="c15-prime-sieve">一次問很多質數，讓每個小質數劃掉自己的倍數</h3>
 <p class="lesson-question">要列出 1 到 n 的質數，可以讓已確定的質數共同排除合數。每個合數都有至少一個不超過平方根的質因數。</p>
-<p>從 p=2 開始，若 p 還沒被劃掉，就把 p²、p²+p、p²+2p⋯劃掉。p² 以前的 p 的倍數，早已被更小的質因數處理過。當 p²&gt;n，所有合數都已有機會被排除。</p>
+<p>從 p = 2 開始往後找，若 p 還沒被劃掉，就代表它是質數，接著把 p²、p² + p、p² + 2p⋯通通標記成合數。之所以從 p² 開始就好，是因為比 p² 小的 p 的倍數早就已經被更小的質因數處理過了；當 p² &gt; n 時，所有合數都已篩過一輪。</p>
 <figure><table><thead><tr><th scope="col">質數 p</th><th scope="col">從哪裡開始</th><th scope="col">這輪新增排除</th></tr></thead><tbody><tr><td>2</td><td>4</td><td>4,6,8,10,12,14,16,18,20</td></tr><tr><td>3</td><td>9</td><td>9,15</td></tr></tbody></table><figcaption>篩到 20：2 處理偶數，3 補上 9、15；5² 已超過 20，可以收集結果。</figcaption></figure>
-<p>標記表占 O(n) 空間，篩法時間 O(n log log n)。只檢查單一整數時，試除到平方根即可；要反覆查詢很多數是否為質數，篩完後查表是 O(1)。</p>
+<p>標記表會佔用 O(n) 空間，整體篩法時間複雜度 O(n log log n)。如果只檢查單一整數，試除到平方根即可；但若需要反覆查詢大量數字是不是質數，篩完建表後每次查表都只要 O(1)。</p>
 <pre><code class="language-python">def primes_up_to(n):
     if n &lt; 2:
         return []
@@ -60,9 +60,9 @@
 <h3 id="c15-combinatorics">最後一個人參加或不參加，兩種情況加起來</h3>
 
 <p class="lesson-question">5 個人選 2 人值班，順序不計，有幾組？把最後一個人的選擇拆開，就得到組合數的遞推。</p>
-<p>最後一人參加時，從前 4 人選 1 人；最後一人不參加時，從前 4 人選 2 人。兩類互斥且涵蓋所有選法，所以 C(n,k)=C(n−1,k−1)+C(n−1,k)。邊界 C(n,0)=C(n,n)=1。</p>
+<p>最後一人如果參加，就得從前 4 人再選 1 人；最後一人如果不參加，就得從前 4 人選齊 2 人。這兩類情況互斥且涵蓋所有選法，於是得到遞推式 C(n, k) = C(n−1, k−1) + C(n−1, k)，邊界則為 C(n, 0) = C(n, n) = 1。</p>
 <figure><table><thead><tr><th scope="col">n</th><th scope="col">C(n,0)</th><th scope="col">C(n,1)</th><th scope="col">C(n,2)</th></tr></thead><tbody><tr><td>0</td><td>1</td><td>0</td><td>0</td></tr><tr><td>1</td><td>1</td><td>1</td><td>0</td></tr><tr><td>2</td><td>1</td><td>2</td><td>1</td></tr><tr><td>3</td><td>1</td><td>3</td><td>3</td></tr><tr><td>4</td><td>1</td><td>4</td><td>6</td></tr><tr><td>5</td><td>1</td><td>5</td><td>10</td></tr></tbody></table><figcaption>每一格由上一列左上與正上相加，C(5,2)=4+6=10。</figcaption></figure>
-<p>壓成一列時從右往左更新，讓 <code>row[j-1]</code> 保持上一列的值。時間 O(n·min(k,n−k))、空間 O(min(k,n−k))，以整數運算次數計。Python 大整數會隨答案位數增加運算成本。若順序也計入，排列數是 C(n,k)×k!；例如 5 人選正副隊長，答案 5×4=20。</p>
+<p>把二維表壓成一維陣列時，要記得從右往左更新，讀到的 <code>row[j-1]</code> 才會保持上一列的舊值。若以整數運算次數計算，時間 O(n·min(k, n−k))、空間 O(min(k, n−k))，不過 Python 大整數的實際運算成本會隨答案位數變多而增加。若順序也計入，排列數就是 C(n, k)×k!，例如 5 人選正副隊長答案就是 5×4 = 20。</p>
 <pre><code class="language-python">def choose(n, k):
     if n &lt; 0 or k &lt; 0 or k &gt; n:
         return 0
@@ -81,10 +81,10 @@
 
 <section class="lesson-unit" data-lesson="c15-fft">
 <h3 id="c15-fft">用 FFT 把大量配對加總變成卷積</h3>
-<p class="lesson-question">兩批訂單各按價格計數，要知道兩批各取一筆時，總價格為s的配對有幾種。答案是c[s]=Σa[i]b[s−i]，也就是離散卷積。</p>
-<p>先備：<a href="#c14-divide-conquer">分治</a>、<a href="#c15-combinatorics">計數</a>。把a與b當成多項式係數，乘積的xˢ係數正好把所有i+j=s的乘積相加。直接兩層迴圈要O(nm)；FFT把係數轉成多個點的函式值，逐點相乘後再逆轉，長度N時花O(N log N)。</p>
-<p>例如[1,2]與[3,4]代表(1+2x)(3+4x)，結果[3,10,8]。中間的10來自1×4+2×3。N至少要大於等於n+m−1，並補到2的次方；若補零不夠，尾端會繞回前端，算成循環卷積。</p>
-<p>FFT用複數單位根分離偶數與奇數係數。下方教學實作用遞迴切片，額外暫存會多一些；正式大量運算通常採原地迭代。浮點結果四捨五入適合係數與長度較小的整數例子。需要大整數精確係數時，可使用具備合適模數與原根的NTT，再依數值上界選重建方式。</p>
+<p class="lesson-question">兩批訂單各自按價格統計了筆數，想知道「兩批各挑一筆、總價格剛好為 s 的配對有幾種」。答案寫出來就是 c[s] = Σa[i]b[s−i]，也就是離散卷積。</p>
+<p>先備知識：<a href="#c14-divide-conquer">分治</a>、<a href="#c15-combinatorics">計數</a>。把 a 與 b 當成兩個多項式的係數來看，相乘結果的 xˢ 項係數剛好會把所有滿足 i + j = s 的乘積全部相加。直接跑兩層迴圈需要 O(nm)；改用 FFT，則是先把係數轉成多個點的函式值，逐點相乘之後再逆轉換回來，長度 N 時時間就能壓到 O(N log N)。</p>
+<p>例如 [1, 2] 與 [3, 4] 代表 (1 + 2x)(3 + 4x)，相乘結果是 [3, 10, 8]，中間的 10 正是由 1×4 + 2×3 得來。轉換長度 N 至少要大於等於 n + m − 1，並補零到 2 的次方；若補零不夠長，高次項就會繞回前端，算成循環卷積。</p>
+<p>FFT 利用複數單位根來分離偶數項與奇數項係數。底下這份教學實作為了好懂而直接用遞迴切片，過程中會多一點暫存；正式做大量運算通常會改寫成原地迭代。因為牽涉浮點數，把結果四捨五入的做法只適合係數與長度較小的整數例子；如果需要大整數的精確係數，就得改用搭配合適模數與原根的 NTT，再依數值上界挑選重建方式。</p>
 <div class="curriculum-lab" data-curriculum-lab="fft"></div>
 <pre><code class="language-python">from cmath import exp, pi
 
@@ -115,7 +115,7 @@ def convolution(a, b):
     return [round(v.real/size) for v in values[:len(a)+len(b)-1]]
 
 assert convolution([1,2], [3,4]) == [3,10,8]</code></pre>
-<div class="check-yourself"><p>兩個長度5的係數陣列相乘，線性卷積長度是多少？2次方FFT至少要用多長？</p><details><summary>看推理</summary><p>結果長度5+5−1=9，FFT至少補到16。補到8會讓最高次係數繞回前端。</p></details></div>
+<div class="check-yourself"><p>兩個長度 5 的係數陣列相乘，線性卷積長度是多少？2 次方 FFT 至少要用多長？</p><details><summary>看推理</summary><p>結果長度是 5 + 5 − 1 = 9，所以 2 的次方長度至少得補到 16；只補到 8 的話，最高次係數會繞回前端。</p></details></div>
 <p class="unit-sources">延伸閱讀：<a href="https://ocw.mit.edu/courses/6-046j-design-and-analysis-of-algorithms-spring-2015/pages/lecture-notes/" target="_blank" rel="noopener">MIT 6.046J：FFT 講義</a></p>
 </section>
 </article>

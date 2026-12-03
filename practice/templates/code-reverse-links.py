@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # 真的把 next 反轉
-# 實作 solve(next, head)。next[i] 是節點 i 的下一個節點編號，-1 表示結尾。反轉從 head 出發的串列，回傳 {head, next}。未連到 head 的節點要保留原指標；head=-1 表示空串列。
+# 實作 solve(next, head)。陣列中的 next[i] 代表節點 i 指向的下一個節點編號，-1 表示串列結尾。請反轉從 head 出發整條串列的指標方向，並回傳 {head, next}。不在這條串列上的節點必須保留原本的指標；若 head = -1 則代表空串列。
 # 執行：python code-reverse-links.py
 
 def solve(next, head):

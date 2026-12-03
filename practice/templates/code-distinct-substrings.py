@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # 不同片段有幾種
-# 實作 solve(text)，回傳 text 所有不同的非空連續子字串數量。以 Unicode code point 為字元單位。
+# 實作 solve(text)，計算並回傳 text 中所有不重複的非空連續子字串總數。字元長度請以 Unicode code point 為單位計算。
 # 執行：python code-distinct-substrings.py
 
 def solve(text):

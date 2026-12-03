@@ -1,9 +1,9 @@
-<article id="chapter-21" data-title="讓資料結構跟著操作長大"><h2>21 · 讓資料結構跟著操作長大</h2><p class="chapter-intro">設計題考驗的是資料結構之間的搭配：LRU 快取要一邊 O(1) 定位、一邊 O(1) 調整新舊順序；迭代器跟資料串流則要做到每做完一步，手邊就留著剛好夠下一輪接續的狀態。</p><section class="lesson-unit" data-lesson="c21-design"><h3 id="c21-design" data-syllabus="Design LRU Cache">快取滿了，該請誰離開？</h3><p class="lesson-question">快取只能留兩筆資料。依序寫入 A、B，讀取 A，再寫入 C。應淘汰 B：最近被使用的是 A。LRU（least recently used）把「最久沒碰過」當成淘汰規則。</p>
+<article id="chapter-21" data-title="讓資料結構跟著操作長大"><h2>21 · 讓資料結構跟著操作長大</h2><p class="chapter-intro">設計題考驗的是資料結構之間的搭配。以 LRU 快取來說，需要一邊做到 O(1) 定位、一邊用 O(1) 調整新舊順序；迭代器跟資料串流則是每推進一步，手邊就留著剛好夠下一輪接續的狀態。</p><section class="lesson-unit" data-lesson="c21-design"><h3 id="c21-design" data-syllabus="Design LRU Cache">快取滿了，該請誰離開？</h3><p class="lesson-question">快取只能留兩筆資料。依序寫入 A、B，讀取 A，再寫入 C。應淘汰 B：最近被使用的是 A。LRU（least recently used）把「最久沒碰過」當成淘汰規則。</p>
 <p>先把介面說清楚：<code>get(key)</code> 回傳值並更新使用順序，查無鍵時回傳 <code>None</code>；<code>put(key, value)</code> 新增或覆寫，同樣把該鍵移到最新端。重複寫入既有鍵時，容量保持不變。容量為 0 時，寫入後立刻淘汰。</p>
 <div class="topic-lab" data-model="lru-cache"></div>
-<p>需求同時包含「按鍵定位」和「按時間淘汰」。字典負責從鍵找到節點，雙向串列負責維持舊到新的順序。讀到 A 時，字典直接交出 A 的節點；把它剪下，接到尾端，整條串列不必重新掃描。</p>
+<p>需求同時包含「按鍵定位」和「按時間淘汰」。字典負責從鍵找到節點，雙向串列負責維持舊到新的順序。讀到 A 時，字典直接交出 A 的節點，只要把它剪下並接到尾端，整條串列就不必重新掃描。</p>
 <table><caption>容量 2：左邊最舊，右邊最新</caption><thead><tr><th scope="col">操作</th><th scope="col">get 回傳</th><th scope="col">串列順序</th><th scope="col">字典中的鍵</th></tr></thead><tbody><tr><td>put(A, 10)</td><td>—</td><td>A</td><td>A</td></tr><tr><td>put(B, 20)</td><td>—</td><td>A → B</td><td>A、B</td></tr><tr><td>get(A)</td><td>10</td><td>B → A</td><td>A、B</td></tr><tr><td>put(C, 30)</td><td>—</td><td>A → C</td><td>A、C</td></tr><tr><td>get(B)</td><td>None</td><td>A → C</td><td>A、C</td></tr></tbody></table>
-<p>head、tail 是固定的哨兵節點，資料放在兩者之間。每次操作結束，字典與串列應包含同一批鍵；<code>head.next</code> 是淘汰候選，<code>tail.prev</code> 是最新使用者。字典查詢採平均 O(1) 成本時，get、put 也是平均 O(1)，容量 c 使用 O(c) 空間。</p>
+<p>head、tail 是固定的哨兵節點，資料放在兩者之間。每次操作結束，字典與串列應包含同一批鍵；<code>head.next</code> 是淘汰候選，<code>tail.prev</code> 是最新使用到的節點。字典查詢採平均 O(1) 成本時，get、put 也是平均 O(1)，容量 c 使用 O(c) 空間。</p>
 <pre><code class="language-python">class Link:
     def __init__(self, key=None, value=None):
         self.key, self.value = key, value

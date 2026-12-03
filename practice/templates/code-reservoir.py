@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # 讓串流抽樣可以重現
-# 實作 solve(stream, k, draws)。先收下前 k 個元素；從零起算索引 i=k 開始，讀 draws[i-k] 作為均勻抽到的 0..i 整數 j。j<k 時，以 stream[i] 取代樣本第 j 格。回傳樣本，保持槽位順序。k=0 回傳 []。
+# 實作 solve(stream, k, draws)。演算法一開始先收下前 k 個元素；接著從索引 i = k（從 0 起算）開始，讀取 draws[i-k] 作為從 0..i 均勻抽出的整數 j，若 j < k，就用 stream[i] 取代樣本中的第 j 個位置。最後回傳保持原本槽位順序的樣本陣列；若 k = 0 則回傳 []。
 # 執行：python code-reservoir.py
 
 def solve(stream, k, draws):

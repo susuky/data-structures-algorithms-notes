@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # 保留每個值最多 k 次
-# 實作 solve(nums, maxCopies)，nums 已由小到大排序，回傳每個值最多保留 maxCopies 次的序列。維持原來順序。maxCopies=0 時回傳空陣列。
+# 實作 solve(nums, maxCopies)。已知 nums 已由小到大排序，請回傳每個數值最多保留 maxCopies 次的新序列，並維持原本的相對順序；當 maxCopies = 0 時回傳空陣列。
 # 執行：python code-deduplicate.py
 
 def solve(nums, maxCopies):

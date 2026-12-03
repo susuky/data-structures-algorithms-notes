@@ -1,12 +1,12 @@
 <article id="chapter-13" data-title="把更多問題轉成可以操作的狀態">
 <h2>13 · 把更多問題轉成可以操作的狀態</h2>
-<p class="chapter-intro">差分、字首樹、位元、最短路徑與連通群組處理不同的重複工作。每一節都從一個具體需求出發，說清楚狀態如何更新。</p>
+<p class="chapter-intro">這一章把差分、字首樹、位元遮罩、最短路徑與連通群組放在一起。每一節都從一個具體需求出發，講清楚狀態要怎麼保存、又該如何更新。</p>
 <section class="lesson-unit" data-lesson="c13-difference">
 <h3 id="c13-difference">一整段加值，只改開始與結束</h3>
-<p class="lesson-question">長度 n 的陣列初始全為 0，要對多個閉區間 [left,right] 加 delta。差分先在 left 加 delta，在 right+1 減 delta；最後從左到右累加，讓這個變化只作用在指定範圍。</p>
+<p class="lesson-question">假設有一個長度為 n、初始全為 0 的陣列，要對好幾個閉區間 [left, right] 加上 delta。與其每筆更新都用迴圈改整段，差分陣列的做法是只在 left 加上 delta、在 right+1 減掉 delta，最後從左到右累加一次，就能讓增減精準作用在指定範圍裡。</p>
 
-<p>例如 n=5，對 [1,3] 加 2，差分在索引 1 放 +2、索引 4 放 −2。累加後得到 [0,2,2,2,0]。多次更新可直接把各端點變化疊加。</p>
-<p>difference 配置 n+1 格，讓最後一格右側也有停止點。m 次更新各 O(1)，最後還原 O(n)，總時間 O(n+m)、空間 O(n)。回傳整個更新後陣列。</p>
+<p>舉例來說，當 n = 5、要對 [1, 3] 加 2 時，只要在差分陣列的索引 1 放 +2、索引 4 放 −2，從左到右累加後就會得到 [0,2,2,2,0]。遇到多筆區間更新時，直接把各端點的變化量疊加在同一個差分陣列上就行。</p>
+<p>程式裡的 difference 會配置 n + 1 格，多出來的一格當作哨兵，讓更新到最後一格時右側也有停止點。這樣 m 次更新各只要 O(1)，最後還原陣列花 O(n)，總時間複雜度 O(n + m)、空間 O(n)，最後回傳更新後的整個陣列。</p>
 <pre><code class="language-python">from collections.abc import Iterable
 
 def range_add(n: int, updates: Iterable[tuple[int, int, int]]) -> list[int]:
@@ -23,7 +23,7 @@ def range_add(n: int, updates: Iterable[tuple[int, int, int]]) -> list[int]:
         running += difference[i]
         result.append(running)
     return result</code></pre>
-<p>下圖與下表改用長度 6 的陣列，先對 [1,4] 加 3，再對 [3,5] 減 2。</p>
+<p>底下用長度 6 的陣列示範兩筆更新：對 [1, 4] 加 3，接著對 [3, 5] 減 2。</p>
 <figure><svg role="img" aria-labelledby="c13-diff-title" viewBox="0 0 800 320" width="800" height="320">
 <title id="c13-diff-title">差分更新圖：一到四加三，三到五減二；差分為零三零負二零負三二，前綴累積還原為零三三一一負二，最後一格是哨兵</title>
 <rect width="800" height="320" rx="12" fill="#fff"/>
@@ -33,19 +33,19 @@ def range_add(n: int, updates: Iterable[tuple[int, int, int]]) -> list[int]:
 <g fill="#eff6ff" stroke="#94a3b8"><rect x="112" y="146" width="595" height="49"/><rect x="112" y="217" width="510" height="49"/><path d="M197 146 V195 M282 146 V195 M367 146 V195 M452 146 V195 M537 146 V195 M622 146 V195 M197 217 V266 M282 217 V266 M367 217 V266 M452 217 V266 M537 217 V266"/></g>
 <g font-family="sans-serif" font-size="21" fill="#172554" text-anchor="middle"><text x="150" y="178">0</text><text x="235" y="178">3</text><text x="320" y="178">0</text><text x="405" y="178">−2</text><text x="490" y="178">0</text><text x="575" y="178">−3</text><text x="660" y="178">2</text><text x="150" y="249">0</text><text x="235" y="249">3</text><text x="320" y="249">3</text><text x="405" y="249">1</text><text x="490" y="249">1</text><text x="575" y="249">−2</text></g>
 <text x="399" y="302" text-anchor="middle" font-family="sans-serif" font-size="17" fill="#334155">索引 6 只負責關閉最後一次更新，不出現在長度 6 的答案裡</text>
-</svg><figcaption>閉區間 [1,4] 加 3，在 1 開始、5 停止；[3,5] 減 2，在 3 開始、6 停止。累積一次差分就還原全部位置。</figcaption></figure>
+</svg><figcaption>閉區間 [1,4] 加 3，從索引 1 開始、5 停止；[3,5] 減 2，從索引 3 開始、6 停止。從頭累積一次差分就能還原全部位置的值。</figcaption></figure>
 <table><thead><tr><th scope="col">階段</th><th scope="col">difference（含哨兵）</th><th scope="col">意義</th></tr></thead><tbody><tr><td>初始化</td><td>[0,0,0,0,0,0,0]</td><td>尚未改動</td></tr><tr><td>[1,4] 加 3</td><td>[0,3,0,0,0,−3,0]</td><td>1 起生效，5 起取消</td></tr><tr><td>[3,5] 加 −2</td><td>[0,3,0,−2,0,−3,2]</td><td>3 起生效，6 起取消</td></tr><tr><td>累積前 6 格</td><td>running：0,3,3,1,1,−2</td><td>得到最終答案</td></tr></tbody></table>
-<div class="check-yourself"><p>為什麼扣回 delta 放在 right+1，而不是 right？</p><details><summary>看推理</summary><p>此函式的區間包含 right。扣在 right+1，才能讓 right 這一格仍收到增量。</p></details></div>
+<div class="check-yourself"><p>為什麼扣回 delta 放在 right+1，而不是 right？</p><details><summary>看推理</summary><p>因為這個函式處理的閉區間包含 right 本身。扣在 right + 1，才能讓 right 這一格仍舊吃到這筆增量。</p></details></div>
 <p class="unit-sources">原始文件與題目：<a href="https://leetcode.com/problems/corporate-flight-bookings/" target="_blank" rel="noopener">LeetCode 1109．Corporate Flight Bookings</a></p>
 </section>
 <section class="lesson-unit" data-lesson="c13-trie">
 <h3 id="c13-trie">走過共同字首，再決定是否成為完整單字</h3>
-<p class="lesson-question">加入 app 與 apple 時，前三個字元共用同一條 a→p→p 路徑。字首樹（Trie）每條邊是一個字元，節點的 children 保存下一個可能字元。</p>
+<p class="lesson-question">加入 app 與 apple 時，前三個字元會共用同一條 a→p→p 路徑。字首樹（Trie）把字元放在每條邊上，再用節點的 children 保存接下來可能走到的字元。</p>
 <div class="topic-lab" data-model="trie-prefix"></div>
 
 
-<p>走完字元只代表路徑存在；end 才表示某個單字確實在這裡結束。只插入 apple 時，starts_with('app') 為 True，search('app') 為 False。</p>
-<p>插入或查詢長度 L 的字串需要走 L 步，字典查詢平均 O(1) 時，總時間 O(L)。節點數至多與所有插入字元總長同階。空字首從根即可成立；插入空字串則將根的 end 設為 True。</p>
+<p>走完字元只代表這條路徑存在，要看節點上的 end 標記，才能確定有沒有單字在這裡結束。好比說只插入 apple 時，starts_with('app') 會是 True，search('app') 則是 False。</p>
+<p>插入或查詢長度 L 的字串需要走 L 步，在字典查詢平均為 O(1) 的情況下，總時間為 O(L)，節點數最多與所有插入字元總長同階。另外，空字首從根節點即可成立；若插入空字串，則會把根節點的 end 設為 True。</p>
 <pre><code class="language-python">from __future__ import annotations
 
 class TrieNode:
@@ -86,18 +86,18 @@ class Trie:
 <g fill="#eff6ff" stroke="#2563eb" stroke-width="2"><circle cx="70" cy="140" r="27"/><circle cx="210" cy="140" r="27"/><circle cx="350" cy="140" r="27"/></g><g fill="#dcfce7" stroke="#15803d" stroke-width="3"><circle cx="490" cy="85" r="27"/><circle cx="645" cy="85" r="27"/><circle cx="490" cy="220" r="27"/></g>
 <g font-family="sans-serif" font-size="18" text-anchor="middle" fill="#172554"><text x="70" y="147">根</text><text x="210" y="147">c</text><text x="350" y="147">ca</text><text x="490" y="92">car</text><text x="645" y="92">cart</text><text x="490" y="227">cat</text><text x="140" y="126">c</text><text x="280" y="126">a</text><text x="420" y="90">r</text><text x="567" y="71">t</text><text x="412" y="203">t</text></g>
 <g font-family="sans-serif" font-size="17" fill="#334155"><text x="47" y="42">節點文字是目前字首；邊文字才是這一步的字元</text><text x="555" y="190">綠色：end = True</text><text x="555" y="225">ca 有路徑，但不是單字</text><text x="555" y="257">car 是單字，也能有孩子</text></g>
-</svg><figcaption>car 的 r 節點同時標記單字結尾並保留 t 孩子，於是 car 與 cart 共用路徑；查整個單字時，再讀該節點的 end 標記。</figcaption></figure>
-<div class="check-yourself"><p>app 與 apple 都插入後，app 的最後一個節點同時需要哪些資訊？</p><details><summary>看推理</summary><p>end=True 表示 app 是完整單字，children 中仍有 l 這條邊，讓 apple 繼續往下走。</p></details></div>
+</svg><figcaption>car 的 r 節點既標記了單字結尾，同時又保留 t 這條孩子邊，讓 car 與 cart 共用前面路徑；查詢整個單字時，再確認該節點的 end 標記即可。</figcaption></figure>
+<div class="check-yourself"><p>app 與 apple 都插入後，app 的最後一個節點同時需要哪些資訊？</p><details><summary>看推理</summary><p>end = True 代表 app 是個完整單字，同時 children 裡還得留著 l 這條邊，讓 apple 能繼續往下走。</p></details></div>
 <p class="unit-sources">原始文件與題目：<a href="https://leetcode.com/problems/implement-trie-prefix-tree/" target="_blank" rel="noopener">LeetCode 208．Implement Trie (Prefix Tree)</a></p>
 </section>
 <section class="lesson-unit" data-lesson="c13-bits">
 <h3 id="c13-bits">一個整數，表示哪些選項已經用過</h3>
-<p class="lesson-question">少量布林狀態可放進 bitmask。第 i 位為 1 表示選項 i 已使用；查詢用 <code>mask & (1&lt;&lt;i)</code>，加入用 |，切換用 ^。</p>
+<p class="lesson-question">少量的布林狀態可以直接放進 bitmask 整數裡：第 i 個位元為 1，代表選項 i 已經使用。查詢狀態用 <code>mask & (1&lt;&lt;i)</code>，加入選項用 |，切換狀態則用 ^。</p>
 <div class="topic-lab" data-model="bitmask-set"></div>
 
 
-<p><code>x & (x−1)</code> 每次清除最低位的 1。例如 12 的二進位 1100，做一次變成 1000，再做一次成為 0000，所以有兩個 1。下方 popcount 採非負整數，迴圈次數等於 set bits 數。</p>
-<p>固定字長機器整數的位元運算可視為常數；Python int 可隨位元長度成長，超大 mask 的運算成本要隨其儲存字數計算。狀態壓縮 DP 有 2ⁿ 種 mask，適合 n 較小的指派與子集合問題。</p>
+<p><code>x & (x−1)</code> 每次會把二進位裡最低位的 1 清掉。以 12（二進位 1100）為例，做一次變成 1000，再做一次變成 0000，剛好對應兩個 1。底下的 popcount 只接受非負整數，迴圈跑的次數就等於 1 的位元數（set bits）。</p>
+<p>固定字長機器整數的位元運算可視為常數時間；不過 Python 的 int 會隨位元長度自動成長，面對超大的 mask 時，運算成本還是得跟著儲存字數計算。狀態壓縮 DP 總共有 2ⁿ 種 mask，特別適合 n 較小的指派與子集合問題。</p>
 <pre><code class="language-python">def popcount(value: int) -> int:
     if value < 0:
         raise ValueError('this implementation requires a nonnegative integer')
@@ -107,15 +107,15 @@ class Trie:
         count += 1
     return count</code></pre>
 <table><thead><tr><th scope="col">集合操作</th><th scope="col">Python 位元運算式</th><th scope="col">位元實際效果</th></tr></thead><tbody><tr><td>建立單元素集合 {i}</td><td><code>1 &lt;&lt; i</code></td><td>將 1 向左移動 i 位，唯有第 i 位為 1</td></tr><tr><td>檢查元素 i 是否在集合中</td><td><code>(mask &amp; (1 &lt;&lt; i)) != 0</code></td><td>遮罩提取第 i 位，非零代表包含</td></tr><tr><td>將元素 i 納入集合</td><td><code>mask | (1 &lt;&lt; i)</code></td><td>將第 i 位置為 1，其餘位不變</td></tr><tr><td>將元素 i 移出集合</td><td><code>mask &amp; ~(1 &lt;&lt; i)</code></td><td>將第 i 位置為 0，其餘位不變</td></tr><tr><td>翻轉元素 i 的存在狀態</td><td><code>mask ^ (1 &lt;&lt; i)</code></td><td>第 i 位的 0 與 1 互換</td></tr><tr><td>集合交集與聯集</td><td><code>a &amp; b</code> 與 <code>a | b</code></td><td>所有位元並行完成集合運算</td></tr></tbody></table>
-<div class="check-yourself"><p>mask=5（二進位 101），第 1 位與第 2 位各有使用嗎？</p><details><summary>看推理</summary><p>第 1 位未使用，5&2=0；第 2 位已使用，5&4=4。位元索引從最低位的 0 開始。</p></details></div>
+<div class="check-yourself"><p>mask=5（二進位 101），第 1 位與第 2 位各有使用嗎？</p><details><summary>看推理</summary><p>第 1 位沒有使用（5 & 2 = 0），第 2 位有使用（5 & 4 = 4）。位元索引是從最低位的 0 開始數。</p></details></div>
 <p class="unit-sources">原始文件與題目：<a href="https://leetcode.com/problems/number-of-1-bits/" target="_blank" rel="noopener">LeetCode 191．Number of 1 Bits</a></p>
 </section>
 <section class="lesson-unit" data-lesson="c13-intervals">
 <h3 id="c13-intervals">端點怎麼算，決定兩段是否相接</h3>
-<p class="lesson-question">merge_closed 合併閉區間，先依左端排序。新區間 left 若大於目前最後區間的 right，開新的一段；否則重疊，右端改成兩者較大值。</p>
+<p class="lesson-question">merge_closed 用來合併重疊的閉區間，做法是依左端點排序後依序掃描。只要新區間的 left 大於目前最後一段的 right，就另開新段；否則代表重疊，把最後一段的右端更新成兩者較大值。</p>
 
 <p>閉區間 [1,3] 與 [3,5] 共享位置 3，所以合併成 [1,5]。活動排程常用半開區間，[1,3) 與 [3,5) 則可前後接續。</p>
-<p>每次合併後，答案中的區間已排序且彼此不重疊，最後一段包含所有目前與它接得上的輸入。排序 O(n log n)，掃描 O(n)，回傳新區間清單，空輸入回傳 []。</p>
+<p>每掃過一筆區間，答案清單裡的區間都保持已排序且互不重疊，最後一段也會涵蓋目前所有接得上的輸入。整體花在排序 O(n log n) 與掃描 O(n)，最後回傳新的區間清單；若輸入為空，就回傳 []。</p>
 <pre><code class="language-python">def merge_closed(intervals: list[tuple[int, int]]) -> list[list[int]]:
     if any(left > right for left, right in intervals):
         raise ValueError('left endpoint exceeds right endpoint')
@@ -134,16 +134,16 @@ class Trie:
 <circle cx="700" cy="194" r="7" fill="#15803d"/>
 <g fill="#334155" font-size="17" font-family="sans-serif"><text x="26" y="72">[2,5]</text><text x="26" y="115">[4,8]</text><text x="26" y="158">[7,9]</text><text x="24" y="200">合併後</text><text x="572" y="73">每次只延伸最右一段</text><text x="572" y="112">巢狀區間也要取 max</text><text x="658" y="167">[12,12]</text></g>
 <g text-anchor="middle" fill="#334155" font-size="17" font-family="sans-serif"><text x="150" y="250">2</text><text x="260" y="250">4</text><text x="315" y="250">5</text><text x="425" y="250">7</text><text x="480" y="250">8</text><text x="535" y="250">9</text><text x="700" y="250">12</text></g>
-</svg><figcaption>圖中的閉區間 [2,5]、[4,8]、[7,9] 逐步合成 [2,9]；新區間碰到當前最右端就延長，分開的 [12,12] 另開一段。</figcaption></figure>
-<div class="check-yourself"><p>[1,10] 後面再看到 [3,4]，右端應變成多少？</p><details><summary>看推理</summary><p>維持 10，因為較短區間完全被包含。更新使用 max(舊右端,新右端)。</p></details></div>
+</svg><figcaption>圖中的閉區間 [2,5]、[4,8]、[7,9] 會逐步合併成 [2,9]；只要新區間碰得到目前最右端就往右延長，分開的 [12,12] 則另開一段。</figcaption></figure>
+<div class="check-yourself"><p>[1,10] 後面再看到 [3,4]，右端應變成多少？</p><details><summary>看推理</summary><p>維持 10，因為較短的區間完全被包在裡面。更新時會比較兩者並取 max（舊右端，新右端），所以不會往回縮。</p></details></div>
 <p class="unit-sources">原始文件與題目：<a href="https://leetcode.com/problems/merge-intervals/" target="_blank" rel="noopener">LeetCode 56．Merge Intervals</a></p>
 </section>
 <section class="lesson-unit" data-lesson="c13-mod">
 <h3 id="c13-mod">次方拆成平方，答案一路取餘數</h3>
-<p class="lesson-question">計算 base 的 exponent 次方模 modulus，將 exponent 看成二進位。最低位是 1 就把目前 base 乘進 result；每輪把 base 平方、exponent 右移一位。</p>
+<p class="lesson-question">計算 base 的 exponent 次方再對 modulus 取餘數，可以把 exponent 看成二進位來拆解。只要最低位是 1，就把目前的 base 乘進 result；每輪再讓 base 平方、exponent 往右移一位。</p>
 
-<p>每一次乘法後取模，保留與最終餘數相關的資訊。exponent 需非負、modulus 需正；exponent=0 時回傳 1%modulus，所以 modulus=1 時結果為 0。</p>
-<p>乘法次數 O(log exponent)，實際算術成本隨整數位元長度而定。模下的除法使用乘法反元素，除數與 modulus 互質時才存在；避免除法的題目可改用前綴與後綴乘積。</p>
+<p>每次乘法完立刻取模，可以保留算最終餘數所需的資訊，同時避免中間數值暴漲。函式要求 exponent 非負、modulus 為正；當 exponent = 0 時會回傳 1 % modulus，因此若 modulus = 1，結果為 0。</p>
+<p>總乘法次數只要 O(log exponent)，實際算術成本則隨整數位元長度而定。在模數運算下要做除法必須使用乘法反元素，且只有在除數與 modulus 互質時才存在；遇到想避開除法的題目，可以改用前綴與後綴乘積。</p>
 <pre><code class="language-python">def pow_mod(base: int, exponent: int, modulus: int) -> int:
     if exponent < 0 or modulus <= 0:
         raise ValueError('requires exponent >= 0 and modulus > 0')
@@ -159,10 +159,10 @@ class Trie:
 </section>
 <section class="lesson-unit" data-lesson="c13-dijkstra">
 <h3 id="c13-dijkstra">最便宜的未完成路徑，先往外延伸</h3>
-<p class="lesson-question">邊權都是非負時，Dijkstra 每次從最小堆積取出目前最便宜的到達成本。任何尚未處理的路徑只會再加上非負成本，因此這個最小候選可按順序向外鬆弛。</p>
+<p class="lesson-question">當所有邊的權重都非負時，Dijkstra 每次從最小堆積取出目前最便宜的到達成本。由於後面經過的邊都不會有負權重，尚未處理的路徑只會越來越貴或維持不變，所以這個最小候選就能照順序放心往外鬆弛。</p>
 
-<p>若經 node 到 neighbor 得到更小成本，就更新 distance[neighbor] 並把新候選放進堆積。舊的較貴候選可能仍在裡面；取出時若 cost 與目前 distance 不符，就略過。</p>
-<p>起點距離 0，不可達保留 ∞，輸入先檢查所有權重非負。下方採可重複入堆積的寫法，堆積可有 O(E) 項，時間 O(V + E log(E+1))、空間 O(V+E)；簡單圖常寫成 O((V+E) log V)。</p>
+<p>如果經由 node 走到 neighbor 能拿到更小的成本，就更新 distance[neighbor]，並把這個新候選放進堆積。因為堆積裡可能還留著同一個節點較貴的舊候選，每次 pop 出來時，只要發現 cost 與目前的 distance[node] 對不上，直接略過即可。</p>
+<p>起點距離設為 0，無法到達的點保留 ∞，開始前也會檢查所有邊權重是否皆非負。下面採用允許重複入堆積的寫法，堆積裡最多可能有 O(E) 項，時間複雜度 O(V + E log(E+1))、空間 O(V + E)；在簡單圖的情況下，也常寫成 O((V + E) log V)。</p>
 <pre><code class="language-python">from heapq import heappop, heappush
 from math import inf
 
@@ -194,15 +194,15 @@ def dijkstra(graph: list[list[tuple[int, int]]], start: int) -> list[float | int
 <g fill="#334155" font-family="sans-serif" font-size="17"><text x="600" y="78">S → A → T：9</text><text x="600" y="126">S → B → T：11</text><text x="600" y="174">S → B → A → T</text><text x="600" y="211" fill="#15803d">2 + 3 + 1 = 6</text></g>
 <text x="391" y="289" text-anchor="middle" fill="#334155" font-family="sans-serif" font-size="17">最少邊數的路線，不一定有最低總費用</text>
 </svg><figcaption>S → B → A → T 花費 2 + 3 + 1 = 6；放進 heap 的是累積費用，才能先處理目前最便宜的未完成路徑。</figcaption></figure>
-<div class="check-yourself"><p>同一節點先放入成本 10，後來改善為 6，成本 10 的舊項取出時做什麼？</p><details><summary>看推理</summary><p>cost=10 與 distance[node]=6 不同，直接略過。較便宜狀態已經取代它。</p></details></div>
+<div class="check-yourself"><p>同一節點先放入成本 10，後來改善為 6，成本 10 的舊項取出時做什麼？</p><details><summary>看推理</summary><p>因為 cost = 10 與目前的 distance[node] = 6 不符，直接略過就好；比較便宜的狀態早就先處理過了。</p></details></div>
 <p class="unit-sources">原始文件與題目：<a href="https://leetcode.com/problems/network-delay-time/" target="_blank" rel="noopener">LeetCode 743．Network Delay Time</a> · <a href="https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-fall-2011/resources/mit6_006f11_lec16/" target="_blank" rel="noopener">MIT 6.006 · Dijkstra</a></p>
 </section>
 <section class="lesson-unit" data-lesson="c13-limited-stops">
 <h3 id="c13-limited-stops">便宜到達，還剩幾次轉乘</h3>
-<p class="lesson-question">同一城市，花費較低但已用盡轉乘次數的路，與花費較高卻還能繼續轉乘的路，後續資格不同。狀態使用 <code>(城市,已用邊數)</code>，每個狀態各保存最低成本。</p>
+<p class="lesson-question">走到同一個城市時，花費較低卻已用光轉乘次數的路，與花費較高但還能繼續轉乘的路，接下來的擴展資格完全不同。因此狀態得用 <code>(城市，已用邊數)</code> 來區分，各自保存最低成本。</p>
 
-<p>最多 K 次中停對應最多 K+1 條邊。堆積按成本取出狀態，走下一條邊時 used+1；達到邊數上限就停止擴展。第一個合法抵達 target 的狀態給出最低成本。</p>
-<p>本實作權重非負，可移除無益的環，因此把邊數上限縮到 V−1。start=target 回傳 0，沒有可行路徑回傳 None；max_stops=−1 表示只允許零條邊。狀態數最多 V×(K+2)，實際使用的是縮減後的邊數上限。</p>
+<p>最多 K 次中停對應最多走 K + 1 條邊。堆積照成本從小到大取出狀態，每多走一條邊就把 used 加 1；一旦達到邊數上限就不再往外擴展。第一個合法抵達 target 的狀態，就會給出最低成本。</p>
+<p>這份實作假設邊權重非負，繞圈子只會增加成本，因此直接把邊數上限縮到 V − 1。邊界方面，start = target 回傳 0，沒有可行路徑回傳 None，而 max_stops = −1 表示只允許零條邊。總狀態數最多是 V × (K + 2)，實際上限則會依縮減後的邊數而定。</p>
 <pre><code class="language-python">def cheapest_with_stops(graph: list[list[tuple[int, int]]], start: int,
                         target: int, max_stops: int) -> int | None:
     # 非負邊的最優路徑可移除環，至多需要 V-1 條邊。
@@ -230,16 +230,16 @@ def dijkstra(graph: list[list[tuple[int, int]]], start: int) -> list[float | int
                 distance[neighbor][used + 1] = candidate
                 heappush(heap, (candidate, neighbor, used + 1))
     return None</code></pre>
-<div class="check-yourself"><p>A→B→C 花費 2，A→C 花費 5，接著還要 C→D；若最多兩條邊，應保留哪種到 C 的狀態？</p><details><summary>看推理</summary><p>兩種狀態分開保存。便宜路已用兩條邊，無法再到 D；直接到 C 花費 5 只用一條邊，仍有資格接 C→D。</p></details></div>
+<div class="check-yourself"><p>A→B→C 花費 2，A→C 花費 5，接著還要 C→D；若最多兩條邊，應保留哪種到 C 的狀態？</p><details><summary>看推理</summary><p>兩種狀態會分開保存。便宜的那條路已經用完兩條邊，沒辦法再到 D；直接飛到 C 花費 5 的這條只用了一條邊，才有資格繼續接 C→D。</p></details></div>
 <p class="unit-sources">原始文件與題目：<a href="https://leetcode.com/problems/cheapest-flights-within-k-stops/" target="_blank" rel="noopener">LeetCode 787．Cheapest Flights Within K Stops</a></p>
 </section>
 <section class="lesson-unit" data-lesson="c13-union-find">
 <h3 id="c13-union-find">新增連線，把兩個群組合成一個</h3>
-<p class="lesson-question">網路的邊陸續加入，只問兩個節點是否已連通，用互斥集合（Union-Find）。每個節點的 parent 指向同組的上一層，根指向自己；find 找到根，union 連接兩個不同根。</p>
+<p class="lesson-question">如果邊陸續加進網路裡，而你只想知道兩個節點是否已經連通，就很適合用互斥集合（Union-Find）。每個節點的 parent 指向同群組的上一層，根節點指向自己；find 負責找到根，union 則負責把兩個不同的根接起來。</p>
 <section class="algorithm-lab" id="inline-union-find" data-lab="union-find"><div class="lab-heading"><h4 id="inline-union-find-title">連通群組合併</h4></div><form class="lab-inputs js-only" novalidate><label for="inline-union-find-edges">A–F 的無向邊<input id="inline-union-find-edges" name="edges" type="text" value="A-B, C-D, B-C, E-F, D-E" autocomplete="off" spellcheck="false"></label><button type="submit">套用輸入</button><p class="lab-error" role="status" hidden></p></form><div class="lab-controls js-only"><button type="button" data-action="prev" aria-label="連通群組合併上一步">上一步</button><button type="button" data-action="next" aria-label="連通群組合併下一步">下一步 →</button><button type="button" data-action="reset" aria-label="連通群組合併重設">重設</button><span class="lab-step" aria-live="off"></span></div><div class="lab-stage js-only"><div class="lab-visual"></div><dl class="lab-vars"></dl><p class="lab-explanation" role="status" aria-live="polite" aria-atomic="true"></p></div><div class="lab-principle"><strong>每一步維持的關係</strong><p>每棵 parent 樹代表一個連通群組，根保存群組大小。</p><small>按大小合併與路徑壓縮：m 次操作約 O((n+m) α(n))。</small></div><noscript><p>本單元的圖解、步驟與 Python 實作可直接閱讀。</p></noscript></section>
-<p>按大小合併，把較小樹的根接到較大樹。find 沿路走到根後，再把途中節點直接接到根，稱為路徑壓縮。互動顯示各群組與 parent 如何隨連線改變。</p>
-<p>原本不同根時，群組數減一並回傳 True；已同根則保持原狀、回傳 False。初始化 O(n)，按大小合併與路徑壓縮後，m 次操作的攤銷成本 O(mα(n))，α 是成長很慢的反 Ackermann 函數。</p>
-<p>Union-Find 適合持續加邊的連通性。若要回答兩點之間的實際路徑，保留原圖並走訪；若要刪邊，需依更新模式選擇其他方法。</p>
+<p>按大小合併會把較小的樹接到較大的樹底下；路徑壓縮則是在 find 沿路找到根後，順手把途經的節點全部直接接到根上。上面互動面板可以看到各群組與 parent 如何隨著連線改變。</p>
+<p>呼叫 union 時，若兩點原本不同根，就把群組數減一並回傳 True；原本就同根代表已經連通，保持原狀並回傳 False。初始化花 O(n)，搭配按大小合併與路徑壓縮後，m 次操作的攤銷時間成本為 O(mα(n))，其中 α 是成長極慢的反 Ackermann 函數。</p>
+<p>Union-Find 適合處理持續加邊的連通性問題。若需要回答兩點之間的實際路徑，得另外保留原圖並做走訪；如果要支援刪邊，則必須依更新模式改用其他資料結構。</p>
 <pre><code class="language-python">class UnionFind:
     def __init__(self, n):
         if n < 0:
@@ -278,16 +278,16 @@ def dijkstra(graph: list[list[tuple[int, int]]], start: int) -> list[float | int
 <tr><td>(0,2)</td><td>{0,1,2} {3} {4}</td><td>False</td><td>3</td></tr>
 <tr><td>(3,4)</td><td>{0,1,2} {3,4}</td><td>True</td><td>2</td></tr>
 </tbody></table>
-<div class="check-yourself"><p>A-B、B-C 已加入，再加入 A-C，components 會減少嗎？</p><details><summary>看推理</summary><p>不會。A、C 已經有同一個根，新增這條邊只形成額外連線，群組仍是一個。</p></details></div>
+<div class="check-yourself"><p>A-B、B-C 已加入，再加入 A-C，components 會減少嗎？</p><details><summary>看推理</summary><p>不會。A 與 C 已經連到同一個根，新增這條邊只是多一條冗餘連線，群組總數仍維持一個。</p></details></div>
 <p class="unit-sources">參考文件：<a href="https://algs4.cs.princeton.edu/15uf/" target="_blank" rel="noopener">Sedgewick / Wayne · Union-Find</a></p>
 </section>
 <section class="lesson-unit" data-lesson="c13-exercises">
 <h3 id="c13-exercises">把幾個工具放到同一個需求裡</h3>
-<p class="lesson-question">計算最高同時負載：每個閉區間加 1，用差分還原各位置負載，再取最大。若是最少會議室，時間區間通常採半開，依開始時間處理，用最小堆積釋放所有 end≤start 的房間。</p>
+<p class="lesson-question">計算最高同時負載時，可以把每個閉區間看成對那段範圍加 1，用差分還原各位置的負載再取最大。如果是計算最少會議室數量，時間區間通常採半開，依開始時間排序處理後，用最小堆積釋放所有 end ≤ start 的房間。</p>
 
-<p>找唯一出現一次的值：當其他每個值都恰好出現兩次，XOR 的 x^x=0 與 x^0=x 會讓成對值抵銷，留下唯一者。</p>
-<p>計算每項以外的乘積模 m：左到右保存每項左側乘積，再右到左乘上右側乘積。這樣包含 0 的輸入也能處理，時間 O(n)，輸出清單 O(n)，額外累加狀態 O(1)。</p>
-<p>這些題目把輸入條件轉成能重用的代數關係：區間變化可累加，最早結束可釋放，相同值可抵銷，左右乘積可分開累計。</p>
+<p>要在陣列裡找出唯一只出現一次的值，只要其他每個值都恰好出現兩次，利用 XOR 的 x^x = 0 與 x^0 = x 性質，成對的值就會兩兩抵銷，最後留下唯一的那個數字。</p>
+<p>至於計算每項以外的乘積模 m，從左到右走一遍先存下每項左側的乘積，再從右到左走一遍乘上右側的乘積即可。這樣不用除法，輸入裡有 0 也能處理；時間複雜度 O(n)，扣除輸出清單佔用的 O(n) 空間，額外累加狀態只要 O(1)。</p>
+<p>這幾個題目都把輸入條件轉成了可以重用的代數關係：區間變化能累加、最早結束的房間能釋放、成對的數值能抵銷，而左右兩側的乘積也能拆開來累計。</p>
 <details class="worked-detail"><summary>Python · peak_load</summary><pre><code class="language-python">def peak_load(n: int, intervals: list[tuple[int, int]]) -> int:
     counts = range_add(n, ((left, right, 1) for left, right in intervals))
     return max(counts, default=0)</code></pre></details>
@@ -322,15 +322,15 @@ def dijkstra(graph: list[list[tuple[int, int]]], start: int) -> list[float | int
         result[i] = result[i] * suffix % modulus
         suffix = suffix * values[i] % modulus
     return result</code></pre></details>
-<div class="check-yourself"><p>[2,0,3] 的各項以外乘積是什麼？</p><details><summary>看推理</summary><p>[0,6,0]。只有原本為 0 的位置，其餘兩項乘積不包含 0；前綴後綴法直接得到這個結果。</p></details></div>
+<div class="check-yourself"><p>[2,0,3] 的各項以外乘積是什麼？</p><details><summary>看推理</summary><p>[0,6,0]。只有原本為 0 的位置，其餘兩項的乘積才不包含 0；用前綴與後綴分開累乘就能直接算出這個結果。</p></details></div>
 <p class="unit-sources">原始文件與題目：<a href="https://leetcode.com/problems/single-number/" target="_blank" rel="noopener">LeetCode 136．Single Number</a> <a href="https://leetcode.com/problems/product-of-array-except-self/" target="_blank" rel="noopener">LeetCode 238．Product of Array Except Self</a></p>
 </section>
 <section class="lesson-unit" data-lesson="c13-checklist">
 <h3 id="c13-checklist">看更新模式，再挑資料結構</h3>
-<p class="lesson-question">大量區間增量、最後一次讀結果，用差分；反覆問共同字首，用 Trie；少量選項的子集合狀態，用 bitmask；動態取最小候選，用堆積。</p>
+<p class="lesson-question">挑資料結構先看資料怎麼更新與查詢：大量區間加減、最後才讀一次結果，選差分；反覆查詢共同字首，用 Trie；少量選項的子集合狀態，交給 bitmask；需要動態取出目前最小候選，就用堆積。</p>
 
-<p>非負權最短路徑用 Dijkstra；加上次數限制就擴充狀態；只加邊且只問連通，使用 Union-Find。每個工具保留的資訊都對應某一類查詢。</p>
-<p>回到具體輸入，檢查端點、權重、重複值與資源上限。條件改變時，沿著狀態與轉移重新推一遍，就能知道要保留或替換哪個部分。</p>
-<div class="check-yourself"><p>同時要「新增連線後是否連通」與「顯示實際路徑」，資料可以怎麼保留？</p><details><summary>看推理</summary><p>Union-Find 回答連通性，原圖鄰接串列保留實際邊；需要路徑時，再對原圖做 BFS 或 DFS 並保存 parent。</p></details></div>
+<p>圖論問題中，非負權最短路徑用 Dijkstra，多加了次數限制就把限制擴充進狀態裡；如果只會加邊且只問連通性，就用 Union-Find。每個工具保留下來的資訊，都剛好對應它要處理的那類查詢。</p>
+<p>實際解題時，記得回頭檢查具體輸入的端點開閉、權重正負、重複值與資源上限。只要條件一變，順著狀態與轉移重推一遍，就能看出該保留還是替換哪個部分。</p>
+<div class="check-yourself"><p>同時要「新增連線後是否連通」與「顯示實際路徑」，資料可以怎麼保留？</p><details><summary>看推理</summary><p>Union-Find 負責快速回答連通性，同時用原圖的鄰接串列保留實際的邊；真的需要印出路徑時，再對原圖做 BFS 或 DFS 並沿途存下 parent 來回溯。</p></details></div>
 </section>
 </article>

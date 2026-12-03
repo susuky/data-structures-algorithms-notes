@@ -37,19 +37,19 @@
     function push(explanation, done = false, result = null) {
       frames.push({kind: 'array', values: [...values], markers: {left, right}, active: left < right ? [left, right] : [], muted: values.map((_, i) => i).filter(i => i < left || i > right), vars: {left, right, '目前兩數和': left < right ? values[left] + values[right] : '不再比較', target}, explanation, done, result});
     }
-    push('先把 left 放在最左、right 放在最右。候選配對都在這個範圍內，接著比較兩端總和。');
+    push('先把 left 放在最左端、right 放在最右端。所有候選配對都在這段範圍內，接著來比較兩端的總和。');
     while (left < right) {
       const sum = values[left] + values[right];
-      if (sum === target) { push(`找到：索引 ${left} 與 ${right}，${values[left]} + ${values[right]} = ${target}。停止；本題只需要一組答案。`, true, [left, right]); return frames; }
+      if (sum === target) { push(`找到了：索引 ${left} 與 ${right}，${values[left]} + ${values[right]} = ${target}。這題只需要一組答案，直接結束。`, true, [left, right]); return frames; }
       if (sum < target) {
         const old = left++;
-        push(`剛才 ${values[old]} + ${values[right]} = ${sum} < ${target}。即使配上範圍內最大值仍太小，因此排除索引 ${old}，left 改為 ${left}。`);
+        push(`剛才 ${values[old]} + ${values[right]} = ${sum} < ${target}。索引 ${old} 就算配上範圍裡的最大值也還是太小，直接排除它，把 left 改為 ${left}。`);
       } else {
         const old = right--;
-        push(`剛才 ${values[left]} + ${values[old]} = ${sum} > ${target}。即使配上範圍內最小值仍太大，因此排除索引 ${old}，right 改為 ${right}。`);
+        push(`剛才 ${values[left]} + ${values[old]} = ${sum} > ${target}。索引 ${old} 就算配上範圍裡的最小值也還是太大，直接排除它，把 right 改為 ${right}。`);
       }
     }
-    push('left 與 right 已相遇。不能重複使用同一元素，候選配對已耗盡；沒有符合的答案。', true, null);
+    push('left 與 right 碰頭了。同一個元素不能重複使用，所有候選配對都已檢查完畢，沒有符合條件的答案。', true, null);
     return frames;
   }
   function slidingWindow(input) {
@@ -61,11 +61,11 @@
       const shownLeft = done ? bestLeft : left, shownRight = done ? bestLeft + k - 1 : right;
       frames.push({kind: 'array', values: [...values], markers: shownRight < 0 ? {} : {left: shownLeft, right: shownRight}, active: values.map((_, i) => i).filter(i => i >= shownLeft && i <= shownRight), vars: {left: shownLeft, right: shownRight, sum: done ? best : sum, k, '最大總和': best === null ? '尚無完整視窗' : best, '最佳起點': best === null ? '—' : bestLeft}, explanation, done, result: done ? {sum: best, left: bestLeft, right: bestLeft + k - 1} : null});
     }
-    push(`從空視窗開始。先逐一加入前 ${k} 個元素；尚未湊滿 k 前，不更新最佳答案。`);
+    push(`先從空視窗開始，依序加入前 ${k} 個元素；在視窗湊滿 ${k} 個之前，還不會更新最佳答案。`);
     for (right = 0; right < k; right++) {
       sum += values[right];
       if (right === k - 1) { best = sum; bestLeft = 0; }
-      push(`加入索引 ${right} 的 ${values[right]}，sum = ${sum}。${right === k - 1 ? '第一個完整視窗成立，用它初始化最大值，負數也不例外。' : '視窗尚未滿 k，繼續加入。'}`);
+      push(`加入索引 ${right} 的 ${values[right]}，目前 sum = ${sum}。${right === k - 1 ? '第一個完整視窗湊齊了，就用它當作最大值的初始紀錄，就算總和是負數也一樣。' : '視窗還沒滿 k，繼續往右加入。'}`);
     }
     for (right = k; right < values.length; right++) {
       const leaving = values[left];
@@ -74,10 +74,10 @@
       sum += values[right];
       const improved = sum > best;
       if (improved) { best = sum; bestLeft = left; }
-      push(`移除 ${leaving}，加入 ${values[right]}，sum = ${sum}。${improved ? '比既有最佳值大，更新最佳視窗。' : '沒有嚴格超過最佳值，保留較早出現的答案。'}`);
+      push(`移除左側的 ${leaving}，並加入右側的 ${values[right]}，現在 sum = ${sum}。${improved ? '這個總和比原本的最佳值更大，更新最佳視窗。' : '沒有超過目前的最大值，維持較早找到的視窗。'}`);
     }
     right = values.length - 1;
-    push(`所有長度 ${k} 的視窗都已處理。標出的最佳視窗為索引 ${bestLeft}–${bestLeft + k - 1}，最大總和 ${best}。`, true);
+    push(`所有長度為 ${k} 的視窗都走完了。圖上標出的就是最佳視窗（索引 ${bestLeft} 到 ${bestLeft + k - 1}），最大總和為 ${best}。`, true);
     return frames;
   }
   function binarySearch(input) {
@@ -88,18 +88,18 @@
     function push(explanation, done = false) {
       frames.push({kind: 'array', values: [...values], markers: {lo, hi, ...(mid === null ? {} : {'mid（剛檢查）': mid})}, active: values.map((_, i) => i).filter(i => i >= lo && i < hi), muted: values.map((_, i) => i).filter(i => i < lo || i >= hi), sentinel: true, vars: {lo, hi, 'mid（剛檢查）': mid === null ? '—' : mid, target, '候選數': hi - lo}, explanation, done, result: done ? lo : null});
     }
-    push(`搜尋區間是 [0, ${hi})。hi 可等於陣列長度，這是邊界，不是可讀取的元素索引。`);
+    push(`一開始的搜尋區間是半開區間 [0, ${hi})。hi 等於陣列長度是正常的，它只代表右邊界，不會拿來讀取元素。`);
     while (lo < hi) {
       mid = lo + Math.floor((hi - lo) / 2);
       if (values[mid] < target) {
         lo = mid + 1;
-        push(`檢查索引 ${mid}：${values[mid]} < ${target}。它及左側都太小，令 lo = mid + 1 = ${lo}。新候選區間 [${lo}, ${hi})。`);
+        push(`檢查索引 ${mid}：${values[mid]} < ${target}。這個位置跟它左邊的數都太小了，把左界推進到 lo = mid + 1 = ${lo}，新的候選區間變成 [${lo}, ${hi})。`);
       } else {
         hi = mid;
-        push(`檢查索引 ${mid}：${values[mid]} ≥ ${target}。它可能就是第一個，因此令 hi = mid = ${hi}；邊界保留這個可能答案。新候選區間 [${lo}, ${hi})。`);
+        push(`檢查索引 ${mid}：${values[mid]} ≥ ${target}。它本身可能就是第一個達標的數，所以把右界縮到 hi = mid = ${hi} 把它留著，新的候選區間是 [${lo}, ${hi})。`);
       }
     }
-    push(`lo = hi = ${lo}，候選區間已空，停止。${lo === values.length ? '所有元素都小於 target；回傳陣列尾端的插入位置。' : `第一個不小於 ${target} 的元素為索引 ${lo} 的 ${values[lo]}。${values[lo] === target ? '這也是 target 的第一次出現。' : 'target 不在陣列中；這是它的插入位置。'}`}`, true);
+    push(`lo = hi = ${lo}，候選區間已經清空，搜尋結束。${lo === values.length ? '陣列裡所有元素都小於 target，回傳陣列尾端作為插入位置。' : `第一個大於等於 ${target} 的元素在索引 ${lo}（數值為 ${values[lo]}）。${values[lo] === target ? '這正是 target 第一次出現的位置。' : '陣列中沒有 target，這個位置就是它的插入點。'}`}`, true);
     return frames;
   }
   function parseEdges(raw) {
@@ -131,25 +131,25 @@
     function push(explanation, done = false) {
       frames.push({kind: 'graph', nodes, edges, queue: queue.slice(head), current, distances: {...distances}, parents: {...parents}, order: [...order], vars: {'目前節點': current || '—', '已出列': order.join(' → ') || '—', '已發現': nodes.filter(n => distances[n] !== null).length}, explanation, done, result: done ? {...distances} : null});
     }
-    push(`將起點 ${start} 入列，同時設距離 0、標記已發現。此後只有尚未發現的鄰居可以入列。`);
+    push(`先把起點 ${start} 放進佇列，距離設為 0 並標記為已發現。之後只有還沒發現過的鄰居才能進佇列。`);
     while (head < queue.length) {
       current = queue[head++];
       order.push(current);
-      push(`從佇列前端取出 ${current}，距離是 ${distances[current]}。依字母順序檢查它的鄰居。`);
+      push(`從佇列前端取出 ${current}（目前距離 ${distances[current]}），接著依字母順序檢查它的鄰居。`);
       for (const next of adj[current]) {
         if (distances[next] !== null) {
-          push(`${current} 的鄰居 ${next} 已發現，距離為 ${distances[next]}。略過，避免環與重複入列。`);
+          push(`${current} 的鄰居 ${next} 之前就已經發現過了（距離 ${distances[next]}），直接跳過，才不會走進迴圈或重複排進佇列。`);
         } else {
           distances[next] = distances[current] + 1;
           parents[next] = current;
           queue.push(next);
-          push(`首次發現 ${next}：距離 = ${distances[current]} + 1 = ${distances[next]}，父節點記為 ${current}；立刻標記並加入佇列。`);
+          push(`首次發現 ${next}，把距離設為 ${distances[current]} + 1 = ${distances[next]}，父節點記成 ${current}，馬上標記已發現並放進佇列尾端。`);
         }
       }
     }
     current = null;
     const unreachable = nodes.filter(n => distances[n] === null);
-    push(`佇列已空，所有可到達節點皆已處理。${unreachable.length ? unreachable.join('、') + ' 不可從起點到達，距離保留 ∞。' : '六個節點皆可從起點到達。'} 這裡的距離計算邊數，只適用無權（或等權）圖。`, true);
+    push(`佇列清空了，所有走得到的節點都已處理完畢。${unreachable.length ? unreachable.join('、') + ' 從起點走不到，距離維持 ∞。' : '六個節點都能從起點走到。'} 這裡算的是經過的邊數，因此只適用於無權圖或等權圖。`, true);
     return frames;
   }
   function backtracking(input) {
@@ -160,28 +160,28 @@
       frames.push({kind: 'backtracking', n, path: [...path], decisions: [...decisions], solutions: solutions.map(s => [...s]), i, action, vars: {'下一個數': i <= n ? i : '已無數字', 'path 總和': sum, target, '遞迴深度': decisions.length, '答案數': solutions.length}, explanation, done, result: done ? solutions.map(s => [...s]) : null});
     }
     function visit(i, sum) {
-      push(i, sum, `進入狀態：接著決定 ${i <= n ? i : '沒有剩餘數字'}，path = [${path.join(', ')}]，總和 ${sum}。`, 'visit');
+      push(i, sum, `進入狀態：接下來決定要不要選 ${i <= n ? i : '（已無剩餘數字）'}，目前 path = [${path.join(', ')}]，總和為 ${sum}。`, 'visit');
       if (sum === target) {
         solutions.push([...path]);
-        push(i, sum, `找到一組：[${path.join(', ')}]。複製目前 path 保存答案；所有候選數皆為正，繼續選只會超過目標，所以返回。`, 'solution');
+        push(i, sum, `找到一組解：[${path.join(', ')}]。把目前的 path 複製一份存起來；因為剩下的候選數都是正數，再往下選只會超過目標，所以直接回上一層。`, 'solution');
         return;
       }
-      if (sum > target) { push(i, sum, `${sum} > ${target}；後續都為正數，無法把總和降回來。剪掉這條分支。`, 'prune'); return; }
-      if (i > n) { push(i, sum, '所有數字都已決定，總和仍未達目標；返回上一層。', 'return'); return; }
+      if (sum > target) { push(i, sum, `目前總和 ${sum} 已經超過目標 ${target}，後面又都是正數，總和不可能再降回來，直接剪掉這條分支。`, 'prune'); return; }
+      if (i > n) { push(i, sum, '所有數字都決定完了，總和還是沒達到目標，回到上一層。', 'return'); return; }
       const remaining = (i + n) * (n - i + 1) / 2;
-      if (sum + remaining < target) { push(i, sum, `就算全選剩餘數字，總和最多 ${sum + remaining} < ${target}。不可能達標，剪枝。`, 'prune'); return; }
+      if (sum + remaining < target) { push(i, sum, `就算把剩下的數字全選起來，總和最多也只有 ${sum + remaining}，還是小於 ${target}。這條路不可能湊出目標，直接剪枝。`, 'prune'); return; }
       path.push(i); decisions.push(`選 ${i}`);
-      push(i + 1, sum + i, `選擇 ${i}：把它加入 path，再深入下一層。`, 'choose');
+      push(i + 1, sum + i, `選擇 ${i}：放進 path 後，繼續往下一層遞迴。`, 'choose');
       visit(i + 1, sum + i);
       path.pop(); decisions.pop();
-      push(i, sum, `子呼叫返回。撤銷選擇 ${i}，path 與總和都還原到進入這層的狀態。`, 'undo');
+      push(i, sum, `子遞迴結束並回到這一層。把剛才選的 ${i} 退掉，讓 path 和總和恢復成進來這層時的樣子。`, 'undo');
       decisions.push(`略過 ${i}`);
-      push(i + 1, sum, `現在探索不選 ${i} 的分支；總和不變。`, 'skip');
+      push(i + 1, sum, `接著改走「不選 ${i}」這條分支，總和維持不變。`, 'skip');
       visit(i + 1, sum);
       decisions.pop();
     }
     visit(1, 0);
-    push(1, 0, `所有選／不選分支都已走完或被安全剪枝，共找到 ${solutions.length} 組。path 已清空，沒有殘留上一次選擇。`, 'done', true);
+    push(1, 0, `所有選或不選的分支都已經走訪完畢（或安全剪枝），總共找到 ${solutions.length} 組答案。最後 path 已經清空，不會殘留之前的選擇。`, 'done', true);
     return frames;
   }
   function dp(input) {
@@ -193,7 +193,7 @@
     function push(explanation, done = false, result = null) {
       frames.push({kind: 'dp', values: [...table], choice: [...choice], markers: {s: current, ...(dependency === null ? {} : {'s−coin': dependency})}, active: dependency === null ? [current] : [current, dependency], vars: {s: current, coin: coin === null ? '—' : coin, 'dp[s−coin]': dependency === null ? '—' : display(table[dependency]), 'dp[s]': display(table[current]), amount}, explanation, done, result});
     }
-    push('初始化 dp[0] = 0；湊出 0 元不需要硬幣。其他位置先設 ∞，表示尚未找到可行解。');
+    push('先把 dp[0] 設為 0（湊出 0 元不需要硬幣），其餘位置先填 ∞，代表還沒找到湊法。');
     for (current = 1; current <= amount; current++) {
       for (coin of coins) {
         if (coin > current) { dependency = null; push(`面額 ${coin} 大於目前總額 ${current}，不能使用，略過。`); continue; }
@@ -203,8 +203,8 @@
         if (table[current] === null || candidate < table[current]) {
           table[current] = candidate;
           choice[current] = coin;
-          push(`最後使用一枚 ${coin}：dp[${dependency}] + 1 = ${candidate}，改善目前最佳值，令 dp[${current}] = ${candidate}。`);
-        } else push(`使用 ${coin} 的候選值 ${candidate} 沒有更小；保留 dp[${current}] = ${table[current]}。`);
+          push(`試著在最後補上一枚 ${coin} 元：dp[${dependency}] + 1 = ${candidate}，比原本的紀錄更少枚，所以令 dp[${current}] = ${candidate}。`);
+        } else push(`用 ${coin} 元算出的 ${candidate} 枚並沒有比較省，維持原本的 dp[${current}] = ${table[current]}。`);
       }
     }
     current = amount; dependency = null; coin = null;
@@ -212,7 +212,7 @@
     if (table[amount] !== null) {
       for (let remaining = amount; remaining > 0; remaining -= choice[remaining]) used.push(choice[remaining]);
     }
-    push(table[amount] === null ? `表格填完，dp[${amount}] 仍為 ∞。這些面額無法湊出指定總額，回傳不可行。` : `表格填完，最少需要 ${table[amount]} 枚硬幣。${used.length ? '一組最優組合：' + used.join(' + ') + ' = ' + amount + '。' : 'amount = 0，答案是空組合。'}`, true, {count: table[amount], coins: used});
+    push(table[amount] === null ? `表格填完了，dp[${amount}] 還是 ∞，代表這些面額湊不出指定金額，結果不可行。` : `表格填完了，最少需要 ${table[amount]} 枚硬幣。${used.length ? '其中一組最佳湊法是：' + used.join(' + ') + ' = ' + amount + '。' : '因為目標金額是 0，答案是空組合。'}`, true, {count: table[amount], coins: used});
     return frames;
   }
 
@@ -224,13 +224,13 @@
         vars:{n, i:row < 0 ? '—' : row, j:column < 0 ? '—' : column, pairs:count, '直接計算':n*(n-1)/2},
         explanation, operation, done, result:done ? count : null});
     }
-    push('每一格代表一對位置 (i, j)。只走 j < i 的格子；對角線代表自己配自己，留白。','pairs = 0');
+    push('每一格代表一組配對 (i, j)。我們只算 j < i 的左下角格子；對角線是自己配自己，先留白。','pairs = 0');
     for (row = 0; row < n; row++) for (column = 0; column < row; column++) {
       cells.push([row,column]); count++;
       push(`處理位置 (${row}, ${column})，累計 ${count} 對。第 i 列有 i 格，總數為 0 + 1 + … + (n−1)。`,'pairs += 1');
     }
     row = n; column = -1;
-    push(`${n} 個位置共有 ${count} 對。只求個數時，n×(n−1)/2 用一次公式即可；列出所有配對仍要輸出 ${count} 項。`,'return n * (n - 1) // 2',true);
+    push(`${n} 個位置總共有 ${count} 組配對。如果只要算總數，直接套一次公式 n×(n−1)/2 就好；但如果要列出每一組配對，還是得逐一輸出這 ${count} 項。`,'return n * (n - 1) // 2',true);
     return frames;
   }
   function hashLookup(input) {
@@ -241,21 +241,21 @@
         entries:[...seen],vars:{i:current<0?'—':current, '目前值':current<0?'—':values[current], '要找的搭檔':need===null?'—':need,target,'已存不同值':seen.size},
         explanation,operation,done,result});
     }
-    push('字典先留空。每次只查較早出現的元素，找到時兩個索引自然不同。','first_index = {}');
+    push('先把雜湊表清空。每次只回頭查詢前面已經出現過的元素，這樣找到配對時，兩個索引一定不會重複。','first_index = {}');
     for(current=0; current<values.length; current++) {
       need=target-values[current];
-      push(`讀到 ${values[current]}，需要 ${need}。在寫入目前位置前，查詢較早的索引。`,'need = target - value');
+      push(`目前讀到 ${values[current]}，要湊成目標還缺 ${need}。在把目前元素存進去之前，先查一下 ${need} 之前有沒有出現過。`,'need = target - value');
       if(seen.has(need)) {
         const result=[seen.get(need),current];
-        push(`字典中的 ${need} 位於索引 ${result[0]}。與索引 ${current} 的 ${values[current]} 配成 ${target}。`,'return first_index[need], i',true,result);
+        push(`在表裡找到了！${need} 位於索引 ${result[0]}，剛好和索引 ${current} 的 ${values[current]} 湊成 ${target}。`,'return first_index[need], i',true,result);
         return frames;
       }
       const existed=seen.has(values[current]);
       if(!existed) seen.set(values[current],current);
-      push(existed ? `${values[current]} 已有較早位置 ${seen.get(values[current])}，保留它，方便回傳較早的左端。` : `目前沒有搭檔。加入 ${values[current]} → ${current}，讓下一輪能查到這筆。`,'first_index.setdefault(value, i)');
+      push(existed ? `${values[current]} 之前已經在索引 ${seen.get(values[current])} 出現過，保留較早的那個位置即可。` : `還沒出現過能配對的數。先把 ${values[current]} → ${current} 存進表裡，留給後面的元素查詢。`,'first_index.setdefault(value, i)');
     }
     current=-1;need=null;
-    push('所有位置都查過一次，沒有兩數和符合目標。','return None',true,null);
+    push('全部位置都檢查過一遍了，找不到相加等於目標的兩數。','return None',true,null);
     return frames;
   }
   function linkedReverse(input) {
@@ -267,16 +267,16 @@
         vars:{prev:previous===null?'None':`節點 ${previous}`,cur:current===null?'None':`節點 ${current}`,nxt:saved===null?'None':`節點 ${saved}`},
         explanation,operation,done,result:done?[...values].reverse():null});
     }
-    push('節點保持原位；反轉的是 next 的方向。prev 指向已完成部分，cur 指向尚未處理的第一個節點。','prev, cur = None, head');
+    push('各節點的位置不用搬動，我們要反轉的是 next 指標的方向。prev 指向已經反轉好的前端，cur 則指向還沒處理的第一個節點。','prev, cur = None, head');
     while(current!==null) {
       saved=next[current];
-      push(`先保存節點 ${current} 原本的下一站 ${saved===null?'None':saved}，改線之後仍能找到剩下的串列。`,'nxt = cur.next');
+      push(`先把節點 ${current} 原本的下一站（${saved===null?'None':saved}）記下來，這樣等一下改接指標後，才不會弄丟後面的串列。`,'nxt = cur.next');
       next[current]=previous;
-      push(`將節點 ${current} 的 next 接到 ${previous===null?'None':`節點 ${previous}`}。它現在成為已反轉部分的新起點。`,'cur.next = prev');
+      push(`把節點 ${current} 的 next 指標反過來接到 ${previous===null?'None':`節點 ${previous}`}，讓它成為已反轉區段的新開頭。`,'cur.next = prev');
       previous=current; current=saved; saved=null;
-      push('prev 前進到剛完成的節點，cur 沿保存的入口往後走。','prev, cur = cur, nxt');
+      push('讓 prev 往前移到剛處理完的節點，cur 則順著剛剛存好的入口繼續往後走。','prev, cur = cur, nxt');
     }
-    push(values.length ? `cur 已走到 None。新起點是原本最後一個節點 ${previous}，讀出的值為 ${[...values].reverse().join(' → ')}。` : '輸入為空，直接回傳 None。','return prev',true);
+    push(values.length ? `cur 已經走到 None，整條串列反轉完成。新的頭節點是原本最後一個節點 ${previous}，依序讀出來是 ${[...values].reverse().join(' → ')}。` : '輸入是空的，直接回傳 None。','return prev',true);
     return frames;
   }
   function monotonicStack(input) {
@@ -287,19 +287,19 @@
         stack:[...stack],answer:[...answer],vars:{i:current<0?'—':current,'等待索引':stack.join(', ')||'空','剛解決':popped===null?'—':popped},
         explanation,operation,done,result:done?[...answer]:null});
     }
-    push('堆疊保存尚未找到右側較大值的索引。從底到頂，對應數值維持非遞增。','stack, answer = [], [-1] * n');
+    push('堆疊裡存的是「還沒找到右邊更大值」的索引。從堆疊底部到頂端，這些索引對應的數值一定維持由大到小（非遞增）。','stack, answer = [], [-1] * n');
     for(current=0;current<values.length;current++) {
       popped=null;
-      push(`新值 ${values[current]} 抵達，從最近等待的索引開始比較。`,'for i, value in enumerate(nums):');
+      push(`讀到新數字 ${values[current]}，拿它跟堆疊頂端最近在等的索引比較看看。`,'for i, value in enumerate(nums):');
       while(stack.length&&values[stack.at(-1)]<values[current]) {
         popped=stack.pop();answer[popped]=current;
-        push(`索引 ${popped} 的 ${values[popped]} 等到了第一個嚴格較大值 ${values[current]}，答案設為索引 ${current}。`,'answer[stack.pop()] = i');
+        push(`索引 ${popped} 的 ${values[popped]} 終於等到右邊第一個嚴格比它大的值 ${values[current]}，把它的答案記為索引 ${current}。`,'answer[stack.pop()] = i');
       }
       stack.push(current);popped=null;
-      push(`索引 ${current} 加入等待。相等的值保留在堆疊，因為題目要求嚴格較大。`,'stack.append(i)');
+      push(`把索引 ${current} 放進堆疊排隊等待。注意遇到相等的值不會彈出，因為題目要找的是「嚴格大於」。`,'stack.append(i)');
     }
     current=-1;
-    push('掃描結束。留在堆疊的索引在右側沒有較大值；答案格顯示 —。每個索引最多入堆疊、出堆疊各一次。','return answer',true);
+    push('全部掃描完了，還留在堆疊裡的索引代表右邊找不到更大的數，答案格維持 —。整個過程中，每個索引最多只會進出堆疊各一次。','return answer',true);
     return frames;
   }
   function heapTopK(input) {
@@ -310,34 +310,34 @@
         vars:{'已讀':current<0?0:current+1,k,'門檻（根）':heap.length===k?heap[0]:'尚未滿 k 個','堆積大小':heap.length},
         explanation,operation,done,result:done?{top:[...heap].sort((a,b)=>b-a),kth:heap[0]}:null});
     }
-    push(`保留最大的 ${k} 個值。最小堆積的根是其中最小者，也是新值要超過的入選門檻。`,'heap = []');
+    push(`我們要用最小堆積保留目前最大的 ${k} 個數。堆積的根節點正好是這 ${k} 個裡面最小的，也就是新數值想入選必須跨過的門檻。`,'heap = []');
     for(current=0;current<values.length;current++) {
       const value=values[current]; active=[];
       if(heap.length<k) {
         heap.push(value); let at=heap.length-1;active=[at];
-        push(`尚未滿 ${k} 個，先將 ${value} 放到尾端，再沿父節點方向修復堆積。`,'heappush(heap, value)');
+        push(`目前還沒收滿 ${k} 個，先把 ${value} 放到堆積尾端，再一路往父節點方向上浮調整。`,'heappush(heap, value)');
         while(at>0) {
           const parent=Math.floor((at-1)/2);
           if(heap[parent]<=heap[at]) break;
           [heap[parent],heap[at]]=[heap[at],heap[parent]];active=[parent,at];at=parent;
-          push('新值比父節點小，交換一次；繼續往上看。','swap(child, parent)');
+          push('新數值比父節點小，跟它交換位置後繼續往上看。','swap(child, parent)');
         }
       } else if(value>heap[0]) {
         const evicted=heap[0];heap[0]=value;let at=0;active=[0];
-        push(`${value} 超過門檻 ${evicted}，替換根，接著向下修復。`,'heapreplace(heap, value)');
+        push(`${value} 比目前門檻 ${evicted} 還大，用它取代根節點，接著往下調整維持最小堆積性質。`,'heapreplace(heap, value)');
         while(2*at+1<heap.length) {
           let child=2*at+1;
           if(child+1<heap.length&&heap[child+1]<heap[child]) child++;
           if(heap[at]<=heap[child]) break;
           [heap[at],heap[child]]=[heap[child],heap[at]];active=[at,child];at=child;
-          push('與較小的子節點交換，讓父節點重新小於兩個子節點。','swap(parent, smaller_child)');
+          push('跟比較小的那個子節點交換，確保父節點小於等於兩個子節點。','swap(parent, smaller_child)');
         }
-      } else push(`${value} 沒有超過門檻 ${heap[0]}，保留目前的 k 個候選。`,'if value <= heap[0]: continue');
+      } else push(`${value} 沒有超過目前門檻 ${heap[0]}，不用動堆積，繼續維持現有的 k 個候選數。`,'if value <= heap[0]: continue');
       active=[];
-      push(`處理完索引 ${current}，根為 ${heap[0]}。已讀前綴的最大 ${Math.min(k,current+1)} 個值都在堆積中。`,'# prefix processed');
+      push(`索引 ${current} 處理完畢，目前根節點是 ${heap[0]}。讀到這裡為止最大的 ${Math.min(k,current+1)} 個數都留在堆積裡。`,'# prefix processed');
     }
     current=values.length-1;active=[0];
-    push(`第 ${k} 大是 ${heap[0]}；由大到小的入選值為 ${[...heap].sort((a,b)=>b-a).join(', ')}。`,'return heap[0]',true);
+    push(`第 ${k} 大的數是 ${heap[0]}；目前入選的前 ${k} 大數值（由大到小）為 ${[...heap].sort((a,b)=>b-a).join(', ')}。`,'return heap[0]',true);
     return frames;
   }
   function parseIntervals(raw) {
@@ -359,19 +359,19 @@
         vars:{'上一場結束':end===null?'—':end,'已安排':selected.length,'目前候選':current===null?'—':original[current].label},
         explanation,operation,done,result:done?selected.map(id=>[original[id].start,original[id].end]):null});
     }
-    push('目標是安排最多場活動。按結束時間排序，較早結束能留給後續活動較多時間。','intervals.sort(key=lambda x: x.end)');
+    push('目標是安排出最多場不重疊的活動。先把所有活動依結束時間由早到晚排序，越早結束就能幫後面留出越多空檔。','intervals.sort(key=lambda x: x.end)');
     for(const item of intervals) {
       current=item.id;
       if(end===null||item.start>=end) {
         selected.push(item.id);end=item.end;
-        push(`接受 ${item.label} [${item.start}, ${item.end})；下一場最早可從 ${end} 開始。端點相接可以連排。`,'if start >= end: selected.append(item)');
+        push(`選進活動 ${item.label} [${item.start}, ${item.end})，下一場最早可以從時間 ${end} 開始（端點剛好相接不算重疊）。`,'if start >= end: selected.append(item)');
       } else {
         rejected.push(item.id);
-        push(`略過 ${item.label} [${item.start}, ${item.end})，它在上一場結束的 ${end} 之前就開始。`,'else: skip(item)');
+        push(`跳過活動 ${item.label} [${item.start}, ${item.end})，因為它在上一場結束（${end}）之前就開始了。`,'else: skip(item)');
       }
     }
     current=null;
-    push(`共安排 ${selected.length} 場：${selected.map(id=>original[id].label).join('、')}。若改成最大總收入，決策還需把每場收入加入狀態。`,'return selected',true);
+    push(`總共安排了 ${selected.length} 場：${selected.map(id=>original[id].label).join('、')}。如果題目改成「總收益最大」而不是「場數最多」，光靠早結束貪婪就不夠，必須改用動態規劃把各場收益一起算進狀態。`,'return selected',true);
     return frames;
   }
   function labelWindow(input) {
@@ -385,22 +385,22 @@
         entries:[...frequency],vars:{left:l,right:r,'目前種類':frequency.size,k,'最佳長度':bestRight-bestLeft,'最佳區間':`[${bestLeft}, ${bestRight})`},
         explanation,operation,done,result:done?{left:bestLeft,right:bestRight,length:bestRight-bestLeft}:null});
     }
-    push('找出最多 k 種標籤的最長連續區間。字典保存目前視窗中的數量，歸零時移除該鍵。','left, best = 0, (0, 0)');
+    push('目標是找出最多包含 k 種不同標籤的最長連續區間。我們用雜湊表記錄視窗裡每種標籤的次數，次數歸零就從表裡刪掉。','left, best = 0, (0, 0)');
     for(right=0;right<values.length;right++) {
       const value=values[right];frequency.set(value,(frequency.get(value)||0)+1);
       push(`加入 ${value}，視窗有 ${frequency.size} 種標籤。`,'freq[value] += 1');
       while(frequency.size>k) {
         const leaving=values[left++];frequency.set(leaving,frequency.get(leaving)-1);
         if(frequency.get(leaving)===0) frequency.delete(leaving);
-        push(`移出 ${leaving}；left = ${left}，剩 ${frequency.size} 種。種類超過 k 時繼續縮。`,'while len(freq) > k: remove_left()');
+        push(`把左邊的 ${leaving} 移出視窗，left 推進到 ${left}，現在剩 ${frequency.size} 種標籤；只要還超過 k 種就繼續往右縮。`,'while len(freq) > k: remove_left()');
       }
       if(right+1-left>bestRight-bestLeft){bestLeft=left;bestRight=right+1;}
-      push(`目前合法區間 [${left}, ${right+1})；最佳仍取最早的同長區間 [${bestLeft}, ${bestRight})。`,'if length > best_length: best = (left, right + 1)');
+      push(`目前的合法區間是 [${left}, ${right+1})；若出現相同長度，最佳解維持較早找到的 [${bestLeft}, ${bestRight})。`,'if length > best_length: best = (left, right + 1)');
     }
     const bestFrequency=new Map();
     for(const value of values.slice(bestLeft,bestRight)) bestFrequency.set(value,(bestFrequency.get(value)||0)+1);
     frequency.clear();for(const entry of bestFrequency) frequency.set(...entry);
-    push(`最佳區間 [${bestLeft}, ${bestRight})，長度 ${bestRight-bestLeft}。圖中回到這一段，字典也顯示這一段的頻率。`,'return best',true);
+    push(`找到的最佳區間為 [${bestLeft}, ${bestRight})，長度 ${bestRight-bestLeft}。畫面已跳回這段區間，下方的表也同步顯示這段的標籤頻率。`,'return best',true);
     return frames;
   }
   function unionFind(input) {
@@ -418,16 +418,16 @@
       }
       return parent[x];
     }
-    push('六個節點各自成一組，parent 指向自己。加入連線時，只需合併兩端所在的群組。','parent[x] = x');
+    push('一開始六個節點各自獨立成一組，parent 都指向自己。每加入一條連線，只要把兩端所屬的群組合併起來就好。','parent[x] = x');
     for(const edge of edges) {
       current=edge;let a=find(edge[0]),b=find(edge[1]);
-      if(a===b) {push(`${edge.join(' 與 ')} 已經同屬根 ${a}，群組數維持 ${components}。`,'if root_a == root_b: return False');continue;}
+      if(a===b) {push(`${edge.join(' 與 ')} 原本就同屬根節點 ${a}，不需要合併，群組數維持 ${components}。`,'if root_a == root_b: return False');continue;}
       if(size[a]<size[b]) [a,b]=[b,a];
       parent[b]=a;size[a]+=size[b];components--;
-      push(`把較小群組的根 ${b} 接到 ${a}，新群組大小 ${size[a]}，群組總數降為 ${components}。`,'parent[small] = large');
+      push(`把較小的群組（根為 ${b}）接到 ${a} 底下，合併後這組大小為 ${size[a]}，總群組數降為 ${components}。`,'parent[small] = large');
     }
     current=null;
-    push(`連線處理完，共 ${components} 個連通群組。根節點的 size 是群組人數。`,'return components',true);
+    push(`所有連線都處理完畢，共剩 ${components} 個連通群組；每個根節點的 size 就代表該群組的節點數。`,'return components',true);
     return frames;
   }
 
@@ -463,7 +463,7 @@
     return svg;
   }
   function backtrackingHTML(frame) {
-    const actionNames = {visit: '進入狀態', choose: '選擇', skip: '不選', undo: '撤銷', solution: '保存答案', prune: '剪枝', return: '返回', done: '完成'};
+    const actionNames = {visit: '進入狀態', choose: '選擇', skip: '不選', undo: '撤銷', solution: '保存答案', prune: '剪枝', return: '回上一層', done: '完成'};
     return `<div class="backtrack-state"><div class="decision-label">${actionNames[frame.action]}</div><div class="decision-trail"><strong>決策路徑</strong><span>${frame.decisions.length ? frame.decisions.map(escape).join(' → ') : '根節點'}</span></div><div class="path-view"><strong>path</strong>${frame.path.length ? frame.path.map(n => `<span class="path-node">${n}</span>`).join('') : '<span class="path-empty">[]</span>'}</div><div class="candidate-view"><strong>下一個</strong>${Array.from({length: frame.n}, (_, i) => `<span class="candidate${i + 1 === frame.i ? ' current' : ''}${i + 1 < frame.i ? ' past' : ''}">${i + 1}</span>`).join('')}</div><div class="solutions-view"><strong>已保存答案</strong><p>${frame.solutions.length ? frame.solutions.map(s => '[' + s.join(', ') + ']').join('　') : '無'}</p></div></div>`;
   }
 

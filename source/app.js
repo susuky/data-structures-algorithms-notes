@@ -209,7 +209,7 @@
     if (!query) { $('search-status').textContent = ''; return; }
     const terms = query.split(/\s+/).filter(Boolean);
     const results = searchIndex.filter(s => terms.every(term => (s.title + ' ' + s.text + ' ' + s.keywords).toLocaleLowerCase().includes(term))).map(s => ({...s, score: terms.reduce((n, t) => n + (s.title.toLocaleLowerCase().includes(t) ? 10 : s.keywords.toLocaleLowerCase().includes(t) ? 6 : 1), 0)})).sort((a, b) => b.score - a.score);
-    $('search-status').textContent = results.length ? `${results.length} 筆結果${results.length > 40 ? '，顯示前 40 筆' : ''}` : '沒有找到相符內容。試試較短的關鍵字。';
+    $('search-status').textContent = results.length ? `${results.length} 筆結果${results.length > 40 ? '，顯示前 40 筆' : ''}` : '沒有找到相符內容，試試看較短的關鍵字。';
     for (const result of results.slice(0, 40)) {
       const li = document.createElement('li'), a = document.createElement('a'), small = document.createElement('small'), strong = document.createElement('strong'), p = document.createElement('p');
       a.className = 'search-result'; a.href = result.href || '#' + result.id;

@@ -1,6 +1,6 @@
 <article id="chapter-22" data-title="對手也會選，答案怎麼算"><h2>22 · 對手也會選，答案怎麼算</h2><p class="chapter-intro">對手不是隨機亂走，他也會挑對你最不利的那一步。這章先把對手的回應放進狀態轉移；遇到看似要窮舉到天荒地老的謎題，就去找一個每步操作都不會破壞的數量關係。</p><section class="lesson-unit" data-lesson="c22-game-theory"><h3 id="c22-game-theory" data-syllabus="Game Theory subtraction game">留下四的倍數，對手就接到難題</h3><p class="lesson-question">桌上有 7 顆石子，兩人輪流拿 1 到 3 顆，拿到最後一顆的人贏。你該拿幾顆？拿 3 顆，把 4 顆留給對手；他拿 1、2、3 顆，你分別拿 3、2、1 顆收尾。</p>
 <div class="topic-lab" data-model="stone-game"></div>
-<p>用 <code>win[s]</code> 表示「輪到自己、剩 s 顆時，能否在對手每一步也選得最好的情況下獲勝」。0 顆時沒有合法動作，所以 win[0]=False。只要存在一個合法拿法，把對手送進敗態，當前就是勝態；所有合法拿法都送到勝態，當前就是敗態。</p>
+<p>用 <code>win[s]</code> 表示「輪到自己、剩 s 顆時，能否在對手每一步也選得最好的情況下獲勝」。0 顆時沒有合法動作，所以 win[0]=False。只要存在一種合法拿法能把對手送進敗態，目前局面就是勝態；若所有合法拿法都只會把對手送進勝態，目前局面就是敗態。</p>
 <pre><code class="language-python">def winning_moves(stones, max_take):
     if stones &lt; 0 or max_take &lt; 1:
         raise ValueError(&quot;石子數須非負，每回合至少可取一顆&quot;)

@@ -141,7 +141,7 @@
   },
   {
     "name": "Union-Find",
-    "label": "聯集查找",
+    "label": "聯集查詢",
     "group": "樹與圖",
     "lesson": "c13-union-find",
     "model": "union-find"

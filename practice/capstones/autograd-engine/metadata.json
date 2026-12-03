@@ -34,81 +34,81 @@
     {
       "id": "shared-node",
       "title": "同一個節點走兩條路",
-      "prompt": "q=x²，z=q+qx，x=3。逐條路徑計算 dz/dx。",
-      "hint": "q 收到 1+x；x 還有 qx 的直接路徑。",
-      "answer": "q 的 upstream=4，經 q→x 得24，加上直接路徑9，總梯度33。"
+      "prompt": "q=x²，z=q+qx，x=3。請逐條路徑算出 dz/dx。",
+      "hint": "q 會收到 1+x；x 另外還有一條來自 qx 的直接路徑。",
+      "answer": "q 的 upstream 梯度是 4，經由 q→x 傳回 24，加上直接路徑的 9，總梯度為 33。"
     },
     {
       "id": "broadcast-vjp",
       "title": "Broadcast 應加總哪個軸",
-      "prompt": "a=(2,1,3)、b=(1,4,1)，upstream 全1。a、b 的梯度每格多少？",
-      "hint": "每個原始元素在輸出被使用幾次？",
-      "answer": "a 每格4，b 每格6；scalar bias 的梯度則是24。"
+      "prompt": "a=(2,1,3)、b=(1,4,1)，upstream 全為 1。a、b 的梯度每格各是多少？",
+      "hint": "算算看每個原始元素在輸出裡被共用了幾次。",
+      "answer": "a 每格是 4，b 每格是 6；如果是純量 bias，梯度則是全部 24 格的總和。"
     },
     {
       "id": "batch-matmul",
       "title": "批次矩陣的轉置",
-      "prompt": "A=(2,1,2,3)、B=(1,4,3,2)，輸出與 dA/dB 的形狀如何？",
-      "hint": "只交換最後兩維，再把被 broadcast 的 batch 軸加總。",
-      "answer": "Y=(2,4,2,2)，dA、dB 最後回到各自輸入形狀。"
+      "prompt": "A=(2,1,2,3)、B=(1,4,3,2)，輸出與 dA、dB 的形狀分別是什麼？",
+      "hint": "只交換最後兩維，再把被 broadcast 的 batch 軸加總起來。",
+      "answer": "輸出 Y=(2,4,2,2)，dA 和 dB 經過歸約後最後都會回到各自的輸入形狀。"
     },
     {
       "id": "vjp-vector",
       "title": "非純量輸出",
       "prompt": "y=x²，x=[2,3]，backward seed=[4,5]。dx 是多少？",
-      "hint": "它對應 4y₀+5y₁。",
-      "answer": "[16,30]，不能忽略 seed 而固定傳全1。"
+      "hint": "這其實就是在對 4y₀+5y₁ 求梯度。",
+      "answer": "[16,30]；絕不能忽略 seed 而固定傳全 1。"
     },
     {
       "id": "stable-loss",
       "title": "Logits 加上一千",
-      "prompt": "所有 logits 加1000，cross entropy 和梯度應如何變化？",
-      "hint": "softmax 對同一列共同位移不變。",
-      "answer": "兩者保持相同；用 max-shift logsumexp 避免 exp 溢位。"
+      "prompt": "把所有 logits 同時加上 1000，cross entropy 和梯度會怎麼變？",
+      "hint": "softmax 對同一列共同平移不會改變結果。",
+      "answer": "兩者都維持不變；實作上要用 max-shift logsumexp 來避免 exp 溢位。"
     },
     {
       "id": "accumulation",
       "title": "連續 backward",
-      "prompt": "同一圖 backward 兩次後 leaf gradient 為何加倍，中間值卻不能沿用舊總和？",
-      "hint": "每次 backward 從本次 seed vector 重新展開。",
-      "answer": "本次中間梯度重新計算，leaf 接收本次增量；否則舊 upstream 會被重複傳播。"
+      "prompt": "對同一張圖連續 backward 兩次後，為什麼 leaf gradient 會加倍，但中間值不能沿用舊總和？",
+      "hint": "每次 backward 都要從當下的 seed vector 重新展開。",
+      "answer": "每次 backward 會重算中間梯度，leaf 只接收當次增量；若沿用舊總和，之前的 upstream 就會被重複傳播。"
     },
     {
       "id": "finite-diff",
       "title": "誤差剛好差 batch_size",
-      "prompt": "finite difference 與你的梯度方向一致，但相差12倍。先查哪裡？",
-      "hint": "這次 batch size=12。",
-      "answer": "檢查 mean loss 是否除以12，以及 reduction 軸的元素數。"
+      "prompt": "有限差分與你的梯度方向一致，但數值剛好差了 12 倍，應該先查哪裡？",
+      "hint": "這次的 batch size 是 12。",
+      "answer": "檢查 mean loss 有沒有除以 12，以及 reduction 軸的元素個數是否除錯。"
     },
     {
       "id": "checkpoint-tradeoff",
       "title": "重算換記憶體",
-      "prompt": "深層圖保留每層activation太大，checkpointing改變什麼？",
-      "hint": "考慮保存節點與重算FLOPs。",
-      "answer": "保存較少邊界activation，backward重算區段forward；比較記憶體節省和計算時間增加。"
+      "prompt": "深層計算圖把每層 activation 全留著太佔空間，checkpointing 改變了什麼？",
+      "hint": "比較保存節點數量與重算增加的 FLOPs。",
+      "answer": "只保留少數邊界的 activation，到了 backward 再重算區段的 forward；藉此用額外計算時間換取大幅度記憶體節省。"
     }
   ],
   "checkpoints": [
     {
       "id": "graph",
-      "title": "寫出共享 DAG 的反向遍歷",
-      "deliverable": "learner.py 與共享節點手算",
+      "title": "寫出共享 DAG 的反向走訪",
+      "deliverable": "learner.py 與共享節點手算推導",
       "criteria": [
-        "共享邊累積正確",
-        "1500層圖可執行",
-        "非純量 seed vector 正確"
+        "共享邊累加正確",
+        "1,500 層深圖可正常執行",
+        "非純量 seed vector 處理正確"
       ],
       "reviewChallenges": [
         {
-          "prompt": "同一個 Tensor 同時走過三條路徑，其中一條再次重用中間節點。",
+          "prompt": "同一個 Tensor 同時走過三條路徑，其中一條還會再次重用中間節點。",
           "questions": [
-            "畫出反向順序，指出每次梯度累加的位置，再用小數值驗證。"
+            "畫出反向走訪順序，指出每次梯度累加的位置，再帶入小數值驗證。"
           ]
         },
         {
-          "prompt": "連續呼叫 backward 兩次；第二次前只清掉部分 leaf 的梯度。",
+          "prompt": "連續呼叫 backward 兩次；第二次之前只清掉部分 leaf 的梯度。",
           "questions": [
-            "你承諾覆寫還是累加？讓程式輸出與這份契約一致。"
+            "你的介面承諾覆寫還是累加？確認程式輸出與這份契約一致。"
           ]
         }
       ]
@@ -116,23 +116,23 @@
     {
       "id": "gradients",
       "title": "讓所有形狀通過梯度對照",
-      "deliverable": "gradients.json 和最小反例",
+      "deliverable": "gradients.json 與最小反例",
       "criteria": [
-        "8組驗收全部通過",
-        "至少兩個未見seed",
-        "解釋broadcast與batched matmul VJP"
+        "8 組驗收全部通過",
+        "至少通過兩個未見過的 seed",
+        "能解釋 broadcast 與 batched matmul 的 VJP"
       ],
       "reviewChallenges": [
         {
-          "prompt": "把原本兩維輸入換成 (2,1,3)，與 (1,4,1) 相加後取總和。",
+          "prompt": "把原本的兩維輸入換成 (2,1,3)，與 (1,4,1) 相加後取總和。",
           "questions": [
-            "各輸入梯度的形狀與值應如何還原？"
+            "各輸入梯度的形狀與數值應該如何還原？"
           ]
         },
         {
-          "prompt": "讓 softmax 輸入同時含 1000 與 -1000，再對重複索引做 gather。",
+          "prompt": "讓 softmax 輸入同時包含 1000 與 -1000，接著對重複索引做 gather。",
           "questions": [
-            "各步如何避免溢位，重複索引的梯度如何合併？"
+            "每一步如何避免溢位，重複索引的梯度又要怎麼合併？"
           ]
         }
       ]
@@ -140,23 +140,23 @@
     {
       "id": "training",
       "title": "用自己的引擎訓練模型",
-      "deliverable": "training.json、loss曲線與設定",
+      "deliverable": "training.json、loss 曲線與訓練設定",
       "criteria": [
-        "held-out loss下降",
-        "兩個seed accuracy達0.80",
-        "參數更新全部使用自己的grad"
+        "held-out loss 確實下降",
+        "兩個 seed 的 accuracy 皆達 0.80",
+        "參數更新全部使用自己的 grad"
       ],
       "reviewChallenges": [
         {
-          "prompt": "同一個初始模型，改用每次一半 batch、累積兩次再更新。",
+          "prompt": "同一個初始模型，改成每次送一半 batch、梯度累積兩次後才更新參數。",
           "questions": [
-            "比較一次更新後的參數，說明 reduction 與正則化應放在哪裡。"
+            "比較單次更新後的參數差異，並說明 reduction 與正則化應該放在哪裡。"
           ]
         },
         {
-          "prompt": "訓練中插入空 batch，再恢復正常資料。",
+          "prompt": "訓練進行中突然插入一個空 batch，之後再恢復正常資料。",
           "questions": [
-            "應拒絕、略過還是產生梯度？請以明確契約及測試回答。"
+            "系統應該拒絕、略過還是產生梯度？請用明確契約與測試來回答。"
           ]
         }
       ]
@@ -164,25 +164,25 @@
     {
       "id": "extension-review",
       "title": "加入新運算並接受反例",
-      "deliverable": "新運算推導、數值測試與review回覆",
+      "deliverable": "新運算推導、數值測試與審查回覆",
       "criteria": [
-        "finite difference與framework對照",
-        "含重複索引或非連續shape",
-        "提出checkpoint成本取捨"
+        "完成有限差分與 PyTorch 對照",
+        "涵蓋重複索引或非連續 shape 案例",
+        "提出 checkpoint 記憶體與計算成本取捨"
       ],
       "reviewChallenges": [
         {
-          "prompt": "評審選一個未教過的可微運算；先給有限差分反例，再請你實作。",
+          "prompt": "評審挑一個沒教過的可微運算，先給出有限差分反例，再請你現場實作。",
           "questions": [
-            "如何處理邊界、共享節點，以及不連續點附近的對照？"
+            "如何處理邊界條件、共享節點，以及不連續點附近的對照？"
           ]
         },
         {
-          "prompt": "讓另一人只依你的操作說明加入一個運算。",
+          "prompt": "讓另一位工程師只照你的操作說明加入一個新運算。",
           "questions": [
-            "哪段說明造成誤解？讓對方先提出修正，再重跑驗收。"
+            "哪一段說明造成了誤解？請對方先提出修改建議，再重跑驗收。"
           ],
-          "application": "觀察接手者是否能自行定位梯度錯誤，保留其操作與需要幫忙的位置。"
+          "application": "觀察接手的人能不能自己追出梯度錯誤，記下他的操作步驟以及卡住的地方。"
         }
       ]
     }

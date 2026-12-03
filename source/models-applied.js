@@ -52,9 +52,9 @@
         const [kind,key]=op;
         if(kind==='get') {
           const node=nodes.get(key);
-          if(!node){outputs.push(null);frames.push(snap('get('+key+') 未命中','鍵不在字典，使用順序保持原樣。'));continue;}
+          if(!node){outputs.push(null);frames.push(snap('get('+key+') 未命中','鍵不在快取字典裡，使用順序維持不變。'));continue;}
           outputs.push(node.value);detach(node);append(node);
-          frames.push(snap('get('+key+') → '+node.value,'把 '+key+' 剪下後接到最新端。'));
+          frames.push(snap('get('+key+') → '+node.value,'把 '+key+' 從原位剪下，接到最近使用的尾端。'));
         } else {
           let node=nodes.get(key);
           if(node){detach(node);node.value=Number(op[2]);}
@@ -62,7 +62,7 @@
           append(node);
           let evicted='';
           if(nodes.size>capacity){const victim=head.next;evicted=victim.key;detach(victim);nodes.delete(evicted);}
-          frames.push(snap('put('+key+', '+op[2]+')',evicted?'容量超出，淘汰最舊的 '+evicted+'。':'寫入後，把 '+key+' 放在最新端。'));
+          frames.push(snap('put('+key+', '+op[2]+')',evicted?'容量已滿，先淘汰最久沒用到的 '+evicted+'。':'寫入後把 '+key+' 移到最近使用的尾端。'));
         }
       }
       frames.at(-1).result={order:order(),values:Object.fromEntries([...nodes].map(([k,n])=>[k,n.value])),outputs};
@@ -84,10 +84,10 @@
       function walk(){const seen=[],used=new Set();let id=links.head.next;while(id!=='tail'&&id!==null&&!used.has(id)){seen.push(id);used.add(id);id=links[id].next;}return seen;}
       const snap=(title,message)=>frame(title,message,[row('沿 next 走',walk())],{'node':move,'anchor':after},{table:{columns:['節點','prev','next'],rows:all.map(id=>[id,links[id].prev??'None',links[id].next??'None'])}});
       const frames=[snap('原始連結','每個相鄰節點的 next 與 prev 互相對應。')];
-      if(move===after||links[after].next===move){frames.push(snap('順序已符合','原串列就是所需順序。'));frames.at(-1).result={order:walk(),links:clone(links)};return frames;}
+      if(move===after||links[after].next===move){frames.push(snap('順序已符合','它已經接在指定位置後面了，原本串列就是目標順序。'));frames.at(-1).result={order:walk(),links:clone(links)};return frames;}
       const before=links[move].prev,following=links[move].next;
       links[before].next=following;links[following].prev=before;
-      frames.push(snap('剪下 '+move,before+' 與 '+following+' 接回；'+move+' 暫時離開主串列。'));
+      frames.push(snap('剪下 '+move,'把 '+before+' 跟 '+following+' 直接相連，讓 '+move+' 暫時移出主串列。'));
       const targetNext=links[after].next;
       links[after].next=move;links[move].prev=after;links[move].next=targetNext;links[targetNext].prev=move;
       frames.push(snap('接到 '+after+' 後面',after+' ⇄ '+move+' ⇄ '+targetNext+' 的雙向連結已接好。'));
@@ -108,11 +108,11 @@
       const snap=(title,message)=>frame(title,message,groups.map((items,i)=>row('列 '+i,items.map((v,j)=>marked(v,i===r&&j===c?'active':i<r||(i===r&&j<c)?'done':'muted')))),{'外層列':r,'列內位置':c,'回傳值':output.join(', ')||'—'});
       const frames=[snap('尚未取值','初始化只保存迭代位置。')];
       for(let call=1;call<=requests;call++){
-        while(!exhausted&&r<groups.length&&c>=groups[r].length){r++;c=0;frames.push(snap('換下一列','目前列已耗盡，向外層取得下一列。'));}
+        while(!exhausted&&r<groups.length&&c>=groups[r].length){r++;c=0;frames.push(snap('換下一列','這一列已經讀完了，切到外層的下一列。'));}
         if(r>=groups.length) exhausted=true;
-        if(exhausted){frames.push(snap('next '+call+'：StopIteration','外層也已耗盡，之後的 next 持續回報結束。'));continue;}
+        if(exhausted){frames.push(snap('next '+call+'：StopIteration','所有列都走完了，接下來每次呼叫 next 都會持續回報結束。'));continue;}
         const value=groups[r][c++];output.push(value);
-        frames.push(snap('next '+call+' → '+value,'只取出這一格，後面的元素留待下一次呼叫。'));
+        frames.push(snap('next '+call+' → '+value,'這次只吐出這一格的值，後面的元素留到下次呼叫再讀。'));
       }
       frames.at(-1).result={output,exhausted,row:r,column:c};return frames;
     }
@@ -140,7 +140,7 @@
         if(high.length>low.length)heapPush(low,-heapPop(high));
         const median=low.length>high.length?-low[0]:(-low[0]+high[0])/2;
         medians.push(median);
-        frames.push(snap('加入 '+value,'調整後，左半與右半等大或多一筆；中間值留在堆頂。',median));
+        frames.push(snap('加入 '+value,'調整兩邊大小後，左半跟右半等大或只多一筆；中位數一定留在堆積頂端。',median));
       }
       frames.at(-1).result={medians,low:low.map(v=>-v),high:[...high]};return frames;
     }
@@ -154,12 +154,12 @@
       const stones=integer(input.stones,0,24,'石子數'),maxTake=integer(input.maxTake,1,6,'上限'),win=Array(stones+1).fill(null),choice=Array(stones+1).fill(null);
       win[0]=false;
       const snap=(s,title,message)=>frame(title,message,[row('剩餘顆數',win.map((v,i)=>marked(i+':'+(v===null?'?':v?'勝':'敗'),i===s?'active':v===null?'muted':'done')))],{'正在求解':s,'可取上限':maxTake,'第一個好選擇':choice[s]??'—'});
-      const frames=[snap(0,'0 顆是敗態','輪到自己時已經沒有石子，沒有合法動作。')];
+      const frames=[snap(0,'0 顆是敗態','輪到你時已經沒有石子可拿，沒有合法動作。')];
       for(let s=1;s<=stones;s++){
         win[s]=false;
         for(let take=1;take<=Math.min(maxTake,s);take++)if(!win[s-take]){win[s]=true;choice[s]=take;break;}
         const next=Array.from({length:Math.min(maxTake,s)},(_,i)=>s-i-1);
-        frames.push(snap(s,s+' 顆：'+(win[s]?'勝':'敗'),win[s]?'取 '+choice[s]+' 顆，把 '+(s-choice[s])+' 顆這個敗態交給對手。':'所有下一步 '+next.join('、')+' 都是對手的勝態。'));
+        frames.push(snap(s,s+' 顆：'+(win[s]?'勝':'敗'),win[s]?'拿走 '+choice[s]+' 顆，剛好把 '+(s-choice[s])+' 顆這個敗態丟給對手。':'不管拿幾顆，剩下的 '+next.join('、')+' 都會讓對手拿到勝態。'));
       }
       frames.at(-1).result={win,choice};return frames;
     }
@@ -196,7 +196,7 @@
           if(maximize)alpha=Math.max(alpha,best);else beta=Math.min(beta,best);
           values[id]=best;
           snap(id,(maximize?'MAX':'MIN')+' 暫定 '+best,'從已讀的子分支取'+(maximize?'最大':'最小')+'值。',alpha,beta);
-          if(pruning&&alpha>=beta&&child===id*2){markSubtree(id*2+1);snap(id,'略過另一個分支','alpha ≥ beta，祖先已有足以排除此分支的選擇。',alpha,beta);break;}
+          if(pruning&&alpha>=beta&&child===id*2){markSubtree(id*2+1);snap(id,'略過另一個分支','alpha ≥ beta，上層已經有更好的保底選擇，這條分支不用再往下看。',alpha,beta);break;}
         }
         return best;
       }
@@ -216,10 +216,10 @@
       if(bits.some(v=>v!==0&&v!==1))fail('燈號只接受 0 與 1。');
       const on=bits.map((v,i)=>v?i:-1).filter(i=>i>=0),moves=[];
       const snap=(title,message,active=[])=>frame(title,message,[row('燈號',bits.map((v,i)=>marked(v,active.includes(i)?'active':v?'done':'muted')))],{'亮燈數':bits.reduce((a,b)=>a+b,0),'奇偶':bits.reduce((a,b)=>a^b,0)===0?'偶數':'奇數','已操作':moves.length});
-      const frames=[snap('先算奇偶性','翻轉兩個不同位置，亮燈數只會增加 2、減少 2，或保持不變。')];
-      if(on.length%2){frames.push(snap('奇數狀態無法到達全暗','每次操作都保持奇數，全暗則是偶數。'));frames.at(-1).result={possible:false,moves:null,final:bits};return frames;}
+      const frames=[snap('先算奇偶性','一次翻轉兩個不同位置，亮燈數只會 +2、−2 或不變，奇偶性永遠不會改變。')];
+      if(on.length%2){frames.push(snap('奇數狀態無法到達全暗','原本有奇數盞燈亮著，不管怎麼操作都還是奇數，永遠沒辦法變成 0 盞（偶數）。'));frames.at(-1).result={possible:false,moves:null,final:bits};return frames;}
       for(let i=0;i<on.length;i+=2){const a=on[i],b=on[i+1];bits[a]^=1;bits[b]^=1;moves.push([a,b]);frames.push(snap('翻轉 '+a+' 與 '+b,'把兩盞亮燈配成一組，一步同時關掉。',[a,b]));}
-      frames.push(snap('全暗，共 '+moves.length+' 步','每一步最多關掉兩盞亮燈，這個配對方式達到最少步數。'));
+      frames.push(snap('全暗，共 '+moves.length+' 步','每步最多只能關掉兩盞燈，這樣兩兩配對已經是最少步數了。'));
       frames.at(-1).result={possible:true,moves,final:bits};return frames;
     }
   };
@@ -239,9 +239,9 @@
       }
       const sorted=[...totals].sort((a,b)=>b[1]-a[1]||(a[0]<b[0]?-1:a[0]>b[0]?1:0));let last=null,rank=0;
       const ranked=sorted.map(([customer,total])=>{if(last===null||total!==last){rank++;last=total;}return [customer,total,rank];});
-      frames.push(frame('DENSE_RANK：同額同名次','下一種總額的名次加一，並列名次不留空號。',[],{'客戶數':totals.size},{table:{columns:['customer','total','place'],rows:ranked}}));
+      frames.push(frame('DENSE_RANK：同額同名次','下一個不同總額的名次只加一，名次之間不會跳號留空。',[],{'客戶數':totals.size},{table:{columns:['customer','total','place'],rows:ranked}}));
       const result=ranked.filter(r=>r[2]<=top);
-      frames.push(frame('WHERE place ≤ '+top,'保留名次條件符合的客戶，再依名次與客戶代號輸出。',[],{'輸出列數':result.length},{table:{columns:['customer','total','place'],rows:result},result}));
+      frames.push(frame('WHERE place ≤ '+top,'只保留名次在前 '+top+' 名內的客戶，再照名次跟客戶代號輸出。',[],{'輸出列數':result.length},{table:{columns:['customer','total','place'],rows:result},result}));
       return frames;
     }
   };
@@ -274,18 +274,18 @@
       if([...schedule].sort().join('')!=='AABB')fail('排程須恰好包含兩個 A 與兩個 B，例如 ABAB。');
       const locked=integer(input.locked,0,1,'加鎖'),phase={A:0,B:0},local={},pending=[...schedule];
       let value=0,owner=null;
-      const snap=(title,message)=>frame(title,message,[row('尚未執行的排程',pending)],{'共享 value':value,'持鎖者':owner??'無'},{table:{columns:['工作者','暫存讀值','下一步'],rows:['A','B'].map(id=>[id,local[id]??'—',['讀取','寫回','完成'][phase[id]]])}});
+      const snap=(title,message)=>frame(title,message,[row('尚未執行的排程',pending)],{'共享 value':value,'持鎖者':owner??'無'},{table:{columns:['工作者','本機暫存讀值','下一步'],rows:['A','B'].map(id=>[id,local[id]??'—',['讀取','寫回','完成'][phase[id]]])}});
       const frames=[snap('共享值從 0 開始','每位工作者依序執行一次讀取與一次寫回。')];
       while(pending.length){
         const worker=pending.shift();
-        if(locked&&owner!==null&&owner!==worker){pending.push(worker);frames.push(snap(worker+' 等待鎖',owner+' 完成讀取與寫回後，'+worker+' 再重試。'));continue;}
+        if(locked&&owner!==null&&owner!==worker){pending.push(worker);frames.push(snap(worker+' 等待鎖','鎖正被 '+owner+' 拿著，'+worker+' 先讓出排程，等它寫回後再重試。'));continue;}
         if(phase[worker]===0){
           if(locked)owner=worker;
           local[worker]=value;phase[worker]++;
-          frames.push(snap(worker+' 讀到 '+value,'暫存值留在 '+worker+' 的本地狀態，尚未改變共享值。'));
+          frames.push(snap(worker+' 讀到 '+value,'讀到的值先存在 '+worker+' 自己的區域變數裡，這時還沒改動共享的 value。'));
         }else{
           value=local[worker]+1;phase[worker]++;owner=null;
-          frames.push(snap(worker+' 寫回 '+value,'把先前讀到的 '+local[worker]+' 加一，寫回共享計數器。'));
+          frames.push(snap(worker+' 寫回 '+value,'把剛才暫存的 '+local[worker]+' 加一後，直接覆寫回共享計數器。'));
         }
       }
       frames.at(-1).result={value,local,locked:Boolean(locked)};return frames;
@@ -301,7 +301,7 @@
       let low=1,high=n,queries=0;const history=[],budget=Math.floor(Math.log2(n))+1;
       const candidates=()=>high-low<16?Array.from({length:Math.max(0,high-low+1)},(_,i)=>low+i):[low,'…',high];
       const snap=(title,message,guess='—',reply='—')=>frame(title,message,[row('仍可能的答案',candidates())],{'猜測':guess,'oracle 回覆':reply,'已提問':queries,'最壞上限':budget},{table:{columns:['猜測','回覆'],rows:history}});
-      const frames=[snap('答案在 [1, '+n+']','只透過 oracle 的大小回覆縮小候選。')];
+      const frames=[snap('答案在 [1, '+n+']','只靠 oracle 告訴你的大小方向來縮小候選。')];
       while(low<=high){
         const mid=Math.floor((low+high)/2),answer=Math.sign(secret-mid);queries++;history.push([mid,answer]);
         if(answer===0){frames.push(snap('找到 '+mid,'oracle 回覆 0，搜尋結束。',mid,0));frames.at(-1).result={answer:mid,queries,budget};return frames;}
@@ -320,12 +320,12 @@
       const values=numbers(input.values,8),target=integer(input.target,-300,300,'目標總和'),answers=[],frames=[];
       let examined=0;
       const snap=(title,message,active=[],sum='—')=>frame(title,message,[row('原陣列',values.map((v,i)=>marked(i+':'+v,active.includes(i)?'active':'muted')))],{'目標':target,'目前總和':sum,'已檢查':examined,'已找到':answers.length},{table:{columns:['i','j','k'],rows:answers}});
-      frames.push(snap('固定 i < j < k','每個三索引集合都以唯一的遞增順序出現。'));
+      frames.push(snap('固定 i < j < k','每個三索引集合都只會以唯一的遞增順序出現一次。'));
       for(let i=0;i<values.length;i++)for(let j=i+1;j<values.length;j++)for(let k=j+1;k<values.length;k++){
         const sum=values[i]+values[j]+values[k];examined++;if(sum===target)answers.push([i,j,k]);
-        frames.push(snap('檢查 ('+[i,j,k].join(', ')+')',sum===target?'總和符合，把這組索引加入答案。':'總和不符合，繼續下一組遞增索引。',[i,j,k],sum));
+        frames.push(snap('檢查 ('+[i,j,k].join(', ')+')',sum===target?'總和符合，把這組索引加入答案。':'這組總和不對，換下一組遞增索引繼續試。',[i,j,k],sum));
       }
-      frames.push(snap('完成，共 '+answers.length+' 組','所有合法三索引組合都已檢查。'));frames.at(-1).result={answers,examined};return frames;
+      frames.push(snap('完成，共 '+answers.length+' 組','所有合法三索引組合都已檢查完畢。'));frames.at(-1).result={answers,examined};return frames;
     }
   };
 
@@ -337,11 +337,11 @@
       const values=numbers(input.values,10),target=integer(input.target,-1000,1000,'目標'),middle=Math.floor(values.length/2),left=[0],right=[0],matches=[],frames=[];
       let count=0;
       const snap=(title,message)=>frame(title,message,[row('左半總和',left),row('右半總和',right)],{'目標':target,'累積答案':count},{table:{columns:['左和 a','需要 target−a','右側次數','累積'],rows:matches}});
-      frames.push(snap('兩邊先放空集合的 0','每個完整子集合唯一對應一個左半選法與一個右半選法。'));
+      frames.push(snap('兩邊先放空集合的 0','任何一個完整子集合，都能唯一拆成一組左半選法跟一組右半選法。'));
       for(const [name,part,sums] of [['左',values.slice(0,middle),left],['右',values.slice(middle),right]]){
         for(const value of part){
           const added=sums.map(sum=>sum+value);sums.push(...added);
-          frames.push(snap(name+'半加入 '+value,'原總和代表不選，新總和代表選這個位置；相同總和保留多份。'));
+          frames.push(snap(name+'半加入 '+value,'原本的總和代表不選，加上 '+value+' 代表選這個位置；重複的總和也要各自保留。'));
         }
       }
       const frequency=new Map();for(const sum of right)frequency.set(sum,(frequency.get(sum)||0)+1);
@@ -363,9 +363,9 @@
       jobs.sort((a,b)=>a.arrival-b.arrival||a.id-b.id);
       const result=[],frames=[];let now=0;
       const snap=(title,message,active=null)=>frame(title,message,[row('處理順序',jobs.map(j=>marked('工作 '+j.id+' @'+j.arrival,j.id===active?'active':result.some(r=>r[0]===j.id)?'done':'muted')))],{'目前時間':now},{table:{columns:['工作','開始','完成','等待'],rows:result}});
-      frames.push(snap('按到達時間排列','同時抵達的工作依原輸入順序處理。'));
+      frames.push(snap('按到達時間排列','同一時間到的工作，按照原本輸入的先後順序排隊處理。'));
       for(const job of jobs){
-        if(now<job.arrival){const from=now;now=job.arrival;frames.push(snap('空閒 '+from+' → '+now,'中間沒有工作會改變狀態，直接跳到下一次抵達。',job.id));}
+        if(now<job.arrival){const from=now;now=job.arrival;frames.push(snap('空閒 '+from+' → '+now,'這段空檔沒有其他工作進來，直接把模擬時間快轉到下一筆工作抵達的時刻。',job.id));}
         const start=now,finish=start+job.duration,wait=start-job.arrival;
         frames.push(snap('工作 '+job.id+' 開始','開始於 '+start+'，已等待 '+wait+'；預計 '+finish+' 完成。',job.id));
         now=finish;result.push([job.id,start,finish,wait]);

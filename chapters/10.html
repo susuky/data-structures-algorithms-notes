@@ -5,8 +5,8 @@
 <h3 id="c10-tree">每個位置選或不選</h3>
 <p class="lesson-question">要列出 [A,B,C] 的所有子集合，對每個位置各做一次「選／不選」。一條從根到葉的路徑就是一份答案，三個位置產生 2³=8 個子集合。</p>
 <section class="algorithm-lab" id="inline-backtracking" data-lab="backtracking"><div class="lab-heading"><h4 id="inline-backtracking-title">選擇與撤銷</h4></div><form class="lab-inputs js-only" novalidate><label for="inline-backtracking-n">候選 1…n（n=1–6）<input id="inline-backtracking-n" name="n" type="number" value="4" autocomplete="off" spellcheck="false" step="1"></label><label for="inline-backtracking-target">目標和（0–30）<input id="inline-backtracking-target" name="target" type="number" value="5" autocomplete="off" spellcheck="false" step="1"></label><button type="submit">套用輸入</button><p class="lab-error" role="status" hidden></p></form><div class="lab-controls js-only"><button type="button" data-action="prev" aria-label="選擇與撤銷上一步">上一步</button><button type="button" data-action="next" aria-label="選擇與撤銷下一步">下一步 →</button><button type="button" data-action="reset" aria-label="選擇與撤銷重設">重設</button><span class="lab-step" aria-live="off"></span></div><div class="lab-stage js-only"><div class="lab-visual"></div><dl class="lab-vars"></dl><p class="lab-explanation" role="status" aria-live="polite" aria-atomic="true"></p></div><div class="lab-principle"><strong>每一步維持的關係</strong><p>每層決定一個數；返回時 path 還原成進入該層的內容。</p><small>最壞 O(n·2ⁿ) 含答案複製，路徑空間 O(n)。</small></div><noscript><p>本單元的圖解、步驟與 Python 實作可直接閱讀。</p></noscript></section>
-<p>dfs(i) 處理第 i 個位置之後的選擇；path 保存此前已選內容。i 等於長度時，把 path 的複本加入答案。位置各自獨立，所以輸入值若重複，這個基本版本可能產生值相同的輸出。</p>
-<p>下方互動再加上目標總和，觀察選擇、撤銷與剪枝如何改變狀態。基本 subsets 全列舉包含 2ⁿ 個答案，複製輸出總成本 Θ(n·2ⁿ)，遞迴路徑空間 O(n)，答案空間另計。</p>
+<p>dfs(i) 負責決定第 i 個位置之後的所有選擇，而 path 則留著前面已經挑好的內容。當 i 走到陣列長度時，就把 path 複製一份放進答案裡。要注意這版是把每個位置當成獨立選項，所以如果輸入裡有重複的值，出來的結果可能會出現內容相同的子集合。</p>
+<p>互動實驗另外加上目標總和的限制，你可以一步步看選擇、撤銷與剪枝怎麼改變狀態。回到最基本的 subsets 全列舉，總共會產生 2ⁿ 個答案；因為每個答案都要複製一次，時間成本是 Θ(n·2ⁿ)，遞迴路徑本身的空間則是 O(n)（儲存全部答案的空間另計）。</p>
 <pre><code class="language-python">def subsets(items):
     """items 中的位置視為不同選項；若值相同，輸出可能值相同。"""
     answer, path = [], []
@@ -38,17 +38,17 @@
 <h3 id="c10-undo">子呼叫回來，現場要跟進去前一樣</h3>
 <p class="lesson-question">走某條分支時，path.append(value) 改變了共用清單。子呼叫完成後用 path.pop() 撤銷，下一條分支才會從相同的起點開始。</p>
 
-<p>例如先走 [A,B]，返回後 pop 掉 B，path 回到 [A]，接著才能探索 [A,C]。若少了撤銷，下一條路會帶著上一條路的選擇。</p>
-<p>保存答案使用 path.copy()。答案清單要保存當下內容，後續修改 path 時，那份答案仍維持原來的值。used、集合、棋盤位置等共用狀態也遵守同樣的進出對稱。</p>
+<p>例如先走完 [A,B]，回到上一層後要記得把 B pop 掉，讓 path 恢復成 [A]，接下來才能乾淨地去走 [A,C]。萬一漏了這步撤銷，下一條分支就會誤帶著上一條路的選擇繼續往下跑。</p>
+<p>要把答案存下來時，記得用 path.copy() 複製一份。這樣答案清單留住的是當下的快照，後面不管怎麼修改 path，已經存進去的答案都不會跟著變動。不只是 path，像 used 陣列、集合或棋盤狀態這類共用資料，也都要遵守「進去改了什麼，出來就還原什麼」的對稱原則。</p>
 <figure><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="同一份 path 的生命週期：呼叫返回後，必須回到進入前的狀態" viewBox="0 0 760 260"><title>同一份 path 的生命週期：呼叫返回後，必須回到進入前的狀態</title><rect x="0" y="0" width="760" height="260" rx="12" fill="#f8fafc"/><rect x="25" y="65" width="155" height="60" rx="8" fill="#dbeafe" stroke="#334155"/><text x="102.5" y="100.0" text-anchor="middle" font-size="16" fill="#0f172a">path=[A]</text><rect x="210" y="65" width="155" height="60" rx="8" fill="#fef3c7" stroke="#334155"/><text x="287.5" y="100.0" text-anchor="middle" font-size="16" fill="#0f172a">append(B)</text><rect x="395" y="65" width="155" height="60" rx="8" fill="#dcfce7" stroke="#334155"/><text x="472.5" y="100.0" text-anchor="middle" font-size="16" fill="#0f172a">探索 [A,B]</text><rect x="580" y="65" width="155" height="60" rx="8" fill="#fce7f3" stroke="#334155"/><text x="657.5" y="100.0" text-anchor="middle" font-size="16" fill="#0f172a">pop() → [A]</text><path d="M180,95 L210,95" stroke="#64748b" stroke-width="2" fill="none"/><path d="M365,95 L395,95" stroke="#64748b" stroke-width="2" fill="none"/><path d="M550,95 L580,95" stroke="#64748b" stroke-width="2" fill="none"/><text x="35" y="180" font-size="16" fill="#0f172a">儲存答案：answer.append(path.copy())</text><text x="35" y="215" font-size="16" fill="#0f172a">錯誤共享：answer.append(path) 會指向持續變動的同一個串列</text></svg><figcaption>子呼叫結束時，path 必須回到進入前的 [A]，下一個分支才從相同狀態開始；存答案時複製當下內容。</figcaption></figure>
 <div class="check-yourself"><p>answer.append(path) 保存的是什麼，之後 pop 會發生什麼？</p><details><summary>看推理</summary><p>保存同一個可變清單的參照。後續 pop 會改到所有指向它的項目；使用 path.copy() 才能保留該步答案。</p></details></div>
 </section>
 <section class="lesson-unit" data-lesson="c10-generation">
 <h3 id="c10-generation">組合往後選，排列選任何未使用位置</h3>
-<p class="lesson-question">組合只關心選到哪些項目，用 start 限制下一次只能選更右的位置，避免 [A,B] 與 [B,A] 重複出現。排列關心順序，每一層可選任何尚未使用的位置，使用 used 記住當前路徑用過誰。</p>
+<p class="lesson-question">組合只看挑到了哪些元素，所以用 start 限制下一層只能往更右邊挑選，這樣就不會同時出現 [A,B] 和 [B,A]。排列則在意順序，每一層都可以從還沒用過的位置裡挑，因此需要一個 used 陣列來記住目前路徑已經用過誰。</p>
 
-<p>值有重複時，先排序。unique_permutations 在同一層讓相等值按照固定先後取得資格：前一個相等值尚未使用時，略過後一個；前一個已在目前路徑中時，後一個可以接著選。</p>
-<p>n 個相異值最多有 n! 個排列，輸出複製需 O(n·n!)。去重規則縮減實際分支數，path 與 used 仍只需 O(n) 額外空間。</p>
+<p>當輸入有重複值時，先排序再來處理去重。unique_permutations 的做法是在同一層強制相同值照索引先後取得資格：如果前一個相同的值還沒被使用，就先跳過後一個；只有當它已經在目前路徑裡時，才允許接著選下一個。</p>
+<p>n 個相異元素最多有 n! 種排列，把每份答案複製輸出總共需要 O(n·n!) 的時間。加上去重規則能大幅砍掉重複的分支，而 path 與 used 佔用的額外空間依然只有 O(n)。</p>
 <pre><code class="language-python">def unique_permutations(items):
     values = sorted(items)
     used = [False] * len(values)
@@ -85,10 +85,10 @@
 </section>
 <section class="lesson-unit" data-lesson="c10-pruning">
 <h3 id="c10-pruning">剩下的數字，還湊得出目標嗎</h3>
-<p class="lesson-question">從正整數清單恰選 k 個位置，每個最多一次，總和要等於 target。狀態是 start、還需幾個 need、還差多少 remain；排序後，下一層從 j+1 開始。</p>
+<p class="lesson-question">這題要從正整數清單裡剛好挑出 k 個位置（每個最多選一次），讓總和等於 target。我們用 start（起點索引）、need（還缺幾個）和 remain（還差多少總和）三個值來描述目前狀態；把清單排好序之後，每選完一個位置 j，下一層就從 j + 1 繼續往下找。</p>
 
-<p>剩餘項目少於 need 就停止。再算可選的最小 need 個總和與最大 need 個總和，若 remain 落在兩者之外，整條分支都無解。這是用上下界剪枝。</p>
-<p>choose_k_sum 用前綴和快速計算這些界，並在同一層略過相同值的重複分支。k=0、target=0 產生空組合；正值假設讓超過 remain 後可停止繼續選更大的值。</p>
+<p>一旦發現剩下的元素個數已經少於 need，就能直接停下來。除此之外，我們還能算出接下來可選的「最小 need 個數字總和」與「最大 need 個數字總和」：只要 remain 落在這個上下界之外，就表示這條路無論怎麼湊都走不到目標，可以直接整條剪掉。</p>
+<p>choose_k_sum 透過前綴和來 O(1) 算出這個上下界，同時在同一層跳過相同值以避免重複組合。當 k = 0 且 target = 0 時會得到一個空組合；也因為所有數都是正整數，只要目前挑到的數字已經大於 remain，後面的只會更大，直接 break 就行。</p>
 <pre><code class="language-python">def choose_k_sum(numbers, k, target):
     """恰選 k 個位置、每個至多一次；回傳不重複的值組合。"""
     if k < 0 or any(x <= 0 for x in numbers):
@@ -126,21 +126,21 @@
 <table><thead><tr><th scope="col">狀態</th><th scope="col">推理</th><th scope="col">動作</th></tr></thead><tbody>
 <tr><td>(0,3,8)，path=[]</td><td>最小 1+2+2=5，最大 2+4+5=11</td><td>尚有可能</td></tr>
 <tr><td>(1,2,7)，path=[1]</td><td>先選第一個 2</td><td>剩下 1 件要湊 5</td></tr>
-<tr><td>path=[1,2,2] 或 [1,2,4]</td><td>件數用完，但剩餘重量不是 0</td><td>不記錄；撤銷</td></tr>
-<tr><td>path=[1,2,5]</td><td>need=0 且 remain=0</td><td>記錄第一個答案</td></tr>
+<tr><td>path=[1,2,2] 或 [1,2,4]</td><td>件數用完，但剩餘重量不是 0</td><td>略過並撤銷</td></tr>
+<tr><td>path=[1,2,5]</td><td>need=0 且 remain=0</td><td>存下第一個答案</td></tr>
 <tr><td>path=[1]，同層的第二個 2</td><td>會重做相同值組合</td><td>跳過</td></tr>
 <tr><td>path=[1,4]，剩 1 件湊 3</td><td>剩餘最小候選是 5</td><td>下界剪枝</td></tr>
-<tr><td>path=[2,2,4]</td><td>三件總重 8</td><td>記錄第二個答案</td></tr>
+<tr><td>path=[2,2,4]</td><td>三件總重 8</td><td>存下第二個答案</td></tr>
 </tbody></table>
 <div class="check-yourself"><p>剩餘值 [2,4,7]，還需選兩個，remain=5，可以立即停止嗎？</p><details><summary>看推理</summary><p>可以。最小兩個的總和已是 2+4=6，大於 5，後續任何兩個都不會更小。</p></details></div>
 <p class="unit-sources">原始文件與題目：<a href="https://leetcode.com/problems/combination-sum-ii/" target="_blank" rel="noopener">LeetCode 40．Combination Sum II</a></p>
 </section>
 <section class="lesson-unit" data-lesson="c10-constraints">
 <h3 id="c10-constraints">皇后放進一列，三組限制一起更新</h3>
-<p class="lesson-question">n 皇后每一列放一個。row 由遞迴深度決定，只需選 col；已用欄位、下降對角線 row−col、上升對角線 row+col 各用一個集合。</p>
+<p class="lesson-question">n 皇后問題每一列剛好只能放一個皇后。因為目前處理到第幾列（row）直接由遞迴深度決定，每層只需要決定要放哪一欄（col）就好；至於同欄與兩條對角線的衝突檢查，分別用「已用欄位」、「下降對角線 row − col」和「上升對角線 row + col」三個集合來擋。</p>
 
-<p>若 col、row−col、row+col 都未被占用，就把這三項加入集合、把 col 加進 path，再處理下一列。返回後把三項全部移除。</p>
-<p>輸出的一串欄編號，第 r 項就是第 r 列皇后的位置。到 row=n 時保存答案；n=0 產生一個空擺法。逐列放置讓同列衝突從狀態設計中直接消失。</p>
+<p>只要 col、row − col 和 row + col 都還沒被佔用，就把這三個標記放進集合裡，同時把 col 推進 path，接著遞迴處理下一列；等到遞迴回來，再把剛剛加入的三項標記跟 col 一起清掉。</p>
+<p>最後輸出的是一串欄編號，第 r 個數字就代表第 r 列皇后的位置。當 row 走到 n 時把結果存進答案（n = 0 會得到一個空擺法）。把「逐列放置」寫進遞迴結構裡，同列衝突的問題就從狀態設計階段直接消除了。</p>
 <pre><code class="language-python">def queens_columns(n):
     """每個解是一串欄編號，第 r 個值表示第 r 列皇后的欄。"""
     if n < 0:
@@ -176,7 +176,7 @@
 <h3 id="c10-cache">兩條路會不會遇到同一個後續問題</h3>
 <p class="lesson-question">回溯描述如何探索選擇，DFS 描述走訪順序，記憶化則保存某個狀態的答案。若不同路徑到達同一組完整狀態，且後續解相同，就能重用結果。</p>
 
-<p>例如最少硬幣只問剩餘總額 remain，面額固定時，走到同一 remain 的後續最少枚數相同。列出全部排列時，剩餘可用項目與已選路徑都影響要輸出的內容，狀態要依需求定義。</p>
+<p>舉例來說，找最少硬幣數只需要關心剩下的金額 remain，只要面額固定，走到同一個 remain 後面所需的最少枚數就完全一樣；但如果要列出所有排列，剩下哪些元素可用、前面選了什麼順序都會影響輸出，狀態該放進哪些東西得看問題需求來定。</p>
 <p>判斷是否可快取，就問相同鍵是否保證相同後續答案。漏掉已用位置、剩餘資源等條件，會把不同問題誤合併；加入無關歷史則會失去重用機會。</p>
 <div class="check-yourself"><p>找單字路徑只用 (row,col,i) 快取，還可能少什麼？</p><details><summary>看推理</summary><p>目前路徑已使用哪些格子。兩條路到相同位置與字元進度，剩餘可走格子仍可能不同。</p></details></div>
 </section>
@@ -184,8 +184,8 @@
 <h3 id="c10-exercises">把新限制放進下一層</h3>
 <p class="lesson-question">列出不相鄰位置時，選了 i 就直接遞迴到 i+2；不選則到 i+1。狀態轉移本身就跳過衝突位置。</p>
 
-<p>生成 n 對合法括號時，opened&lt;n 才能加左括號，closed&lt;opened 才能加右括號。每個前綴都維持合法，走到 closed=n 時保存完整字串。</p>
-<p>網格尋字時，狀態包含位置、字元進度與目前路徑用過的格子。選進一格後標記 used，返回時移除；下方 word_exists 以 finally 確保提早成功返回時也撤銷。空單字回傳 True，同一路徑每格最多使用一次。</p>
+<p>產生 n 對合法括號時，只有當 opened &lt; n 才能補左括號，且 closed &lt; opened 才能補右括號。這樣保證過程中每個前綴都是合法的，走到 closed == n 時就能直接存下完整字串。</p>
+<p>在網格裡找單字時，狀態要看目前座標、比對到第幾個字元，以及這條路徑已經走過的格子。踩進一格就先標記進 used，遞迴回來再移掉；下面 word_exists 還特別用了 finally，確保就算中途提前找到答案回傳，used 還是會確實清乾淨。另外空單字會直接回傳 True，而同一條路徑裡每個格子最多只能踩一次。</p>
 <p>這三個練習都把限制放在展開下一步之前，讓探索集中在仍有機會完成的前綴。</p>
 <details class="worked-detail"><summary>Python · nonadjacent_slots</summary><pre><code class="language-python">def nonadjacent_slots(n):
     if n < 0:
@@ -257,8 +257,8 @@
 <h3 id="c10-checklist">走進去與走出來，狀態逐項對照</h3>
 <p class="lesson-question">先定義一層決定什麼，再列出下一層有哪些合法選項。終止條件判斷何時已形成完整答案，剪枝條件判斷何時後續全都不可行。</p>
 
-<p>每個修改共用狀態的動作，都對應一個返回時的撤銷。答案需要獨立保存，使用 copy 或不可變值。</p>
-<p>測試空輸入、重複候選、目標為零與無解。計算成本時，把搜尋節點、每節點工作，以及複製答案三部分放在一起看。</p>
+<p>只要進去這層時改了任何共用狀態，遞迴回來就一定要對應撤銷。存進答案時也要用 copy 或不可變型別留住獨立複本，才不會被後續動作蓋掉。</p>
+<p>測試時記得抓空輸入、重複候選、目標為零和無解這幾種情況來跑。估算時間複雜度時，則要把「搜尋樹的節點總數」、「每個節點花多少時間」以及「複製答案的成本」三塊合起來看。</p>
 <div class="check-yourself"><p>剪枝條件「sum 超過 target 就停」適合什麼候選？</p><details><summary>看推理</summary><p>當剩餘可選值皆為非負，後續總和只會不減，超過後就無法回到 target。若允許負值，需要重新建立可達總和的上下界。</p></details></div>
 </section>
 </article>

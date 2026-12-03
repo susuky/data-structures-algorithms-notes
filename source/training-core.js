@@ -23,7 +23,7 @@
     }
     const raw = String(input ?? '').trim();
     if (!raw || !/^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i.test(raw) || !Number.isFinite(Number(raw))) {
-      return {valid: false, message: '請輸入有限數值；例如 0、2.5 或 1e3。'};
+      return {valid: false, message: '請輸入有限數值，例如 0、2.5 或 1e3。'};
     }
     const value = Number(raw);
     return {valid: true, correct: Math.abs(value - question.answer) <= (question.tolerance ?? 1e-9), answer: value};

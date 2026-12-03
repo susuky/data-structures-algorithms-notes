@@ -1,22 +1,22 @@
 <article id="chapter-09" data-title="把答案留在越縮越小的範圍裡">
 <h2>09 · 把答案留在越縮越小的範圍裡</h2>
-<p class="chapter-intro">二分搜尋每次排除一半候選。這章從重複值的邊界開始，再把同一套推理用到運送容量這類看不見的答案空間。</p>
+<p class="chapter-intro">二分搜尋每次排除一半候選。這章先從重複值的邊界講起，再把同一套推理套用到運送容量這類看不見的答案空間。</p>
 <section class="lesson-unit" data-lesson="c09-boundary">
 <h3 id="c09-boundary">找到 target 前後的兩道分界</h3>
-<p class="lesson-question">排序陣列 <code>[1,3,3,3,7]</code> 中，第一個 ≥3 的位置是 1，第一個 >3 的位置是 4。這兩道邊界包住所有等於 3 的元素，個數為 4−1=3。</p>
+<p class="lesson-question">在排序陣列 <code>[1,3,3,3,7]</code> 裡，第一個 ≥ 3 的位置是 1，第一個 &gt; 3 的位置是 4。這兩道邊界剛好把所有等於 3 的元素包起來，個數就是 4 − 1 = 3。</p>
 
-<p>lower_bound 找第一個不小於 target，upper_bound 找第一個大於 target。全體都太小時回傳 n，空陣列回傳 0；回傳的是插入位置。</p>
-<p>由兩個基本邊界可得到最後一個 &lt; target 的位置 lower_bound−1，以及最後一個 ≤target 的位置 upper_bound−1。讀元素之前，再確認回傳索引是否落在 0…n−1。</p>
+<p>lower_bound 要找的是第一個不小於 target 的位置，upper_bound 則是第一個大於 target 的位置。要注意它們回傳的其實是「插入位置」，所以當所有元素都比 target 小時會回傳 n，空陣列則回傳 0。</p>
+<p>有了這兩個基本邊界，反推回去就能拿到最後一個 &lt; target 的位置（lower_bound − 1），以及最後一個 ≤ target 的位置（upper_bound − 1）。不過在實際讀取元素之前，記得先確認回傳的索引有沒有落在 0…n−1 之間，避免越界。</p>
 <figure><svg role="img" aria-labelledby="c09-boundary-title" viewBox="0 0 780 250" xmlns="http://www.w3.org/2000/svg"><title id="c09-boundary-title">陣列一三三三七九，第一個大於等於三的位置是一</title><g font-family="system-ui,sans-serif" fill="#172033"><text x="24" y="30" font-size="18">搜尋第一個 ≥ 3 的位置</text><rect x="55" y="65" width="82" height="60" rx="8" fill="#edf0f4"/><text x="96" y="103" text-anchor="middle" font-size="24">1</text><text x="96" y="153" text-anchor="middle" font-size="16">0</text><rect x="155" y="65" width="82" height="60" rx="8" fill="#dbeafe"/><text x="196" y="103" text-anchor="middle" font-size="24">3</text><text x="196" y="153" text-anchor="middle" font-size="16">1</text><rect x="255" y="65" width="82" height="60" rx="8" fill="#dbeafe"/><text x="296" y="103" text-anchor="middle" font-size="24">3</text><text x="296" y="153" text-anchor="middle" font-size="16">2</text><rect x="355" y="65" width="82" height="60" rx="8" fill="#dbeafe"/><text x="396" y="103" text-anchor="middle" font-size="24">3</text><text x="396" y="153" text-anchor="middle" font-size="16">3</text><rect x="455" y="65" width="82" height="60" rx="8" fill="#dbeafe"/><text x="496" y="103" text-anchor="middle" font-size="24">7</text><text x="496" y="153" text-anchor="middle" font-size="16">4</text><rect x="555" y="65" width="82" height="60" rx="8" fill="#dbeafe"/><text x="596" y="103" text-anchor="middle" font-size="24">9</text><text x="596" y="153" text-anchor="middle" font-size="16">5</text><text x="696" y="153" text-anchor="middle" font-size="16">6</text><text x="696" y="177" text-anchor="middle" font-size="14">尾端</text><path d="M146 50V168" stroke="#2b68a3" stroke-width="3" stroke-dasharray="6 4"/><text x="35" y="200" font-size="16">[0,q) 都 &lt; 3</text><text x="230" y="200" font-size="16">[q,n) 都 ≥ 3</text><text x="24" y="232" font-size="16">q = 1；若所有元素都太小，分界會停在尾端 n。</text></g></svg><figcaption>以 [1,3,3,3,7,9] 找 3，第一個 ≥ 3 的位置是 1。lower bound 描述兩段區域的分界，同值元素自然落在右段。</figcaption></figure>
 <div class="check-yourself"><p>[1,3,3,7] 搜尋 target=4，lower_bound 與 upper_bound 各為多少？</p><details><summary>看推理</summary><p>兩者都是 3，因為索引 3 的 7 同時是第一個 ≥4 與第一個 >4 的元素。</p></details></div>
 <p class="unit-sources">原始文件與題目：<a href="https://leetcode.com/problems/search-insert-position/" target="_blank" rel="noopener">LeetCode 35 · Search Insert Position</a> <a href="https://leetcode.com/problems/find-first-and-last-position-of-element-in-sorted-array/" target="_blank" rel="noopener">LeetCode 34 · Find First and Last Position of Element in Sorted Array</a></p>
 </section>
 <section class="lesson-unit" data-lesson="c09-invariant">
 <h3 id="c09-invariant">一半確定太小，一半確定夠大</h3>
-<p class="lesson-question">用半開區間 [lo,hi) 保存尚未檢查的索引。lo 左邊都小於 target，hi 右邊與 hi 都不小於 target。當 lo=hi，這個分界就是答案。</p>
+<p class="lesson-question">我們用半開區間 [lo, hi) 來代表還沒檢查過的索引。過程中維持一個不變量：lo 左邊的元素全都小於 target，而 hi 本身與它右邊的元素都不小於 target。等到 lo = hi 時，這個匯合的分界點就是答案。</p>
 <section class="algorithm-lab" id="inline-binary-search" data-lab="binary-search"><div class="lab-heading"><h4 id="inline-binary-search-title">第一個不小於 target</h4></div><form class="lab-inputs js-only" novalidate><label for="inline-binary-search-array">有序整數（0–12 個）<input id="inline-binary-search-array" name="array" type="text" value="1, 3, 3, 3, 7, 9" autocomplete="off" spellcheck="false"></label><label for="inline-binary-search-target">target<input id="inline-binary-search-target" name="target" type="number" value="3" autocomplete="off" spellcheck="false" step="1"></label><button type="submit">套用輸入</button><p class="lab-error" role="status" hidden></p></form><div class="lab-controls js-only"><button type="button" data-action="prev" aria-label="第一個不小於 target上一步">上一步</button><button type="button" data-action="next" aria-label="第一個不小於 target下一步">下一步 →</button><button type="button" data-action="reset" aria-label="第一個不小於 target重設">重設</button><span class="lab-step" aria-live="off"></span></div><div class="lab-stage js-only"><div class="lab-visual"></div><dl class="lab-vars"></dl><p class="lab-explanation" role="status" aria-live="polite" aria-atomic="true"></p></div><div class="lab-principle"><strong>每一步維持的關係</strong><p>lo 左側小於 target；hi 右側與 hi 都不小於 target。</p><small>O(log n) 時間、O(1) 額外空間。</small></div><noscript><p>本單元的圖解、步驟與 Python 實作可直接閱讀。</p></noscript></section>
-<p>檢查 mid 時，若 values[mid]&lt;target，連 mid 在內的左半都太小，令 lo=mid+1；否則 mid 可能就是第一個符合者，令 hi=mid。每一步保留分界的可能位置。</p>
-<p>互動中 hi 可以等於 n，代表陣列尾端的邊界。區間寬度每輪縮小約一半，時間 O(log n)、額外空間 O(1)。</p>
+<p>檢查 mid 時，如果 values[mid] &lt; target，代表包含 mid 在內的左半邊都太小了，直接把 lo 移到 mid + 1；反之，mid 本身可能就是第一個符合條件的位置，所以把 hi 縮到 mid，這樣每一步都能把真正的分界留在區間裡。</p>
+<p>在上面的互動步驟中，hi 可以等於 n，用來表示陣列尾端之後的邊界。因為區間寬度每一輪都會縮小大約一半，時間複雜度是 O(log n)，額外空間則是 O(1)。</p>
 <pre><code class="language-python">def lower_bound(values, target):
     lo, hi = 0, len(values)
     while lo &lt; hi:
@@ -31,10 +31,10 @@
 </section>
 <section class="lesson-unit" data-lesson="c09-example-bounds">
 <h3 id="c09-example-bounds">只改一個比較，答案就換成右邊界</h3>
-<p class="lesson-question">upper_bound 將條件改為 <code>values[mid]≤target</code> 時往右。相等的元素也歸入左側，最後留下第一個嚴格較大位置。</p>
+<p class="lesson-question">把條件改成 <code>values[mid] ≤ target</code> 就往右縮，這就是 upper_bound。這樣一來，相等的元素都會被歸進左側區間，最後留下來的分界就會是第一個嚴格大於 target 的位置。</p>
 
-<p>同一份 [1,3,3,3,7,9]，target=3：lower_bound 的相等分支往左保留，得到 1；upper_bound 的相等分支往右排除，得到 4。</p>
-<p>記住分區含義，比記四套模板直接。先寫左側要滿足 < 還是 ≤，分支就跟著確定。</p>
+<p>拿同一份陣列 [1,3,3,3,7,9] 搜尋 target=3 來看：lower_bound 遇到相等時會往左邊保留，結果是 1；upper_bound 遇到相等時則會往右邊排除，結果是 4。</p>
+<p>記住左右分區的含義，比硬背四套模板實際多了。只要先決定左側要滿足 &lt; 還是 ≤，if 條件的兩個分支就會跟著確定下來。</p>
 <pre><code class="language-python">def upper_bound(values, target):
     lo, hi = 0, len(values)
     while lo &lt; hi:
@@ -49,10 +49,10 @@
 </section>
 <section class="lesson-unit" data-lesson="c09-python">
 <h3 id="c09-python">用 bisect 查位置，插入成本另算</h3>
-<p class="lesson-question">Python <code>bisect_left</code> 對應 lower_bound，<code>bisect_right</code> 對應 upper_bound。它們回傳維持排序的插入點，不修改陣列。</p>
+<p class="lesson-question">Python 內建的 <code>bisect_left</code> 對應 lower_bound，<code>bisect_right</code> 則對應 upper_bound。這兩個函式只會回傳能維持排序的插入點，不會直接修改原本的陣列。</p>
 
-<p>insort 會先二分找到位置，再做 list.insert。搜尋 O(log n)，搬移後方元素 O(n)，所以整個插入仍是 O(n)。連續大量插入時，要按照資料更新方式評估容器。</p>
-<p>若使用 key，排序鍵作用於陣列項目，搜尋參數 x 依文件規格提供為相同鍵域的值。大量重複查詢昂貴的鍵時，可預先建立鍵陣列。</p>
+<p>而 insort 會先用二分搜尋找出位置，再呼叫 list.insert 把值塞進去。雖然找位置只要 O(log n)，但插入後還得把後面的元素往右搬，成本是 O(n)，所以整趟插入依然是 O(n)。如果需要連續大量插入，就得依資料更新頻率重新評估要選用哪種容器。</p>
+<p>如果有傳入 key 參數，key 函式只會套用在陣列裡的元素上，你傳進去的搜尋目標 x 必須直接是比較鍵型別的值（依官方文件規格）。要是得反覆查詢計算成本很高的鍵，先另外建好一份鍵陣列會更划算。</p>
 <pre><code class="language-python">from bisect import bisect_left, bisect_right
 
 values = [2, 4, 4, 4, 9]
@@ -79,10 +79,10 @@ assert records[position] == ("Lin", 85)</code></pre></details>
 </section>
 <section class="lesson-unit" data-lesson="c09-predicate">
 <h3 id="c09-predicate">搜尋 False 變成 True 的第一點</h3>
-<p class="lesson-question">把問題改寫成判斷函式 predicate(x)：x 太小時 False，足夠大時 True。只要結果沿答案空間呈現一段 False 接一段 True，就能二分找第一個 True。</p>
+<p class="lesson-question">這類問題的關鍵是先寫出一個判斷函式 predicate(x)：當 x 太小時回傳 False，夠大時回傳 True。只要結果在答案空間上呈現「前面一整段 False、後面一整段 True」，就能用二分搜尋找出第一個 True。</p>
 
-<p>first_true(n,predicate) 在整數位置 [0,n) 搜尋。predicate(mid) 為 True 就令 hi=mid，False 就令 lo=mid+1；全 False 時回傳 n。</p>
-<p>若一次 predicate 花 C，整體成本是 O(C log n)。真正的工作通常在設計可行性判斷器，並證明增大候選值後可行性不會倒退。</p>
+<p>first_true(n, predicate) 會在整數範圍 [0, n) 之間搜尋。只要 predicate(mid) 是 True，代表答案可能更小或就是 mid，所以令 hi = mid；如果是 False，就把 lo 推到 mid + 1。萬一整個範圍都是 False，最後就會回傳 n。</p>
+<p>如果呼叫一次 predicate 的成本是 C，整體時間複雜度就是 O(C log n)。寫這類題目時，最花心思的通常都在設計可行性判斷器，並且確定「候選值變大後，原本可行的條件不會突然倒退成不可行」。</p>
 <pre><code class="language-python">def first_true(n, predicate):
     """predicate 在 [0, n) 先 False 後 True；全 False 回傳 n。"""
     if n &lt; 0:
@@ -100,10 +100,10 @@ assert records[position] == ("Lin", 85)</code></pre></details>
 </section>
 <section class="lesson-unit" data-lesson="c09-answer-space">
 <h3 id="c09-answer-space">每天容量多少，才能準時送完</h3>
-<p class="lesson-question">包裹要依原順序運送，每天裝入一段，最多使用 days 天。容量至少是最重包裹，至多是全部重量總和；在這個整數區間找最低可行容量。</p>
+<p class="lesson-question">這題要求包裹必須照原本順序運送，每天只能裝進連續的一段，且總天數不能超過 days 天。因為每天至少要裝得下最重的那一件，最多也就是一天把全部載完，所以答案一定落在「最重包裹」到「全部重量總和」這個整數區間裡，我們要找的就是其中最低的可行容量。</p>
 
-<p>判斷某個容量 C 時，依序把包裹放進當天，放不下就換下一天。越早結束裝載只會把更多包裹留給後面，所以每一天裝到再放一件就超過 C，能用最少天數完成這次判斷。</p>
-<p>容量增加後，原本可行的裝載方式仍可使用，因此結果具有單調性。一次判斷 O(n)，總時間 O(n log(S+1))，S 為搜尋範圍寬度，額外空間 O(1)。空包裹回傳 0，重量與 days 都採正整數。</p>
+<p>驗證某個容量 C 可不可行時，只要照順序把包裹塞進當天，裝不下就換下一天。因為提早換天只會把更多重量留給後面，所以每天盡量塞到「再放一件就會超過 C」才換天，一定能用最少天數完成判斷。</p>
+<p>只要容量變大，原本可行的裝載排法就一定還是可行，因此答案具有單調性。每次判斷要花 O(n) 掃過包裹，若搜尋範圍寬度為 S，總時間就是 O(n log(S+1))，額外空間為 O(1)。另外實作上規定空包裹陣列回傳 0，重量與 days 則都必須是正整數。</p>
 <pre><code class="language-python">def minimum_capacity(weights, days):
     """依序運送正整數重量；每天裝入一段，可使用少於 days 天。"""
     if days &lt;= 0:
@@ -140,8 +140,8 @@ assert records[position] == ("Lin", 85)</code></pre></details>
 <h3 id="c09-example-capacity">把容量答案也當成一排候選</h3>
 <p class="lesson-question">weights=[3,2,2,4,1,4]、days=3。容量 5 可分成 [3,2]、[2]、[4,1]、[4]，需要四天；容量 6 則可分成 [3,2]、[2,4]、[1,4]，三天完成。</p>
 
-<p>所以 5 不可行、6 可行，最低容量是 6。二分只查少數容量，利用單調性整批排除已知太小或更大的部分。</p>
-<p>每次判斷都從原始包裹序列重新掃描；外層搜尋保留 lo、hi，內層裝載保留 used_days、load，兩組狀態各自描述一個層次。</p>
+<p>這麼一來，5 不可行而 6 可行，最低容量就是 6。二分搜尋靠單調性就能把確定太小或確定過大的區間整批排除掉，不用把每個容量都試過一遍。</p>
+<p>每次檢查可行性時，都會從原始包裹序列的開頭重新掃過一遍。外層二分搜尋只管 lo 和 hi，內層模擬裝載只管 used_days 和 load，兩組變數各自管好自己的層次，不會混在一起。</p>
 <table><thead><tr><th scope="col">lo</th><th scope="col">hi</th><th scope="col">mid</th><th scope="col">按順序分組</th><th scope="col">結果與更新</th></tr></thead><tbody>
 <tr><td>4</td><td>16</td><td>10</td><td>[3,2,2]｜[4,1,4]</td><td>2 天，可行，hi=10</td></tr>
 <tr><td>4</td><td>10</td><td>7</td><td>[3,2,2]｜[4,1]｜[4]</td><td>3 天，可行，hi=7</td></tr>
@@ -153,24 +153,24 @@ assert records[position] == ("Lin", 85)</code></pre></details>
 <h3 id="c09-pitfalls">分界是否存在，直接拿例子檢查</h3>
 <p class="lesson-question">二分需要一段連續的可行區域。像「x 是否為質數」會在 True 與 False 之間反覆變化，沒有單一分界；「容量 x 是否足夠」則隨容量增加保持可行。</p>
 
-<p>每一輪必須縮小範圍。使用 lo=mid+1 與 hi=mid 的半開模板時，lo&lt;hi 保證 mid 是可讀索引，更新後寬度至少少一。</p>
-<p>浮點答案可依誤差或固定迭代次數停止；整數答案則利用離散邊界收斂。選定一種區間約定，讓初始化、分支與停止條件一致。</p>
+<p>二分搜尋最怕卡在原地，所以每一輪都必須確保範圍真的有縮小。用 lo = mid + 1 搭配 hi = mid 的半開區間模板時，迴圈條件 lo &lt; hi 能保證 mid 一定是合法索引，而且不管走哪個分支，區間寬度至少都會少 1。</p>
+<p>如果答案是浮點數，可以設定誤差上限或固定迭代次數來停下來；整數答案則靠離散邊界收斂。重點是先選好一種區間寫法，讓初始化、左右分支和停止條件都遵守同一套約定。</p>
 <div class="check-yourself"><p>lo=0、hi=1，若 False 分支寫成 lo=mid，會怎樣？</p><details><summary>看推理</summary><p>mid=0，lo 仍是 0，範圍完全沒變。正確更新 lo=mid+1 才會縮到邊界 1。</p></details></div>
 </section>
 <section class="lesson-unit" data-lesson="c09-practice">
 <h3 id="c09-practice">從完成時間推回可行性</h3>
-<p class="lesson-question">有多台車，各自每完成一趟需 t[i] 時間。問完成 totalTrips 趟的最短時間 T，可行性就是 <code>sum(T//t[i])≥totalTrips</code>。</p>
+<p class="lesson-question">假設有多台車，第 i 台車跑完一趟要花 t[i] 時間，想問完成 totalTrips 趟最少需要多少時間 T。只要套用判斷式 <code>sum(T // t[i]) ≥ totalTrips</code>，就能算出時間 T 內總共跑不跑得完。</p>
 
-<p>T 增加時，每台車完成的趟數都不減，所以可二分第一個可行時間。上界可取最快車獨自完成全部趟數的時間，下界依正整數時間從 0 或 1 開始。</p>
-<p>一次判斷掃 m 台車，成本 O(m)。累計趟數已達目標就可提前結束該次判斷。</p>
+<p>當時間 T 增加，每台車能完成的趟數只會變多或持平，因此可以直接二分搜尋找出第一個可行的 T。搜尋上界可以抓「最快那台車自己跑完所有趟數」的時間，下界則依題目給的正整數時間從 0 或 1 起跳。</p>
+<p>每次判斷得掃過 m 台車，成本是 O(m)；實作時只要累計趟數一達標就能提早結束該次判斷，不用把所有車算完。</p>
 <div class="check-yourself"><p>t=[2,3]、totalTrips=5，T=6 與 T=5 各完成幾趟？</p><details><summary>看推理</summary><p>T=6 完成 6//2+6//3=3+2=5 趟；T=5 完成 2+1=3 趟，因此最短時間為 6。</p></details></div>
 <p class="unit-sources">原始文件與題目：<a href="https://leetcode.com/problems/minimum-time-to-complete-trips/" target="_blank" rel="noopener">LeetCode 2187 · Minimum Time to Complete Trips</a></p>
 </section>
 <section class="lesson-unit" data-lesson="c09-checklist">
 <h3 id="c09-checklist">答案分界、候選範圍、判斷成本</h3>
-<p class="lesson-question">寫二分前，說出要找第一個 True、第一個 ≥target，或第一個 >target。接著給出搜尋範圍與每次分支後仍成立的左右條件。</p>
+<p class="lesson-question">動手寫二分搜尋前，先確認自己到底要找「第一個 True」、「第一個 ≥ target」，還是「第一個 &gt; target」。接著把搜尋範圍定好，並寫清楚每次往左或往右縮之後，左右兩側各自維持什麼條件。</p>
 
-<p>對空範圍、全 False、全 True、重複值與答案落在尾端各走一次。這些例子能直接檢查回傳值與越界處理。</p>
+<p>寫完後拿五種極端情況手走一遍：空範圍、全 False、全 True、有重複值，以及答案剛好落在尾端。這些例子能馬上幫你抓出回傳值或索引越界的問題。</p>
 <p>總複雜度是判斷成本乘上搜尋輪數。答案二分常見的 O(n log S)，n 來自每次掃資料，log S 來自容量或時間範圍。</p>
 <div class="check-yourself"><p>first_true 回傳 n 時，要不要直接讀 values[n]？</p><details><summary>看推理</summary><p>n 是尾端分界，表示範圍內沒有符合項目。先依這個結果處理無解或插入尾端，再決定是否讀取陣列元素。</p></details></div>
 </section>

@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # AI：數值穩定的 Softmax
-# 實作 solve(scores)，回傳 softmax 機率陣列。scores 可有很大的正負值；空輸入回傳 []。評測接受每項絕對誤差不超過 1e-9。
+# 請實作 solve(scores)，計算並回傳 softmax 機率分布陣列；scores 可能包含極大的正數或負數，空輸入請回傳 []。評測容許每項絕對誤差不超過 1e-9。
 # 執行：python code-stable-softmax.py
 
 def solve(scores):

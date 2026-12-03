@@ -6,7 +6,7 @@
 <p class="lesson-question">雜湊表（hash table）先用鍵的雜湊值定位，再比較鍵的相等性。不同鍵可能落進同一個槽位，容器會繼續辨認；程式使用 <code>seen.add(value)</code>，把這項工作交給 set。</p>
 
 <p>鍵要在存放期間維持一致的相等與雜湊行為。整數、字串和內容皆可雜湊的 tuple 可作鍵；list 與 dict 可變，通常不作鍵。tuple 若包含 list，整體也不可雜湊。</p>
-<p>雜湊分布良好、鍵的計算與比較為常數成本時，查詢平均 O(1)。一次擴容會搬移既有資料，連續插入以攤銷分析計算；嚴重碰撞時單次查詢可退到 O(n)。長字串鍵還要計入讀取字元的成本。</p>
+<p>雜湊分布良好、鍵的計算與比較為常數成本時，查詢平均 O(1)。一次擴容會搬移既有資料，連續插入以攤銷分析計算；嚴重碰撞時單次查詢可能退化到 O(n)。長字串鍵還要計入讀取字元的成本。</p>
 <figure><svg role="img" aria-labelledby="c03-collision-title" viewBox="0 0 680 275" width="680" style="max-width:100%;background:#f8fafc;border-radius:12px;font-family:system-ui,sans-serif">
 <title id="c03-collision-title">不同鍵可能映射到同一候選區域，必須進一步比較鍵才能確定是否相同</title>
 <g fill="#0f172a" font-size="16"><text x="24" y="30" font-weight="700">先定位候選區域，再比較鍵</text></g>
@@ -20,9 +20,9 @@
 </section>
 <section class="lesson-unit" data-lesson="c03-existence">
 <h3 id="c03-existence">第二次遇到，就立即回傳</h3>
-<p class="lesson-question">從左到右掃 <code>[8,3,8,3]</code>，第一個重複事件發生在索引 2 的 8。seen 保存目前位置之前的值：讀到當前值，先查 seen，沒有才加入。</p>
+<p class="lesson-question">從左到右掃 <code>[8,3,8,3]</code>，第一個重複事件發生在索引 2 的 8。seen 保存目前位置之前的值：讀到目前的值時，先去查 seen，沒出現過才加進去。</p>
 
-<p>這個更新順序讓每次命中都對應一筆更早的資料。若先加再查，第一筆就會查到自己。輸入為整數清單，沒有重複時回傳 None；平均時間 O(n)，額外空間 O(u)，u 為不同值的數量。</p>
+<p>這個更新順序讓每次命中都對應到一筆更早的資料。若反過來把目前的值加進去才查，第一筆就會查到自己。輸入為整數清單，沒有重複時回傳 None；平均時間 O(n)，額外空間 O(u)，u 為不同值的數量。</p>
 <p>需求只有存在性時，集合已包含足夠資訊。要問位置或次數，再讓字典的 value 保存那個答案。</p>
 <pre><code class="language-python">def first_repeated(nums: list[int]):
     &quot;&quot;&quot;回傳掃描時首先重複出現的整數；無重複回傳 None。&quot;&quot;&quot;
@@ -37,7 +37,7 @@
 </section>
 <section class="lesson-unit" data-lesson="c03-frequency">
 <h3 id="c03-frequency">第三個相同值，會新增幾對</h3>
-<p class="lesson-question">對 <code>[4,4,7,4,7]</code> 計算 i&lt;j 且值相同的配對。第三個 4 抵達時，前面已有兩個 4，它帶來兩組新配對；因此先把 freq[value] 加進答案，再把頻率加一。</p>
+<p class="lesson-question">對 <code>[4,4,7,4,7]</code> 計算 i&lt;j 且值相同的配對。第三個 4 抵達時，前面已有兩個 4，它帶來兩組新配對；因此先把目前的 freq[value] 加進答案，接著把頻率加一。</p>
 <div class="topic-lab" data-model="frequency-count"></div>
 
 
@@ -51,7 +51,7 @@
         pairs += old_count
         freq[value] = old_count + 1
     return pairs</code></pre>
-<table><thead><tr><th scope="col">當前讀入值</th><th scope="col">歷史出現次數 old_count</th><th scope="col">本輪新增配對數</th><th scope="col">累計總配對 pairs</th><th scope="col">更新後的頻率狀態 freq</th></tr></thead><tbody><tr><td>4</td><td>0</td><td>0</td><td>0</td><td>{4: 1}</td></tr><tr><td>4</td><td>1</td><td>1</td><td>1</td><td>{4: 2}</td></tr><tr><td>7</td><td>0</td><td>0</td><td>1</td><td>{4: 2, 7: 1}</td></tr><tr><td>4</td><td>2</td><td>2</td><td>3</td><td>{4: 3, 7: 1}</td></tr><tr><td>7</td><td>1</td><td>1</td><td>4</td><td>{4: 3, 7: 2}</td></tr></tbody></table>
+<table><thead><tr><th scope="col">目前讀入值</th><th scope="col">歷史出現次數 old_count</th><th scope="col">本輪新增配對數</th><th scope="col">累計總配對 pairs</th><th scope="col">更新後的頻率狀態 freq</th></tr></thead><tbody><tr><td>4</td><td>0</td><td>0</td><td>0</td><td>{4: 1}</td></tr><tr><td>4</td><td>1</td><td>1</td><td>1</td><td>{4: 2}</td></tr><tr><td>7</td><td>0</td><td>0</td><td>1</td><td>{4: 2, 7: 1}</td></tr><tr><td>4</td><td>2</td><td>2</td><td>3</td><td>{4: 3, 7: 1}</td></tr><tr><td>7</td><td>1</td><td>1</td><td>4</td><td>{4: 3, 7: 2}</td></tr></tbody></table>
 <div class="check-yourself"><p>同一個值出現 c 次，配對總數是多少？</p><details><summary>看推理</summary><p>每次新增 0、1、…、c−1 對，合計 c(c−1)/2。</p></details></div>
 <p class="unit-sources">原始文件與題目：<a href="https://leetcode.com/problems/number-of-good-pairs/" target="_blank" rel="noopener">LeetCode 1512 · Number of Good Pairs</a></p>
 </section>
@@ -59,7 +59,7 @@
 <h3 id="c03-complement">兩數和：向過去找搭檔</h3>
 <p class="lesson-question">未排序的 <code>[9,2,7,4]</code> 要找總和 11。讀到 9 時需要 2，字典還沒有；把 9 的索引 0 保存。讀到 2 時需要 9，查到索引 0，答案就是 (0,1)。</p>
 <section class="algorithm-lab" id="inline-hash-lookup" data-lab="hash-lookup"><div class="lab-heading"><h4 id="inline-hash-lookup-title">補數查詢</h4></div><form class="lab-inputs js-only" novalidate><label for="inline-hash-lookup-array">整數（0–12 個）<input id="inline-hash-lookup-array" name="array" type="text" value="9, 2, 7, 4" autocomplete="off" spellcheck="false"></label><label for="inline-hash-lookup-target">目標和<input id="inline-hash-lookup-target" name="target" type="number" value="11" autocomplete="off" spellcheck="false" step="1"></label><button type="submit">套用輸入</button><p class="lab-error" role="status" hidden></p></form><div class="lab-controls js-only"><button type="button" data-action="prev" aria-label="補數查詢上一步">上一步</button><button type="button" data-action="next" aria-label="補數查詢下一步">下一步 →</button><button type="button" data-action="reset" aria-label="補數查詢重設">重設</button><span class="lab-step" aria-live="off"></span></div><div class="lab-stage js-only"><div class="lab-visual"></div><dl class="lab-vars"></dl><p class="lab-explanation" role="status" aria-live="polite" aria-atomic="true"></p></div><div class="lab-principle"><strong>每一步維持的關係</strong><p>查詢時字典只包含較早的位置，同值保留首次索引。</p><small>平均 O(n) 時間、O(n) 額外空間。</small></div><noscript><p>本單元的圖解、步驟與 Python 實作可直接閱讀。</p></noscript></section>
-<p>first_index 保存每個值第一次出現的位置。查詢發生在加入當前值之前，因此 [3,3] 能配對，[3] 則沒有一對可選。<code>setdefault</code> 保留最早索引，讓同一右端有多個搭檔時選到最早左端。</p>
+<p>first_index 保存每個值第一次出現的位置。查詢發生在加入目前的值之前，因此 [3,3] 能配對，[3] 則沒有一對可選。<code>setdefault</code> 保留最早索引，讓同一右端有多個搭檔時選到最早左端。</p>
 <p>回傳 0 起算索引對；沒有答案時回傳 None。掃描順序使右端最早完成的配對先被找到。平均時間 O(n)、額外空間 O(n)。</p>
 <pre><code class="language-python">def two_sum_any(nums: list[int], target: int):
     first_index = {}
@@ -76,7 +76,7 @@
 <h3 id="c03-prefix-hash">把區間和改成一次歷史查詢</h3>
 <p class="lesson-question">要數有多少非空連續區間的總和等於 target。寫出前綴關係 <code>P[j]−P[i]=target</code>，移項得到 <code>P[i]=P[j]−target</code>。右端 j 已知時，只需查過去有幾個符合的前綴。</p>
 
-<p>freq 初始為 <code>{0:1}</code>，代表陣列開始前的空前綴。每讀一個值更新 prefix，先把 <code>freq[prefix−target]</code> 加到答案，再增加目前 prefix 的頻率。多個位置可能有相同前綴，每一個都是不同左端。</p>
+<p>freq 初始為 <code>{0:1}</code>，代表陣列開始前的空前綴。每讀一個值就更新 prefix，把 <code>freq[prefix−target]</code> 加進答案後，接著將目前 prefix 的頻率加一。多個位置可能有相同前綴，每一個都是不同左端。</p>
 <p>例如 [0,0,0]、target=0，每輪查到 1、2、3 個舊前綴，累計 6。這個方法只使用加減相消，正數、零、負數都適用。平均時間 O(n)、額外空間 O(n)；答案最大可達 n(n+1)/2。</p>
 <pre><code class="language-python">def count_subarrays_sum(nums: list[int], target: int) -&gt; int:
     freq = {0: 1}
@@ -97,8 +97,8 @@
 <path d="M480 157V180H165V157M158 169L165 157L172 169" fill="none" stroke="#2563eb" stroke-width="3"/>
 <g fill="#0f172a" text-anchor="middle" font-size="16"><text x="338" y="216">查詢 P[i] = 4 − 2 = 2，先前邊界 i = 1 符合。</text><text x="338" y="246">因此新增 [1,4)：−1 + 2 + 1 = 2。</text></g></svg><figcaption>圖中資料是 [2, −1, 2, 1, −2]。目前 P[4] = 4，查先前的 2，就能找到和為 2 的區間 [1,4)。</figcaption></figure>
 <p>換一組帶負數的輸入 <code>[2, −1, 2, 1, −2]</code>、target = 2，逐輪查詢如下。</p>
-<table><thead><tr><th scope="col">當前右端邊界 j</th><th scope="col">新前綴和 P[j]</th><th scope="col">要尋找的歷史前綴 P[j] − 2</th><th scope="col">歷史命中次數</th><th scope="col">累計答案 answer</th></tr></thead><tbody><tr><td>1</td><td>2</td><td>2 − 2 = 0</td><td>1</td><td>1</td></tr><tr><td>2</td><td>1</td><td>1 − 2 = −1</td><td>0</td><td>1</td></tr><tr><td>3</td><td>3</td><td>3 − 2 = 1</td><td>1</td><td>2</td></tr><tr><td>4</td><td>4</td><td>4 − 2 = 2</td><td>1</td><td>3</td></tr><tr><td>5</td><td>2</td><td>2 − 2 = 0</td><td>1</td><td>4</td></tr></tbody></table>
-<div class="check-yourself"><p>若先把當前 prefix 加進字典，target=0 時會多算什麼？</p><details><summary>看推理</summary><p>當前右端會查到自己，形成 [j,j) 的空區間。每輪都會多算一個，因此要先查詢再更新頻率。</p></details></div>
+<table><thead><tr><th scope="col">目前右端邊界 j</th><th scope="col">新前綴和 P[j]</th><th scope="col">要尋找的歷史前綴 P[j] − 2</th><th scope="col">歷史命中次數</th><th scope="col">累計答案 answer</th></tr></thead><tbody><tr><td>1</td><td>2</td><td>2 − 2 = 0</td><td>1</td><td>1</td></tr><tr><td>2</td><td>1</td><td>1 − 2 = −1</td><td>0</td><td>1</td></tr><tr><td>3</td><td>3</td><td>3 − 2 = 1</td><td>1</td><td>2</td></tr><tr><td>4</td><td>4</td><td>4 − 2 = 2</td><td>1</td><td>3</td></tr><tr><td>5</td><td>2</td><td>2 − 2 = 0</td><td>1</td><td>4</td></tr></tbody></table>
+<div class="check-yourself"><p>若先把目前的 prefix 加進字典，target=0 時會多算什麼？</p><details><summary>看推理</summary><p>目前的右端會查到自己，形成 [j,j) 的空區間。每輪都會多算一個，因此得在查詢過後才更新頻率。</p></details></div>
 <p class="unit-sources">原始文件與題目：<a href="https://leetcode.com/problems/subarray-sum-equals-k/" target="_blank" rel="noopener">LeetCode 560 · Subarray Sum Equals K</a></p>
 </section>
 <section class="lesson-unit" data-lesson="c03-value-choice">
@@ -106,7 +106,7 @@
 <p class="lesson-question">同樣查 <code>P[j]−target</code>，若目標改成最長區間，就希望左端 i 越小越好。字典保存前綴第一次出現的位置，後續同值前綴保留原紀錄。</p>
 
 <p>對 [1,−1,1]、target=1，前綴是 0、1、0、1。最後的 j=3 配上最早前綴 0 的 i=0，得到長度 3；若把 0 的位置更新為 2，就只剩長度 1。</p>
-<p>求個數存頻率，求最長存最早位置，求最短非空區間存最近位置，列出所有區間則存位置清單。查詢式相同，value 的含義跟著目標改變。此處回傳半開區間，同長取較早，無解回傳 (0,0)。</p>
+<p>雖然查詢算式相同，字典裡存的 value 卻會跟著目標改變：算個數時存頻率，求最長區間存最早位置，求最短非空區間改存最近位置；若要列出所有區間，則改存位置清單。此處回傳半開區間，同長取較早，無解回傳 (0,0)。</p>
 <pre><code class="language-python">def longest_subarray_sum(nums: list[int], target: int) -&gt; tuple[int, int]:
     &quot;&quot;&quot;回傳最長非空符合區間，同長取最早；無解回傳 (0, 0)。&quot;&quot;&quot;
     first_position = {0: 0}
@@ -121,7 +121,7 @@
                 best = (start, end)
         first_position.setdefault(prefix, end)
     return best</code></pre>
-<table><thead><tr><th scope="col">演算法要回答的核心問題</th><th scope="col">雜湊容器中應當保存的資料型態</th></tr></thead><tbody><tr><td>某個狀態是否曾經出現過</td><td>set 中的唯一鍵</td></tr><tr><td>歷史上能與當前狀態拼成幾組答案</td><td>dict：鍵 → 累積出現頻率</td></tr><tr><td>固定右端，尋求跨度最大的最長區間</td><td>dict：鍵 → 第一次出現的最早位置（setdefault 不覆蓋）</td></tr><tr><td>固定右端，尋求跨度最小的最短非空區間</td><td>dict：鍵 → 最近一次出現的位置（先查詢後覆蓋更新）</td></tr><tr><td>需要輸出所有合法的具體區間清單</td><td>dict：鍵 → 歷史位置清單；需額外計入輸出複製成本</td></tr></tbody></table>
+<table><thead><tr><th scope="col">演算法要回答的核心問題</th><th scope="col">雜湊容器裡該保存的資料型態</th></tr></thead><tbody><tr><td>某個狀態是否曾經出現過</td><td>set 中的唯一鍵</td></tr><tr><td>過去能與目前狀態拼成幾組答案</td><td>dict：鍵 → 累積出現頻率</td></tr><tr><td>固定右端，尋求跨度最大的最長區間</td><td>dict：鍵 → 第一次出現的最早位置（setdefault 不覆蓋）</td></tr><tr><td>固定右端，尋求跨度最小的最短非空區間</td><td>dict：鍵 → 最近一次出現的位置（先查詢後覆蓋更新）</td></tr><tr><td>需要輸出所有合法的具體區間清單</td><td>dict：鍵 → 歷史位置清單；需額外計入輸出複製成本</td></tr></tbody></table>
 <div class="check-yourself"><p>最短非空零和區間，更新最近位置在查詢前還是後？</p><details><summary>看推理</summary><p>查詢後。先用舊位置形成非空區間，再把目前位置保存給下一個右端。</p></details></div>
 <p class="unit-sources">原始文件與題目：<a href="https://leetcode.com/problems/maximum-size-subarray-sum-equals-k/" target="_blank" rel="noopener">LeetCode 325 · Maximum Size Subarray Sum Equals k</a></p>
 </section>
@@ -144,7 +144,7 @@
             best = (left, right + 1)
         last_position[char] = right
     return best</code></pre>
-<table><caption>text = &quot;abba&quot;</caption><thead><tr><th scope="col">當前 right 與字元</th><th scope="col">該字元上次出現位置</th><th scope="col">更新後的 left</th><th scope="col">當前有效視窗內容</th><th scope="col">歷史最佳 best</th></tr></thead><tbody><tr><td>0／a</td><td>無（回傳 -1）</td><td>0</td><td>"a"</td><td>[0, 1)</td></tr><tr><td>1／b</td><td>無（回傳 -1）</td><td>0</td><td>"ab"</td><td>[0, 2)</td></tr><tr><td>2／b</td><td>1</td><td>max(0, 1 + 1) = 2</td><td>"b"</td><td>[0, 2)</td></tr><tr><td>3／a</td><td>0</td><td>max(2, 0 + 1) = 2</td><td>"ba"</td><td>[0, 2)</td></tr></tbody></table>
+<table><caption>text = &quot;abba&quot;</caption><thead><tr><th scope="col">目前 right 與字元</th><th scope="col">該字元上次出現位置</th><th scope="col">更新後的 left</th><th scope="col">目前有效視窗內容</th><th scope="col">歷史最佳 best</th></tr></thead><tbody><tr><td>0／a</td><td>無（回傳 -1）</td><td>0</td><td>"a"</td><td>[0, 1)</td></tr><tr><td>1／b</td><td>無（回傳 -1）</td><td>0</td><td>"ab"</td><td>[0, 2)</td></tr><tr><td>2／b</td><td>1</td><td>max(0, 1 + 1) = 2</td><td>"b"</td><td>[0, 2)</td></tr><tr><td>3／a</td><td>0</td><td>max(2, 0 + 1) = 2</td><td>"ba"</td><td>[0, 2)</td></tr></tbody></table>
 <div class="check-yourself"><p>abba 若不用 max，最後的 left 會出現什麼變化？</p><details><summary>看推理</summary><p>會從 2 倒退到 last['a']+1=1，框出 bba，重新包含兩個 b。</p></details></div>
 </section>
 <section class="lesson-unit" data-lesson="c03-composite">
@@ -152,7 +152,7 @@
 <p class="lesson-question">arc 與 car 的字母次數完全相同，可以用同一個 26 格計數 tuple 分組。arr 的 r 出現兩次，會落在另一組。這裡輸入限 a–z，空字串得到全零 tuple；輸出保留組內與首次分組的順序。</p>
 
 <p>鍵的選法也用在搜尋狀態。迷宮裡同一座標若剩餘穿牆次數不同，後續能走的路就不同；鍵應是 <code>(row,col,remaining)</code>。只保存會影響後續可能性的維度，就能合併等價狀態。</p>
-<p>W 個單字總長 L、字母表大小 A，建立計數鍵平均花 O(L+WA)，儲存鍵 O(GA)，分組中的單字參照 O(W)。固定 A=26 可簡寫為 O(L+W) 時間。任意字元集可用排序後字元或字元頻率對作鍵。</p>
+<p>若有 W 個單字、總長為 L、字母表大小為 A，建立計數鍵平均花 O(L+WA)，儲存鍵需要 O(GA)，分組中的單字參照則佔 O(W)。固定 A=26 時，時間可簡寫為 O(L+W)。若是任意字元集，也能用排序後的字元或字元頻率對來當作鍵。</p>
 <pre><code class="language-python">def group_anagrams(words: list[str]) -&gt; list[list[str]]:
     &quot;&quot;&quot;只接受 a 到 z；保留各組輸入順序及分組首次出現順序。&quot;&quot;&quot;
     groups = {}
@@ -173,7 +173,7 @@
 <g fill="none" stroke="#64748b" stroke-width="2"><path d="M135 79L231 103M135 143L231 123M135 219H231"/></g>
 <g fill="#0f172a" font-size="20" text-anchor="middle"><text x="85" y="86">arc</text><text x="85" y="150">car</text><text x="85" y="226">arr</text></g>
 <g fill="#0f172a" font-size="17"><text x="250" y="102">a:1，c:1，r:1，其餘:0</text><text x="250" y="132">相同 26 維鍵 → 同組 [arc, car]</text><text x="250" y="212">a:1，c:0，r:2，其餘:0</text><text x="250" y="239">不同鍵 → 另一組 [arr]</text></g></svg><figcaption>arc 與 car 的各字母次數相同，因此得到同一個 tuple 鍵；arr 的 r 次數不同，會進另一組。</figcaption></figure>
-<div class="check-yourself"><p>為什麼把兩個欄位用 '|' 直接接起來可能撞到相同字串？</p><details><summary>看推理</summary><p>('a|b','c') 與 ('a','b|c') 都會變成 a|b|c。tuple 保留兩個欄位的分界，直接用 (欄位一,欄位二) 即可。</p></details></div>
+<div class="check-yourself"><p>為什麼把兩個欄位用 '|' 直接接起來可能撞到相同字串？</p><details><summary>看推理</summary><p>('a|b','c') 與 ('a','b|c') 都會變成 a|b|c。tuple 保留兩個欄位的分界，直接用（欄位一、欄位二）即可。</p></details></div>
 <p class="unit-sources">原始文件與題目：<a href="https://leetcode.com/problems/group-anagrams/" target="_blank" rel="noopener">LeetCode 49 · Group Anagrams</a></p>
 </section>
 <section class="lesson-unit" data-lesson="c03-exercises">
@@ -188,7 +188,7 @@
 <h3 id="c03-checklist">查詢的時刻，決定字典代表哪段歷史</h3>
 <p class="lesson-question">先把查詢式寫清楚：找 value、找 target−value，或找 prefix−target。接著決定查到後要回傳存在性、次數、最早位置，還是全部位置。</p>
 
-<p>處理當前元素之前，字典通常代表已完成的歷史；本輪完成後，再把新資訊加入。這個時間順序會同時處理「不同索引」與「非空區間」。</p>
+<p>處理目前的元素之前，字典通常代表已經走過的歷史；等這一輪處理完成，才把新資訊加進去。這個先後順序能同時處理「不同索引」與「非空區間」。</p>
 <p>測試重複值、target=0、空輸入與同長平手，再看複合鍵是否包含所有會影響未來的條件。</p>
 <div class="check-yourself"><p>first_position 與 last_position，什麼時候可以覆蓋？</p><details><summary>看推理</summary><p>first_position 只在第一次看見鍵時寫入；last_position 每次處理完都更新。兩個名字各對應一種清楚的時間語意。</p></details></div>
 <p class="unit-sources">原始文件與題目：<a href="https://docs.python.org/3/library/stdtypes.html#mapping-types-dict" target="_blank" rel="noopener">Python 官方 dict 映射型別說明</a> <a href="https://docs.python.org/3/library/collections.html#collections.Counter" target="_blank" rel="noopener">collections.Counter 計數容器</a> <a href="https://docs.python.org/3/reference/datamodel.html#object.__hash__" target="_blank" rel="noopener">Python 雜湊值與物件相等性協定</a></p>

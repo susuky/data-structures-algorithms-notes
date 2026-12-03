@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # 整合專題：重送、扣款與租戶配額
-# 實作 solve(events, limit)。["charge",tenant,key,amount] 是扣款請求；["window"] 開始新配額視窗。每個租戶每窗最多接受 limit 筆新扣款。回傳每筆 charge 的 [status,balance]：applied 為成功後累計金額；duplicate 回傳原成功時的金額；相同 tenant/key 換 amount 為 conflict；超配額為 limited。去重紀錄跨視窗保留，duplicate/conflict 不吃配額，limited 可在新視窗重試。
+# 實作 solve(events, limit)。["charge",tenant,key,amount] 代表一筆扣款請求；["window"] 代表進入新的配額視窗。在單一視窗內，每個租戶最多只接受 limit 筆新扣款。請依序回傳每筆 charge 的 [status,balance]：成功扣款回傳 "applied" 與當下累計金額；完全相同的重送請求回傳 "duplicate" 與當初成功時的累計金額；若相同的 tenant 與 key 卻帶著不同的 amount，回傳 "conflict" 與目前累計金額；超過當期配額則回傳 "limited" 與目前累計金額。去重紀錄會跨視窗保留，duplicate 與 conflict 都不消耗配額，而被判定為 limited 的請求可以在下一個新視窗重新嘗試。
 # 執行：python code-retry-ledger.py
 
 def solve(events, limit):

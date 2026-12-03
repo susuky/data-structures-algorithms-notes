@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # 找出不合法的括號
-# 實作 solve(text)，判斷只包含 ()[]{} 的字串是否正確配對，回傳布林值。空字串視為合法。
+# 請實作 solve(text)，判斷只包含 ()[]{} 的字串是否正確配對並回傳布林值；空字串視為合法。
 # 執行：python code-brackets.py
 
 def solve(text):

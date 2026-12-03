@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # 不用跑完也能算出工作量
-# 實作 solve(n)：step 從 1 開始，每輪乘 2，直到 step > n。每輪 i 從 0 開始，每次加 step，i < n 時執行一次工作。回傳總工作次數；n=0 時回傳 0。
+# 實作 solve(n)：外層變數 step 從 1 開始，每輪結束後乘以 2，直到 step > n 為止；每一輪內層的 i 從 0 開始，每次遞增 step，只要 i < n 就執行一次工作。請回傳總工作次數，當 n = 0 時回傳 0。
 # 執行：python code-work-count.py
 
 def solve(n):

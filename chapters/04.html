@@ -5,7 +5,7 @@
 <h3 id="c04-model">兩個相同數值，可以是不同節點</h3>
 <p class="lesson-question">節點保存 value 與 next。兩個節點都寫著 2，仍可位於串列的不同位置；比較它們是否同一個節點，使用物件身分 <code>is</code>。下方 Node 把值的相等與節點身分分開。</p>
 
-<p>串列從 head 沿 next 走到 None。已知某個節點與前驅時，插入或刪除可改少量連結；要找第 k 個節點，仍需沿路前進，花 O(k)。陣列的索引存取則可直接定位。</p>
+<p>串列從 head 沿 next 走到 None。已知某個節點與前驅時，插入或刪除只需改動少數幾個連結；要找第 k 個節點，仍需沿路前進，花 O(k)。陣列的索引存取則可直接定位。</p>
 <p>from_values 建立節點，to_values 沿無環串列收集值，方便觀察結果。解法若只用幾個指標重接原節點，額外空間為 O(1)；把整條串列轉成清單會另用 O(n) 空間。</p>
 <pre><code class="language-python">from dataclasses import dataclass
 from typing import Optional
@@ -41,10 +41,10 @@ def to_values(head):
 <text x="164" y="163" fill="#66758c">A.value == B.value，但 A is not B</text>
 </g></svg><figcaption>A 與 B 都存 6，仍是兩個不同節點。走訪與判斷環時，使用節點身分追蹤 next 指向哪裡。</figcaption></figure>
 <table><caption>單向鏈結串列與 Python 原生 list 的效能特徵比較</caption><thead><tr><th scope="col">操作情境</th><th scope="col">單向鏈結串列</th><th scope="col">Python 原生 list</th></tr></thead><tbody>
-<tr><td>讀取指定索引 i 的元素</td><td>O(i + 1)，最壞需 O(n) 從頭尋訪</td><td>O(1) 瞬時隨機存取</td></tr>
+<tr><td>讀取指定索引 i 的元素</td><td>O(i + 1)，最壞需 O(n) 從頭走訪</td><td>O(1) 瞬時隨機存取</td></tr>
 <tr><td>在開頭插入新元素</td><td>O(1) 僅需重接指標</td><td>O(n) 後續元素參照必須整批後移</td></tr>
-<tr><td>已持有前驅節點時進行插入／刪除</td><td>O(1) 完成剪接</td><td>通常需 O(n) 搬移元素</td></tr>
-<tr><td>按值尋找特定節點</td><td>O(n) 依序尋訪</td><td>O(n) 線性掃描</td></tr>
+<tr><td>已持有前驅節點時插入或刪除</td><td>O(1) 完成剪接</td><td>通常需 O(n) 搬移元素</td></tr>
+<tr><td>按值尋找特定節點</td><td>O(n) 依序走訪</td><td>O(n) 線性掃描</td></tr>
 <tr><td>在末端追加新元素</td><td>持有 tail 時 O(1)，否則需 O(n) 走到尾端</td><td>攤銷 O(1) 動態陣列擴容</td></tr>
 </tbody></table>
 <div class="check-yourself"><p>反轉 [2,2] 後數值看起來一樣，要怎麼看出是否真的改過連結？</p><details><summary>看推理</summary><p>追蹤節點身分。原本第二個節點應成為新 head，next 指向原本第一個節點；原本第一個節點的 next 改成 None。</p></details></div>
@@ -143,8 +143,8 @@ def to_values(head):
 <tr><td>初始化</td><td>dummy</td><td>dummy</td><td>兩者重疊，間距為 0</td></tr>
 <tr><td>fast 先走第 1 步</td><td>dummy</td><td>6</td><td>間距建立為 1</td></tr>
 <tr><td>fast 先走第 2 步</td><td>dummy</td><td>2</td><td>成功建立固定目標間距 k = 2</td></tr>
-<tr><td>雙指針同步走一輪</td><td>6</td><td>9</td><td>此時 fast.next 為 None，fast 抵達尾端</td></tr>
-<tr><td>執行指標跨接</td><td>6</td><td>9</td><td>slow.next = slow.next.next，串列化為 6 → 9</td></tr>
+<tr><td>雙指標同步走一輪</td><td>6</td><td>9</td><td>此時 fast.next 為 None，fast 抵達尾端</td></tr>
+<tr><td>執行指標跨接</td><td>6</td><td>9</td><td>slow.next = slow.next.next，串列變成 6 → 9</td></tr>
 </tbody></table>
 <div class="check-yourself"><p>串列長度 4、k=4，slow 最後停在哪裡？</p><details><summary>看推理</summary><p>停在 dummy，待刪的是原本 head。執行 dummy.next=dummy.next.next 後，新 head 是原本第二個節點。</p></details></div>
 <p class="unit-sources">原始文件與題目：<a href="https://leetcode.com/problems/remove-nth-node-from-end-of-list/" target="_blank" rel="noopener">LeetCode 19 · Remove Nth Node From End of List</a></p>
@@ -196,7 +196,7 @@ def to_values(head):
 
     first_half_end.next = reverse(second_half)
     return matched</code></pre></details>
-<div class="check-yourself"><p>為什麼遇到第一個不同值時，不直接從比較迴圈 return False？</p><details><summary>看推理</summary><p>函式的回傳前工作還包含還原後半串列。先保存 False、跳出比較，再統一反轉接回，能讓兩種結果都遵守同一個輸入保留規格。</p></details></div>
+<div class="check-yourself"><p>為什麼遇到第一個不同值時，不直接從比較迴圈 return False？</p><details><summary>看推理</summary><p>函式在回傳前還得負責還原後半串列。因此先記下 False、跳出比較，最後統一反轉接回，確保不論結果真假都維持原本的輸入結構。</p></details></div>
 <p class="unit-sources">原始文件與題目：<a href="https://leetcode.com/problems/delete-node-in-a-linked-list/" target="_blank" rel="noopener">LeetCode 237 · Delete Node in a Linked List</a> <a href="https://leetcode.com/problems/palindrome-linked-list/" target="_blank" rel="noopener">LeetCode 234 · Palindrome Linked List</a></p>
 </section>
 <section class="lesson-unit" data-lesson="c04-summary">

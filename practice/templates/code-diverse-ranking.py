@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # 專題：有類別配額的推薦排序
-# 實作 solve(items, k, perCategory)。每項為 {id,score,category}，依 score 降序、id 升序掃描；同類別最多選 perCategory 項，直到選滿 k 或沒有候選。回傳選中 id。
+# 請實作 solve(items, k, perCategory)。每個候選項目格式為 {id, score, category}，依 score 由高到低、平手時依 id 由小到大掃描；同一類別最多只選 perCategory 項，直到湊滿 k 項或所有候選都看完為止，最後回傳選中的 id 陣列。
 # 執行：python code-diverse-ranking.py
 
 def solve(items, k, perCategory):

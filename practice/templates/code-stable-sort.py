@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # 分數相同，保留進站順序
-# 實作 solve(records)，records 每筆為 {id,score}。依 score 由小到大回傳 id；相同分數必須保留原輸入順序。id 為不同字串，不能拿 id 當平手規則。
+# 實作 solve(records)，陣列中每筆資料為 {id, score}。請依 score 由小到大排序並回傳各筆的 id；若分數相同，必須維持它們在原本輸入陣列中的先後順序（所有 id 皆不重複，不能拿 id 字典序當作平手時的排序依據）。
 # 執行：python code-stable-sort.py
 
 def solve(records):

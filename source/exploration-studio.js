@@ -15,7 +15,7 @@
     sort: { label: '排序', title: '同一串數字，兩種排法', icon: 'sort' },
     path: { label: '最短路徑', title: '走得最少步，還是花費最低？', icon: 'path' },
     search: { label: '二分搜尋', title: '把搜尋範圍砍半', icon: 'search' },
-    heap: { label: '最小堆', title: '最小值怎麼浮到堆頂？', icon: 'heap' },
+    heap: { label: '最小堆積', title: '最小值怎麼浮到堆積頂端？', icon: 'heap' },
     bst: { label: 'BST / AVL', title: '同樣的插入順序，樹高差多少？', icon: 'bst' },
     hash: { label: '雜湊表', title: '發生碰撞時，資料往哪裡放？', icon: 'hash' }
   };
@@ -34,7 +34,7 @@
   const HEAP_PRESETS = {
     grow: { label: '上浮', values: [12, 24, 16, 40, 31, 28, 22], input: 5 },
     sink: { label: '下沉', values: [4, 10, 6, 20, 15, 9, 38], input: 7 },
-    empty: { label: '空堆', values: [], input: 8 }
+    empty: { label: '空堆積', values: [], input: 8 }
   };
   const PATH_PRESETS = { weighted: '高費用捷徑', maze: '有牆的迷宮', empty: '空白地圖' };
   const BST_PRESETS = {
@@ -73,9 +73,9 @@
       frame(note, 'swap', [a, b]);
     }
     frame({
-      insertion: '左側逐漸形成有序區。新值從右邊插入。',
-      selection: '每輪找出未排序區的最小值，放到最左邊。',
-      bubble: '逐對比較相鄰值。每輪把最大值推到最右邊。'
+      insertion: '左側逐漸形成有序區，新值會從右邊依序插入正確位置。',
+      selection: '每輪從未排序區挑出最小值，放到目前最左邊。',
+      bubble: '相鄰兩數逐對比較，每一輪把最大值一路推到最右邊。'
     }[algorithm]);
     if (algorithm === 'insertion') {
       if (items.length) sorted.add(0);
@@ -83,11 +83,11 @@
         let cursor = index;
         while (cursor > 0 && compare(cursor - 1, cursor) > 0) {
           const value = items[cursor].value;
-          swap(cursor - 1, cursor, `${value} 向左一格，繼續找插入位置。`);
+          swap(cursor - 1, cursor, `${value} 往左移動一格，繼續找插入位置。`);
           cursor--;
         }
         sorted.add(index);
-        frame(`索引 0 到 ${index} 已經有序。`, 'settle');
+        frame(`索引 0 到 ${index} 已經排好序。`, 'settle');
       }
     } else if (algorithm === 'selection') {
       for (let index = 0; index < items.length - 1; index++) {
@@ -95,24 +95,24 @@
         for (let cursor = index + 1; cursor < items.length; cursor++) {
           if (compare(smallest, cursor) > 0) {
             smallest = cursor;
-            frame(`目前最小值是 ${items[smallest].value}。`, 'candidate', [smallest]);
+            frame(`目前找到的最小值是 ${items[smallest].value}。`, 'candidate', [smallest]);
           }
         }
-        if (index !== smallest) swap(index, smallest, `把最小值 ${items[smallest].value} 放到索引 ${index}。`);
+        if (index !== smallest) swap(index, smallest, `把最小值 ${items[smallest].value} 交換到索引 ${index}。`);
         sorted.add(index);
-        frame(`索引 ${index} 已經定位。`, 'settle');
+        frame(`索引 ${index} 的位置已經確定。`, 'settle');
       }
     } else {
       for (let end = items.length - 1; end > 0; end--) {
         let swapped = false;
         for (let index = 0; index < end; index++) {
           if (compare(index, index + 1) > 0) {
-            swap(index, index + 1, '相鄰值交換，大的往右。');
+            swap(index, index + 1, '相鄰兩數交換，把較大的值往右移。');
             swapped = true;
           }
         }
         sorted.add(end);
-        frame(swapped ? `索引 ${end} 已經定位。` : '這一輪沒有發生交換，可以結束排序。', 'settle');
+        frame(swapped ? `索引 ${end} 的位置已經確定。` : '這一輪完全沒有發生交換，整個數列已經有序，提前結束。', 'settle');
         if (!swapped) break;
       }
     }
@@ -180,23 +180,23 @@
   }
 
   function searchTrace(values, target) {
-    const trace = [{ left: 0, right: values.length, middle: -1, probes: 0, note: '整列都是候選範圍。' }];
+    const trace = [{ left: 0, right: values.length, middle: -1, probes: 0, note: '一開始整條數列都在候選範圍內。' }];
     let left = 0;
     let right = values.length;
     let probes = 0;
     while (left < right) {
       const middle = Math.floor((left + right) / 2);
       const value = values[middle];
-      const note = value < target ? `${value} < ${target}，左界移到 M + 1。` :
-        value === target ? `${value} = ${target}，右界移到 M，繼續找第一筆。` :
-        `${value} > ${target}，右界移到 M。`;
+      const note = value < target ? `${value} < ${target}，把左界移到 M + 1。` :
+        value === target ? `${value} = ${target}，先把右界縮到 M，繼續往左找第一筆符合的位置。` :
+        `${value} > ${target}，把右界縮到 M。`;
       trace.push({ left, right, middle, probes: ++probes, note });
       if (value < target) left = middle + 1;
       else right = middle;
     }
     const match = values[left] === target;
     trace.push({ left, right, middle: -1, probes, done: true, match,
-      note: match ? `第一筆 ${target} 位於索引 ${left}。` : `找不到 ${target}。插入索引 ${left} 可維持有序。` });
+      note: match ? `第一筆 ${target} 位於索引 ${left}。` : `數列中找不到 ${target}，插在索引 ${left} 可維持由小到大排序。` });
     return trace;
   }
 
@@ -208,11 +208,11 @@
     function frame(note, active = [], done = false) {
       trace.push({ values: heap.slice(), active, removed, swaps, note, done });
     }
-    frame(heap.length ? '每個父節點都小於或等於子節點，最小值在堆頂。' : '堆是空的。插入的第一個值會成為堆頂。');
+    frame(heap.length ? '每個父節點都小於或等於子節點，因此最小值一定位在堆積頂端。' : '目前堆積是空的，插入的第一個數值就會成為頂端節點。');
     if (operation === 'insert') {
       heap.push(value);
       let child = heap.length - 1;
-      frame(`把 ${value} 放在陣列尾端，對照它的父節點。`, [child]);
+      frame(`先把 ${value} 放到陣列尾端，再跟它的父節點比較。`, [child]);
       while (child > 0) {
         const parent = Math.floor((child - 1) / 2);
         if (heap[parent] <= heap[child]) {
@@ -231,7 +231,7 @@
       if (heap.length) {
         heap[0] = last;
         let parent = 0;
-        frame(`取出 ${removed}，把尾端的 ${last} 搬到堆頂。`, [parent]);
+        frame(`取出頂端的 ${removed}，把陣列尾端的 ${last} 補到頂端位置。`, [parent]);
         while (parent * 2 + 1 < heap.length) {
           const left = parent * 2 + 1;
           const right = left + 1;
@@ -248,7 +248,7 @@
         }
       }
     }
-    if (operation) frame(heap.length ? `堆頂是 ${heap[0]}，所有父子關係都已符合堆序。` : '堆現在是空的。', [], true);
+    if (operation) frame(heap.length ? `堆積頂端為 ${heap[0]}，所有父子節點都已符合堆積序。` : '堆積現在是空的。', [], true);
     return trace;
   }
 
@@ -360,8 +360,8 @@
       });
     }
     snapshot(root
-      ? `${avl ? 'AVL 樹' : '普通 BST'} 目前高度 ${treeHeight(root)}，中序走訪必由小到大排列。`
-      : '樹是空的。插入第一個數值就會成為樹根。', [], [], !operation || operation === 'idle');
+      ? `${avl ? 'AVL 樹' : '普通 BST'}目前樹高為 ${treeHeight(root)}，中序走訪一定會由小到大排列。`
+      : '樹目前是空的，插入的第一個數值會成為樹根。', [], [], !operation || operation === 'idle');
     if (!operation || operation === 'idle') return trace;
 
     if (operation === 'insert') {
@@ -371,7 +371,7 @@
         return trace;
       }
       if (countTreeNodes(root) >= 15) {
-        snapshot('最多示範 15 個節點，先刪掉幾個再插入。', [], [], true);
+        snapshot('最多示範 15 個節點，請先刪除幾個再插入新數值。', [], [], true);
         return trace;
       }
       const path = [];
@@ -381,12 +381,12 @@
         comparisons++;
         path.push(cursor);
         if (target === cursor.key) {
-          snapshot(`${target} 已經在樹裡，不重複插入。`, path.map(n => n.key), [], true);
+          snapshot(`${target} 已經存在樹裡了，不重複插入。`, path.map(n => n.key), [], true);
           duplicate = true;
           break;
         }
         const goLeft = target < cursor.key;
-        snapshot(`${target} ${goLeft ? '<' : '>'} ${cursor.key}，往${goLeft ? '左' : '右'}子樹找空位。`, path.map(n => n.key));
+        snapshot(`${target} ${goLeft ? '<' : '>'} ${cursor.key}，往${goLeft ? '左' : '右'}子樹繼續找空位。`, path.map(n => n.key));
         const next = goLeft ? cursor.left : cursor.right;
         if (!next) {
           const leaf = { key: target, left: null, right: null, height: 1 };
@@ -394,7 +394,7 @@
           else cursor.right = leaf;
           path.push(leaf);
           for (let i = path.length - 1; i >= 0; i--) refreshTree(path[i]);
-          snapshot(`把 ${target} 接在 ${cursor.key} 的${goLeft ? '左' : '右'}邊。`, [cursor.key, target]);
+          snapshot(`把 ${target} 接在 ${cursor.key} 的${goLeft ? '左' : '右'}子節點位置。`, [cursor.key, target]);
           break;
         }
         cursor = next;
@@ -416,30 +416,30 @@
               const childKey = node.left.key;
               node.left = rotateLeft(node.left);
               rotations++;
-              snapshot(`${node.key} 左邊過深（BF=${bf}）且是 LR 折彎，先左旋子節點 ${childKey}。`, [], [childKey, node.left.key]);
+              snapshot(`${node.key} 左側過深（BF=${bf}）且形成 LR 折彎，先左旋它的左子節點 ${childKey}。`, [], [childKey, node.left.key]);
             }
             const oldKey = node.key;
             const rotated = rotateRight(node);
             replaceInParent(rotated);
             rotations++;
-            snapshot(`右旋 ${oldKey}，讓 ${rotated.key} 升上來恢復平衡。`, [], [rotated.key, oldKey]);
+            snapshot(`接著右旋 ${oldKey}，讓 ${rotated.key} 升上來恢復平衡。`, [], [rotated.key, oldKey]);
           } else {
             if (balanceFactor(node.right) > 0) {
               const childKey = node.right.key;
               node.right = rotateRight(node.right);
               rotations++;
-              snapshot(`${node.key} 右邊過深（BF=${bf}）且是 RL 折彎，先右旋子節點 ${childKey}。`, [], [childKey, node.right.key]);
+              snapshot(`${node.key} 右側過深（BF=${bf}）且形成 RL 折彎，先右旋它的右子節點 ${childKey}。`, [], [childKey, node.right.key]);
             }
             const oldKey = node.key;
             const rotated = rotateLeft(node);
             replaceInParent(rotated);
             rotations++;
-            snapshot(`左旋 ${oldKey}，讓 ${rotated.key} 升上來恢復平衡。`, [], [rotated.key, oldKey]);
+            snapshot(`接著左旋 ${oldKey}，讓 ${rotated.key} 升上來恢復平衡。`, [], [rotated.key, oldKey]);
           }
           for (let j = i - 1; j >= 0; j--) refreshTree(path[j]);
         }
       }
-      snapshot(`完成插入 ${target}，目前樹高 ${treeHeight(root)}。`, [target], [], true);
+      snapshot(`完成插入 ${target}，目前樹高為 ${treeHeight(root)}。`, [target], [], true);
       return trace;
     }
 
@@ -454,10 +454,10 @@
           return trace;
         }
         const goLeft = target < cursor.key;
-        snapshot(`${target} ${goLeft ? '<' : '>'} ${cursor.key}，往${goLeft ? '左' : '右'}找。`, visited);
+        snapshot(`${target} ${goLeft ? '<' : '>'} ${cursor.key}，往${goLeft ? '左' : '右'}子樹繼續找。`, visited);
         cursor = goLeft ? cursor.left : cursor.right;
       }
-      snapshot(`走到空位，樹裡沒有 ${target}（比較 ${comparisons} 次）。`, visited, [], true, false);
+      snapshot(`走到空位了，樹裡面沒有 ${target}（共比較 ${comparisons} 次）。`, visited, [], true, false);
       return trace;
     }
 
@@ -466,24 +466,24 @@
         if (!node) return { node: null, removed: false };
         comparisons++;
         if (key < node.key) {
-          snapshot(`${key} < ${node.key}，往左找要刪除的節點。`, [node.key]);
+          snapshot(`${key} < ${node.key}，往左子樹找要刪除的節點。`, [node.key]);
           const res = removeNode(node.left, key);
           node.left = res.node;
           if (!res.removed) return { node, removed: false };
         } else if (key > node.key) {
-          snapshot(`${key} > ${node.key}，往右找要刪除的節點。`, [node.key]);
+          snapshot(`${key} > ${node.key}，往右子樹找要刪除的節點。`, [node.key]);
           const res = removeNode(node.right, key);
           node.right = res.node;
           if (!res.removed) return { node, removed: false };
         } else {
           if (!node.left || !node.right) {
             const replacement = node.left || node.right;
-            snapshot(replacement ? `刪除 ${key}，由子節點 ${replacement.key} 接手。` : `刪除葉節點 ${key}。`, [key]);
+            snapshot(replacement ? `刪除 ${key}，並由它的子節點 ${replacement.key} 接手位置。` : `直接刪除葉節點 ${key}。`, [key]);
             return { node: replacement, removed: true };
           }
           let succ = node.right;
           while (succ.left) succ = succ.left;
-          snapshot(`${key} 有兩個子節點，改用右子樹最小值 ${succ.key} 補位。`, [key, succ.key]);
+          snapshot(`${key} 有兩個子節點，改找右子樹裡的最小值 ${succ.key} 來補位。`, [key, succ.key]);
           node.key = succ.key;
           const res = removeNode(node.right, succ.key);
           node.right = res.node;
@@ -493,13 +493,13 @@
           const oldKey = node.key;
           node = balanceNode(node);
           rotations++;
-          snapshot(`刪除後 ${oldKey} 失衡，旋轉重新平衡。`, [], [node.key, oldKey]);
+          snapshot(`刪除後節點 ${oldKey} 失衡，透過旋轉重新恢復平衡。`, [], [node.key, oldKey]);
         }
         return { node, removed: true };
       }
       const outcome = removeNode(root, target);
       root = outcome.node;
-      snapshot(outcome.removed ? `已刪除 ${target}，目前樹高 ${treeHeight(root)}。` : `樹裡沒有 ${target}，結構不變。`, [], [], true, outcome.removed);
+      snapshot(outcome.removed ? `已刪除 ${target}，目前樹高為 ${treeHeight(root)}。` : `樹裡面沒有 ${target}，結構維持不變。`, [], [], true, outcome.removed);
     }
     return trace;
   }
@@ -557,7 +557,7 @@
 
     const initialCount = countItems();
     snap(
-      `雜湊函數 h(k) = k mod ${capacity}，目前共 ${initialCount} 筆（負載因子 α = ${(initialCount / capacity).toFixed(2)}）。`,
+      `雜湊函式 h(k) = k mod ${capacity}，目前共有 ${initialCount} 筆資料（負載因子 α = ${(initialCount / capacity).toFixed(2)}）。`,
       -1,
       [],
       !operation || operation === 'idle'
@@ -565,7 +565,7 @@
     if (!operation || operation === 'idle') return trace;
 
     const slot = hashSlotIndex(key, capacity);
-    snap(`先算桶位：h(${key}) = ${key} mod ${capacity} = ${slot}。`, slot, [slot]);
+    snap(`先計算桶位：h(${key}) = ${key} mod ${capacity} = ${slot}。`, slot, [slot]);
 
     if (!probing) {
       const chain = buckets[slot];
@@ -573,22 +573,22 @@
         probes++;
         if (chain[i] === key) {
           if (operation === 'insert') {
-            snap(`桶 ${slot} 裡已經有 ${key}，不重複放入。`, slot, [slot], true, true);
+            snap(`桶 ${slot} 裡已經有 ${key} 了，不重複放入。`, slot, [slot], true, true);
           } else if (operation === 'search') {
-            snap(`在桶 ${slot} 第 ${i + 1} 個位置找到 ${key}（檢查 ${probes} 次）。`, slot, [slot], true, true);
+            snap(`在桶 ${slot} 第 ${i + 1} 個位置找到 ${key}（共檢查 ${probes} 次）。`, slot, [slot], true, true);
           } else {
             chain.splice(i, 1);
-            snap(`從桶 ${slot} 移除了 ${key}。`, slot, [slot], true, true);
+            snap(`已從桶 ${slot} 移除 ${key}。`, slot, [slot], true, true);
           }
           return trace;
         }
-        snap(`比對桶 ${slot} 第 ${i + 1} 格的 ${chain[i]}，繼續往後找。`, slot, [slot]);
+        snap(`比對桶 ${slot} 第 ${i + 1} 格的 ${chain[i]} 不相符，繼續往後找。`, slot, [slot]);
       }
       if (operation === 'insert') {
         chain.push(key);
-        snap(`把 ${key} 接到桶 ${slot} 的尾端（目前鏈長 ${chain.length}）。`, slot, [slot], true, true);
+        snap(`把 ${key} 接到桶 ${slot} 串列的尾端（目前鏈長 ${chain.length}）。`, slot, [slot], true, true);
       } else {
-        snap(`桶 ${slot} 走到鏈尾都沒有 ${key}。`, slot, [slot], true, false);
+        snap(`桶 ${slot} 走到鏈尾都沒看到 ${key}。`, slot, [slot], true, false);
       }
       return trace;
     }
@@ -606,41 +606,41 @@
           buckets[targetSlot] = { key, state: 'occupied' };
           snap(
             firstTombstone !== -1
-              ? `確認沒有重複後，把 ${key} 放進先前記住的刪除格 ${targetSlot}。`
-              : `第 ${pos} 格是空的，直接放入 ${key}。`,
+              ? `確認後面沒有重複鍵後，把 ${key} 放進先前記下的刪除標記格 ${targetSlot}。`
+              : `第 ${pos} 格是空的，直接把 ${key} 放進去。`,
             targetSlot,
             path,
             true,
             true
           );
         } else {
-          snap(`探測到空格 ${pos}，表示表裡沒有 ${key}。`, pos, path, true, false);
+          snap(`探測到空格 ${pos}，代表表裡沒有 ${key}。`, pos, path, true, false);
         }
         return trace;
       }
       if (cell.state === 'tombstone') {
         if (firstTombstone === -1) firstTombstone = pos;
-        snap(`第 ${pos} 格是刪除標記 ✕，不能停下來，繼續往下一格找。`, pos, path);
+        snap(`第 ${pos} 格是刪除標記 ✕，查詢不能在這裡停下，繼續往下一格找。`, pos, path);
         continue;
       }
       if (cell.key === key) {
         if (operation === 'insert') {
-          snap(`第 ${pos} 格已經存著 ${key}，不重複放入。`, pos, path, true, true);
+          snap(`第 ${pos} 格已經存著 ${key} 了，不重複放入。`, pos, path, true, true);
         } else if (operation === 'search') {
           snap(`在第 ${pos} 格找到 ${key}（共探測 ${probes} 次）。`, pos, path, true, true);
         } else {
           buckets[pos] = { key: null, state: 'tombstone' };
-          snap(`把第 ${pos} 格標成刪除標記 ✕，後面的碰撞鍵才找得到路。`, pos, path, true, true);
+          snap(`把第 ${pos} 格改成刪除標記 ✕，這樣後面的碰撞鍵才找得到路。`, pos, path, true, true);
         }
         return trace;
       }
-      snap(`第 ${pos} 格被 ${cell.key} 佔住了，線性往下一格 ${(pos + 1) % capacity} 探測。`, pos, path);
+      snap(`第 ${pos} 格已被 ${cell.key} 佔用，改往下一格 ${(pos + 1) % capacity} 線性探測。`, pos, path);
     }
     if (operation === 'insert' && firstTombstone !== -1) {
       buckets[firstTombstone] = { key, state: 'occupied' };
-      snap(`繞一圈沒看到重複鍵，把 ${key} 放進刪除標記格 ${firstTombstone}。`, firstTombstone, path, true, true);
+      snap(`繞完一圈都沒看到重複鍵，把 ${key} 放進先前記下的刪除標記格 ${firstTombstone}。`, firstTombstone, path, true, true);
     } else if (operation === 'insert') {
-      snap(`表已滿（${capacity} / ${capacity}），放不下 ${key} 了。`, -1, path, true, false);
+      snap(`雜湊表已滿（${capacity} / ${capacity}），放不下 ${key} 了。`, -1, path, true, false);
     } else {
       snap(`繞完 ${capacity} 格都沒找到 ${key}。`, -1, path, true, false);
     }
@@ -865,7 +865,7 @@
       track.note.textContent = frame.phase === 'done' && tags.some(Boolean)
         ? '排序完成。' + (frame.origins.every((original, index) =>
           index === 0 || frame.values[index - 1] !== frame.values[index] || frame.origins[index - 1] < original)
-          ? '等值維持原順序。' : '等值的相對順序改了。')
+          ? '相同數值仍維持原本的先後順序。' : '相同數值的相對順序改變了。')
         : frame.note;
       return `${SORT_NAMES[track.algorithm.value]}，${track.note.textContent} 比較 ${frame.comparisons} 次，交換 ${frame.swaps} 次。`;
     }).join(' '), announce, 300);
@@ -927,7 +927,7 @@
       event.preventDefault();
       const next = readNumbers(input.value);
       if (!next) {
-        error.textContent = '輸入 2～12 個 −99 到 99 的整數，以逗號或空格分隔。';
+        error.textContent = '請輸入 2 到 12 個 −99 至 99 的整數，以逗號或空白分隔。';
         error.hidden = false;
         input.setAttribute('aria-invalid', 'true');
         announce(error.textContent);
@@ -1045,8 +1045,8 @@
     erase: { label: '清除', glyph: '×' }
   };
   const PATH_ALGORITHMS = {
-    bfs: { label: 'BFS', description: '依步數逐層展開。' },
-    dijkstra: { label: 'Dijkstra', description: '取出累計費用最低的格子。' }
+    bfs: { label: 'BFS', description: '依步數由近到遠逐層展開。' },
+    dijkstra: { label: 'Dijkstra', description: '每次挑累計費用最低的格子繼續展開。' }
   };
   const coordinate = index => `第 ${Math.floor(index / COLS) + 1} 列，第 ${index % COLS + 1} 欄`;
   const endPath = frame => frame.done && !frame.route.length;
@@ -1133,17 +1133,17 @@
         result.cost.textContent = entry.cost ?? '—';
         result.visited.textContent = entry.visited.length;
       }
-      if (endPath(frame)) pathNote.textContent = '前緣已清空，起點與終點沒有連通。';
+      if (endPath(frame)) pathNote.textContent = '前緣已經清空，起點與終點之間沒有連通路徑。';
       else if (frame.done) {
         const bfs = snapshots.bfs;
         const dijkstra = snapshots.dijkstra;
         if (bfs.done && dijkstra.done && bfs.cost > dijkstra.cost) {
-          pathNote.textContent = `Dijkstra 少花 ${bfs.cost - dijkstra.cost}，走 ${dijkstra.route.length - 1} 步。BFS 走 ${bfs.route.length - 1} 步。`;
-        } else pathNote.textContent = `到達終點，走了 ${frame.route.length - 1} 步，費用 ${frame.cost}。`;
-      } else if (frame.current === -1) pathNote.textContent = '先選工具改地圖。進入格子時，支付該格的費用。';
+          pathNote.textContent = `Dijkstra 省下了 ${bfs.cost - dijkstra.cost} 點費用（走了 ${dijkstra.route.length - 1} 步）；BFS 走了 ${bfs.route.length - 1} 步。`;
+        } else pathNote.textContent = `抵達終點，共走 ${frame.route.length - 1} 步，總費用為 ${frame.cost}。`;
+      } else if (frame.current === -1) pathNote.textContent = '可以先選上方工具修改地圖；每次踏進格子時，就會支付該格的費用。';
       else {
         const measure = algorithm === 'bfs' ? '已走步數' : '累計費用';
-        pathNote.textContent = `取出${coordinate(frame.current)}。${measure} ${frame.distance[frame.current]}，前緣還有 ${frame.frontier.length} 格。`;
+        pathNote.textContent = `取出${coordinate(frame.current)}，目前${measure}為 ${frame.distance[frame.current]}，前緣還有 ${frame.frontier.length} 格待處理。`;
       }
       return PATH_ALGORITHMS[algorithm].label + '，' + pathNote.textContent;
     }
@@ -1367,22 +1367,22 @@
     <div class="exploration-heap-layout">
       <div class="exploration-dark exploration-tree">
         <div class="exploration-tree-figure" role="img"></div>
-        ${legend([['active', '目前操作'], ['settled', '堆頂']], true)}
+        ${legend([['active', '目前操作'], ['settled', '堆積頂端']], true)}
       </div>
       <div class="exploration-heap-summary">
         <dl class="exploration-search-metrics">
-          <div><dt>堆頂</dt><dd data-explore-heap-top>—</dd></div>
+          <div><dt>堆積頂端</dt><dd data-explore-heap-top>—</dd></div>
           <div><dt>取出</dt><dd data-explore-heap-output>—</dd></div>
           <div><dt>交換</dt><dd data-explore-heap-swaps>0</dd></div>
         </dl>
         <p data-explore-heap-note></p>
         <div class="exploration-heap-array">
-          <h5>對應陣列</h5><ol aria-label="最小堆陣列"></ol>
+          <h5>對應陣列</h5><ol aria-label="最小堆積陣列"></ol>
           <code>parent(i) = ⌊(i − 1) / 2⌋</code>
         </div>
       </div>
     </div>
-    <div class="exploration-presets exploration-mode-presets" role="group" aria-label="最小堆範例">${presetButtons(HEAP_PRESETS)}${resetButton}</div>`;
+    <div class="exploration-presets exploration-mode-presets" role="group" aria-label="最小堆積範例">${presetButtons(HEAP_PRESETS)}${resetButton}</div>`;
     const figure = panel.querySelector('.exploration-tree-figure');
     const array = panel.querySelector('.exploration-heap-array ol');
     const input = panel.querySelector('[data-explore-heap-input]');
@@ -1402,7 +1402,7 @@
       const nodes = frame.values.map((value, i) => ({
         value, ...treePosition(i), state: frame.active.includes(i) ? 'active' : i === 0 ? 'top' : ''
       }));
-      figure.setAttribute('aria-label', nodes.length ? '依照樹的各層從左到右：' + frame.values.join('，') : '空堆');
+      figure.setAttribute('aria-label', nodes.length ? '依照樹的各層從左到右：' + frame.values.join('，') : '空堆積');
       figure.innerHTML = nodes.length ? `<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
         ${nodes.slice(1).map((node, offset) => {
           const parent = nodes[Math.floor(offset / 2)];
@@ -1410,7 +1410,7 @@
           return `<line x1="${parent.x}" y1="${parent.y}" x2="${node.x}" y2="${node.y}" vector-effect="non-scaling-stroke"${active ? ' data-active="true"' : ''}/>`;
         }).join('')}</svg>
         ${nodes.map((node, i) => `<span class="exploration-tree-node" data-explore-node="${i}" data-state="${node.state}" style="--exploration-x:${node.x}%;--exploration-y:${node.y}%">${node.value}</span>`).join('')}`
-        : '<p class="exploration-tree-empty">空堆</p>';
+        : '<p class="exploration-tree-empty">空堆積</p>';
       array.innerHTML = frame.values.map((value, i) =>
         `<li data-explore-heap-index="${i}" data-state="${nodes[i].state}" aria-label="索引 ${i}，數值 ${value}"><span>${value}</span><small aria-hidden="true">${i}</small></li>`
       ).join('');
@@ -1432,14 +1432,14 @@
     }
     const paintPresets = wirePresets(panel, applyPreset, () => {
       applyPreset('grow');
-      announce('已還原最小堆。');
+      announce('已還原最小堆積。');
     });
     function operate(action) {
       const button = action === 'insert' ? add : remove;
       if (button.getAttribute('aria-disabled') === 'true') {
         const current = trace[index];
         if (index < trace.length - 1) announce('到達結果後可執行下一筆操作。');
-        else if (current.values.length === 15) announce('堆已達 15 個值，取出一筆即可繼續插入。');
+        else if (current.values.length === 15) announce('堆積已滿 15 個數值，先取出一筆才能繼續插入。');
         return;
       }
       trace = heapTrace(trace[index].values, action, input.valueAsNumber);

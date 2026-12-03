@@ -4,99 +4,99 @@
 
 [線上閱讀](https://susuky.github.io/data-structures-algorithms-notes/) · [學習路徑](index.html#learning-path) · [實作評測](index.html#engineering-workshop) · [73 類索引](index.html#topic-categories) · [工程實戰](index.html#engineering-path) · [單檔 HTML](index.html) · [原始碼 ZIP](data-structures-algorithms-source.zip)
 
-**25 章、177 個閱讀單元、190 道應用評量、39 道 Python／JavaScript 實作題。** 每個閱讀單元都有對應的自動評量；圖解包含 74 種逐步模型、6 個探索工作台，以及 14 個進階互動實驗。從陣列、雜湊與搜尋，學到字串索引、圖論、效能分析，再把演算法用進 RAG、推論排程與重試去重。
+這份教材包含 **25 章、177 個閱讀單元、190 道應用評量與 39 道 Python／JavaScript 實作題**。每個閱讀單元都配有自動評量，圖解系統則提供 74 種逐步模型、6 個探索工作台與 14 個進階互動實驗。內容從基礎的陣列、雜湊與搜尋出發，一路延伸到字串索引、圖論與效能分析，最後帶你把演算法實際用在 RAG 檢索、推論排程與重試去重等系統場景。
 
-下載 `index.html` 後直接開啟，就能離線閱讀、操作模型、寫程式並執行 Python 或 JavaScript。Python 使用隨教材封裝的正式 Pyodide 執行環境與標準函式庫。
+下載 `index.html` 並用瀏覽器開啟後，就能完全離線閱讀、操作互動模型、撰寫程式並執行 Python 或 JavaScript。其中的 Python 執行環境採用隨教材一同封裝的正式 Pyodide 執行期與標準函式庫，不需額外安裝套件。
 
 ## 工程實戰：把程式交到別人手上
 
-從訓練導覽進入 [工程實戰](index.html#engineering-path)。每個專案都有「教學」「作品與評審」「推理練習」，可直接下載離線 ZIP。
+從訓練導覽就能進入 [工程實戰](index.html#engineering-path)。每個專案都拆成「教學」、「作品與評審」與「推理練習」三個部分，也支援直接下載離線 ZIP。
 
 | 專案 | 實際操作與交付 |
 |---|---|
-| [執行緒、程序與記憶體](practice/engineering/runtime/README.md) | 重現 lost update、修有界佇列、取消與 deadline；實跑 socket、Windows spawn、串流與記憶體量測。 |
-| [接手查詢服務與大型程式庫](practice/engineering/codebase/README.md) | 沿 API 追到儲存與索引，修租戶隔離、版本與分頁；用獨立模型比對，閱讀本機 CPython executor 原始碼。 |
-| [面試與工程交付](practice/engineering/career/README.md) | 六週完成需求、實作、故障、效能、採用與交接；練排程反例、code review、串流 Top-K、英文技術說明與投資決策。 |
-| [四場混合題實戰](practice/capstones/mixed-systems/README.md) | 在成本受限路徑、加權排程、租戶配額與動態連通中結合多種資料結構，使用獨立 oracle 驗收。 |
+| [執行緒、程序與記憶體](practice/engineering/runtime/README.md) | 重現 lost update 問題，實作有界佇列、任務取消與 deadline 控制；實際執行 socket、Windows spawn、串流處理與記憶體用量量測。 |
+| [接手查詢服務與大型程式庫](practice/engineering/codebase/README.md) | 順著 API 追查到底層儲存與索引實作，修復租戶隔離、版本控制與分頁邏輯；透過獨立模型比對結果，並閱讀本機 CPython executor 原始碼。 |
+| [面試與工程交付](practice/engineering/career/README.md) | 模擬六週開發週期，完整走過需求釐清、實作、故障排除、效能調校、組織採用與交接；練習排程反例、code review、串流 Top-K、英文技術說明與投資決策。 |
+| [四場混合題實戰](practice/capstones/mixed-systems/README.md) | 在成本受限路徑、加權排程、租戶配額與動態連通等情境中組合多種資料結構，並透過獨立 oracle 進行驗收。 |
 
-工程實戰共 5 個專案、22 個作品交付階段、38 道開放推理題。完成作品與條件自查後，可下載含該版本作品的評審 HTML；評審離線填寫並下載 JSON，再由作者匯回。修改作品會要求重新自查，前一版評語留在歷史紀錄。計時面試保存草稿、提示使用與每一輪結果；七天後回顧已交付的作品。
+工程實戰共有 5 個專案、22 個作品交付階段與 38 道開放推理題。完成作品與條件自我檢查後，就能匯出包含該版本作品的評審用 HTML 檔；評審人員可離線填寫評語並下載 JSON，交由作者匯回系統。只要作品經過修改，就必須重新進行自我檢查，前一版的評語則會留在歷史紀錄中。計時面試模式會自動保存草稿、提示使用紀錄與每一輪結果，並提醒你在七天後回顧已交付的作品。
 
-工程進度接入「今天」「我的進展」、全站搜尋與 JSON／Markdown 匯出。課文另有靜態閱讀與列印入口。
+工程實戰的進度會同步整合進「今天」、「我的進展」、全站搜尋以及 JSON／Markdown 匯出功能，課文頁面也另外提供靜態閱讀與列印入口。
 
 
 ## Principal：帶人做出更好的決定
 
-[開始領導情境](../system-design-notes/index.html?project=capstone-principal-leadership&projectTab=build&projectStep=listen#engineering-path)：練習聆聽、主持分歧、向上溝通、授權與教練、事故溝通，以及組織採用。六個主題各有三組限制；先提出決定，再處理新事件，把首次提案、修訂與交接帶回作品。
+[開始領導情境](../system-design-notes/index.html?project=capstone-principal-leadership&projectTab=build&projectStep=listen#engineering-path)：練習深度聆聽、主持技術分歧、向上溝通、授權與教練指導、事故溝通，以及推動組織採用。六個主題各有三組限制條件；你必須針對情境提出初步決定，接著應對突發事件，最後把首次提案、修訂過程與交接文件整理成作品。
 
-評審頁提供逐項四級量表、具體證據、變更條件答辯與採用情境。收到回饋後優先修訂；修改作品會保留舊版評語，最新作品重新評閱。演練草稿、過去決定與正式作品隨進度一起保存。
+評審頁提供逐項四級評量表、具體證據檢核、變更條件答辯與組織採用情境。收到回饋後應優先修訂；修改作品時舊版評語仍會保留，最新版本的作品則會重新接受審閱。所有的演練草稿、歷史決定與正式作品都會跟著學習進度一併保存。
 
-選定 Junior 到 Principal 的工程方向後，今天的訓練會接到對應作品，依未完成練習、錯題新情境、到期複習與待修訂作品安排。新學員可以直接從首組題目開始。
+選定從 Junior 到 Principal 的工程方向後，「今天的訓練」就會自動串接對應的作品，依照未完成的練習、錯題衍生的新情境、到期複習與待修訂作品來排程。剛開始的新學員也可以直接從第一組題目著手。
 
-[後訓練專題](../system-design-notes/index.html?project=capstone-post-training&projectTab=learn#engineering-path) 提供可在 CPU 執行的 DPO、群組切分、成對評估、reward hacking 反例與發布取捨；[選擇深入領域](docs/career-specializations.md) 對應研究、ML 基礎設施、推論、後訓練與即時系統的作品。
+[後訓練專題](../system-design-notes/index.html?project=capstone-post-training&projectTab=learn#engineering-path) 提供可在 CPU 上直接執行的 DPO 訓練、群組切分、成對評估、reward hacking 反例與發布取捨練習；另外也可以在 [選擇深入領域](docs/career-specializations.md) 找到對應研究、ML 基礎設施、推論、後訓練與即時系統的專屬作品。
 
 ## Principal 與 Frontier AI：完成可評審的作品
 
-在 [學習路徑](index.html#learning-path) 選擇工程方向與階段，依路線直接打開對應作品。Principal 包含 **6 份領導情境作品與 6 份技術策略作品**，Frontier AI 以跨兩課的 **27 份作品**計算；每一份都要完成實作與自查，匯出評審檔，並匯回對目前版本的評審結果。修改作品後，該項會回到修訂狀態。
+在 [學習路徑](index.html#learning-path) 選定工程方向與職涯階段後，就能順著路線直接打開對應的作品。Principal 路線包含 **6 份領導情境作品與 6 份技術策略作品**，Frontier AI 則以跨兩門課合計 **27 份作品**計算；每一份作品都必須完成實作與自我檢查、匯出評審檔案，並將目前版本的審閱結果匯回系統。一旦修改了作品內容，該項目就會回到修訂狀態。
 
 | 進階專案 | 要完成的工作 | 深入講義 |
 |---|---|---|
-| [自動微分引擎](index.html?project=capstone-autograd-engine&projectTab=learn#engineering-path) | 實作計算圖、broadcast 與矩陣梯度，用自己的引擎訓練模型。 | [自動微分工作簿](docs/autograd-workbook.md) |
-| [Principal 技術策略](../system-design-notes/index.html?project=capstone-principal-strategy&projectTab=learn#engineering-path) | 完成八季投資取捨、資料遷移、平台治理、事故決策與跨團隊採用。 | [Principal 工作簿](../system-design-notes/docs/principal-engineering-workbook.md) |
-| [連續批次推論引擎](../system-design-notes/index.html?project=capstone-inference-engine&projectTab=learn#engineering-path) | 寫出分頁 KV、排程、EOS 與取消，量測實際延遲。 | [推論與平行訓練](../system-design-notes/docs/frontier-systems-workbook.md) |
-| [平行訓練與故障恢復](../system-design-notes/index.html?project=capstone-parallel-training&projectTab=learn#engineering-path) | 拆解 TP、PP、EP，對照輸出與梯度，演練跨程序故障續訓。 | [推論與平行訓練](../system-design-notes/docs/frontier-systems-workbook.md) |
-| [論文復現與原創延伸](../system-design-notes/index.html?project=capstone-research-reproduction&projectTab=learn#engineering-path) | 定義假說、執行配對多 seed 與消融，解讀結果並交付研究報告。 | [研究方法工作簿](../system-design-notes/docs/research-methods-workbook.md) |
+| [自動微分引擎](index.html?project=capstone-autograd-engine&projectTab=learn#engineering-path) | 實作自動微分計算圖、broadcast 機制與矩陣梯度，並用自己寫的引擎訓練模型。 | [自動微分工作簿](docs/autograd-workbook.md) |
+| [Principal 技術策略](../system-design-notes/index.html?project=capstone-principal-strategy&projectTab=learn#engineering-path) | 完成涵蓋八個季度的投資取捨、資料遷移、平台治理、事故決策與跨團隊採用規劃。 | [Principal 工作簿](../system-design-notes/docs/principal-engineering-workbook.md) |
+| [連續批次推論引擎](../system-design-notes/index.html?project=capstone-inference-engine&projectTab=learn#engineering-path) | 實作分頁 KV cache、請求排程、EOS 判斷與取消機制，並實際量測推論延遲。 | [推論與平行訓練](../system-design-notes/docs/frontier-systems-workbook.md) |
+| [平行訓練與故障恢復](../system-design-notes/index.html?project=capstone-parallel-training&projectTab=learn#engineering-path) | 拆解 TP、PP、EP 平行策略，比對輸出數值與梯度，並演練跨程序的故障續訓。 | [推論與平行訓練](../system-design-notes/docs/frontier-systems-workbook.md) |
+| [論文重現與原創延伸](../system-design-notes/index.html?project=capstone-research-reproduction&projectTab=learn#engineering-path) | 定義實驗假說、執行配對多 seed 與消融實驗，完整解讀結果並交付研究報告。 | [研究方法工作簿](../system-design-notes/docs/research-methods-workbook.md) |
 
-從專案的「教學」下載 ZIP，依包內 README 建立自己的實作並執行。把結果 JSON 匯入「我的進展 → 兩課學習護照」，再將程式、命令、量測與決策放到對應作品供評審。兩套資料夾並排存放，即可沿路線跨課開啟；換裝置時用學習護照合併成果。
+從專案的「教學」分頁下載 ZIP 後，照著裡面的 README 建立實作並跑完測試。接著把產生的結果 JSON 匯入「我的進展 → 兩課學習護照」，同時將程式碼、執行命令、量測數據與決策紀錄整理進對應作品中送交評審。只要將兩套教材的資料夾並排存放，就能沿著路線跨課開啟；更換裝置時，也能透過學習護照合併所有成果。
 
 [完整路線、交付順序與驗收方式](docs/advanced-curriculum.md)
 
 ## 陌生題、閉卷推理與可執行專題
 
-[陌生題挑戰](index.html#transfer-lab) 覆蓋全部 25 章。每個題目家族可換變式：構造反例、重建結構、交付最優方案、設計測試，或推導並行與數值運算的狀態。題目會實際驗證答案，合法的不同拓樸順序、背包方案與反例都能通過。推理區再要求不變量、邊界證據與條件變更的說明。
+[陌生題挑戰](index.html#transfer-lab) 涵蓋全部 25 章的內容。每個題組都支援切換多種變式，包含構造反例、重建資料結構、交付最優方案、設計測試案例，或是推導並行與數值運算的狀態變化。系統會實際驗證你的輸出，只要邏輯正確，不同的合法拓樸順序、背包組合與反例都能通過驗證；推理區則會進一步要求寫出不變量、邊界證據與條件改變後的應對說明。
 
-全部 177 個閱讀單元另有「閉卷說一遍」：先寫推理、條件改變後的做法與具體證據，再對照原題推導，自評後排入 1、3、7、14、30 天的回想練習。完成的回想與陌生題挑戰會出現在每日活動；草稿、提示紀錄、評量與合併時保留的版本都能匯出。
+全部 177 個閱讀單元都附有「閉卷說一遍」功能：你必須在未看解答的情況下寫出推導過程、條件改變後的做法與具體證據，寫完後才能對照原題推導進行自評，系統接著會排入 1、3、7、14、30 天的回想練習。完成後的回想練習與陌生題挑戰都會紀錄在每日活動中，包含草稿、提示紀錄、評量結果與合併時保留的版本全都能一併匯出。
 
-陌生題頁面可離線下載三份完整 Python 專題。每份有待修的 starter、行為測試與 reference：
+在陌生題頁面中，你還可以離線下載三份完整的 Python 專題，每份都包含待修復的 starter 程式碼、行為測試與 reference 參考實作：
 
 | 專題 | 要交付的工程證據 |
 |---|---|
-| [查詢索引與效能](practice/projects/profile_index/README.md) | 半開區間查詢、操作量、重複量測及記憶體成本 |
-| [並行帳務與 Outbox](practice/projects/concurrent_ledger/README.md) | SQLite 交易、重送、並行不變量與提交後事件 |
-| [串流 Attention](practice/projects/attention_stream/README.md) | 穩定 softmax、因果遮罩、分塊合併及記憶體取捨 |
+| [查詢索引與效能](practice/projects/profile_index/README.md) | 實作半開區間查詢，並量測操作次數、重複執行效能與記憶體成本 |
+| [並行帳務與 Outbox](practice/projects/concurrent_ledger/README.md) | 實作 SQLite 交易、重送機制、並行不變量檢查與提交後事件發送 |
+| [串流 Attention](practice/projects/attention_stream/README.md) | 實作數值穩定的 softmax、因果遮罩、分塊合併與記憶體空間取捨 |
 
-進入解壓後的專題資料夾，執行 `python test_project.py`，依失敗案例修正 `starter.py`；`python test_project.py --module reference` 可對照參考實作。索引專題另有 `python benchmark.py --module reference`。
+解壓縮後進入專題資料夾，執行 `python test_project.py`，就能根據失敗的測試案例去修改 `starter.py`；想對照參考實作時，可執行 `python test_project.py --module reference`。查詢索引專題另外附有 `python benchmark.py --module reference` 供效能基準測試。
 
-完成實作與量測後，從「學習路徑」接到另一套教材的 [Principal Engineer](../system-design-notes/index.html#principal-lab)，把程式、容量與故障證據帶進跨團隊的技術決策。
+完成實作與效能量測後，從「學習路徑」就能銜接到另一套教材的 [Principal Engineer](../system-design-notes/index.html#principal-lab)，把程式碼實證、容量估算與故障分析帶進跨團隊的技術決策討論裡。
 
 ## 從一節開始，學完就驗證
 
-首頁的「開始訓練」會依 5、15、30 分鐘安排到期複習與新題，也可先做八題能力診斷。作答後會看到推導、錯因與對應教材連結。閱讀頁底部的「練習這一節」只選目前單元的題目。
+首頁的「開始訓練」能依照 5、15、30 分鐘的時間預算安排到期複習與新題目，不確定從哪開始的話，也可以先做一組八題的能力診斷。作答完畢後會立刻顯示完整推導、錯因分析與對應的教材連結；如果只想針對單一主題加強，閱讀頁底部的「練習這一節」會專門挑選目前單元的題目。
 
-[學習路徑](index.html#learning-path) 分成「寫對邊界」「選對結構與搜尋」「推導並驗證」「規模與進階模型」「把演算法接進服務」五段。每章列出前置知識、閱讀進度與獨立答對的題數；可以直接讀單元、練一章，或進入最後的跨課程專題。
+[學習路徑](index.html#learning-path) 將全書切分為「寫對邊界」「選對結構與搜尋」「推導並驗證」「規模與進階模型」「把演算法接進服務」五個階段。每一章都會清楚列出前置知識、目前閱讀進度與獨立答對的題數，讓你自由決定要直接讀單元、刷完整章題目，還是挑戰最後的跨課程專題。
 
-「標記讀完」保存目前單元的閱讀進度。能力進度依獨立作答與到期重答累積。答錯或使用提示後，10 分鐘再練；提早答對會保留原定複習時間。獨立通過後，依 1、3、7、14、30、60 天安排複習；首次答對後再完成兩次到期的無提示作答，會計入「間隔複習通過」。
+按下「標記讀完」會儲存目前單元的閱讀進度，系統則會根據獨立作答與到期重答的表現來累積你的能力進度。如果答錯或看過提示，題目會在 10 分鐘後重新出現；若是提前回來答對，則會保留原本排定的複習時間。獨立通過的題目會依 1、3、7、14、30、60 天的間隔排入複習，只要在首次答對後再完成兩次到期的無提示作答，就會正式計入「間隔複習通過」。
 
-切換練習時，未完成的答案、選項順序、把握程度與草稿會保存在「尚未完成的練習」。同一瀏覽器的分頁會同步訓練進度，閱讀筆記也會自動保存。
+練習到一半切換頁面時，未作答完的答案、選項順序、把握程度與草稿都會自動存進「尚未完成的練習」裡。同一個瀏覽器的不同分頁之間也會即時同步訓練進度，閱讀筆記同樣會自動存檔。
 
-每天會推薦一個對應的工程挑戰：接續未通過的解法、練剛學過的章節、完成延伸題，或隔一週重新實作。學習路徑的每章都有直接開啟實作的入口。
+系統每天都會推薦一個當下最適合的工程挑戰，可能是接續先前卡關的解法、練習剛讀完的章節、補齊延伸題，或是隔一週回來重新實作。在學習路徑的每一章裡，也都附有直接開啟實作題的入口。
 
 ## 直接寫 Python 或 JavaScript
 
-[實作評測](index.html#engineering-workshop) 有 39 題，涵蓋二分搜尋、BFS、DP、LRU、精確滑窗限流、Softmax、向量 Top-K、Token 排程與工程整合。兩語言使用同一組 **1,014 個基礎、差分、反例及規模案例**，各自保存草稿。25 章每章都有可執行的實作，包含 KMP、Lazy Segment Tree、Fenwick Tree、平行邊下的橋、最大流、FFT、後綴自動機、水塘取樣與穩定排序。
+[實作評測](index.html#engineering-workshop) 收錄了 39 道實作題，涵蓋二分搜尋、BFS、動態規劃（DP）、LRU 快取、精確滑窗限流、Softmax、向量 Top-K、Token 排程與工程整合情境。Python 與 JavaScript 共用同一套 **1,014 個基礎、差分、反例及規模測試案例**，並各自獨立保存程式碼草稿。全書 25 章每一章都配有可執行的實作題，內容囊括 KMP、Lazy Segment Tree、Fenwick Tree、平行邊圖中的橋、最大流、FFT、後綴自動機、水塘取樣與穩定排序。
 
-選擇語言後，按「執行評測」或 Ctrl／⌘ + Enter。每個失敗案例都有輸入、預期值、實際值或錯誤訊息。程式在獨立 Worker 執行，可以停止；修改程式或切題會取消前一次評測。Python 的 Tab 插入四個空白，JavaScript 插入兩個。手機可用固定的「題目／程式／結果」按鈕移動。
+選好語言後，點擊「執行評測」或按下 Ctrl／⌘ + Enter 就能開始跑測試。任何失敗的案例都會詳細列出輸入、預期值、實際輸出或錯誤訊息。程式碼會在獨立的 Worker 中執行，隨時都能手動中斷，修改程式或切換題目時也會自動取消前一次尚未跑完的評測。編輯器針對 Python 會將 Tab 轉成四個空白、JavaScript 則轉為兩個空白；在手機版畫面上，可以透過底部的「題目／程式／結果」固定按鈕快速切換檢視。
 
-二分搜尋、前綴和與單調佇列另有 **12 個操作量探測案例**。可以調整規模 `n`，查看元素讀取量如何成長。線性掃描即使輸出正確，超過二分搜尋的讀取預算時，也會指出操作量尚未達標；通過功能與操作量檢查才會取得該題的通過紀錄。「自訂輸入與規模」也能用自己的 JSON 參數試跑。
+二分搜尋、前綴和與單調佇列這類題目還額外配有 **12 個操作量探測案例**，讓你透過調整資料規模 `n` 來觀察元素讀取次數的成長趨勢。舉例來說，即使線性掃描的輸出結果完全正確，只要超過二分搜尋允許的讀取預算，系統就會直接判定操作量未達標；必須同時通過功能驗證與操作量檢查，才會取得該題的通過紀錄。你也可以利用「自訂輸入與規模」填入自己的 JSON 參數來試跑。
 
-Python 標準函式庫可直接使用，例如 `collections`、`math`、`bisect`。也可從「下載 Python 練習與結果」取得練習檔，在本機 Python 執行後匯入 JSON 評測結果；下載區會顯示該題的執行命令。
+線上執行環境可直接匯入 `collections`、`math`、`bisect` 等 Python 標準函式庫。如果想在自己的環境開發，也能透過「下載 Python 練習與結果」取得練習檔案（下載區會提示該題對應的執行指令），在本機用原生 Python 跑完評測後將結果 JSON 匯回教材保存。
 
-完整原始碼另附 [Python 離線練習包](practice/README.md)：39 題模板、1,014 個案例與 12 個操作量檢查。使用本機 Python 完成評測後，可將結果回匯教材保存。
+完整原始碼中還附有 [Python 離線練習包](practice/README.md)，裡面收錄了全部 39 題的程式模板、1,014 個測試案例與 12 個操作量檢查；在本機執行完畢後，同樣能將結果匯回教材裡記錄。
 
-提示逐步展開；「換個條件再練」能開啟另一題並保留目前草稿。提示與參考解法會留下協助紀錄，個人進展會區分獨立通過與有提示完成。JavaScript 與 Python 各自保留草稿，重新整理或切換語言後可以接著寫。
+提示會循序展開；點擊「換個條件再練」可以切換到另一道題目，同時保留原本的草稿。只要查看過提示或參考解法，系統就會留下一筆協助紀錄，並在個人進展中明確區分「獨立通過」與「有提示完成」。JavaScript 與 Python 的草稿分開儲存，無論重新整理頁面或切換語言都能無縫接著寫。
 
 ### 三個跨課程專題
 
-學習路徑會依完整課程／AI 工程及閱讀進度更新推薦，專題會列出先備單元。完成演算法實作後，可以接到系統設計教材驗證容量、契約與故障行為。
+學習路徑會依照你選擇的路線（完整課程或 AI 工程）以及閱讀進度即時更新推薦項目，每個專題也都會標明先備單元。在這裡完成演算法實作後，就能順勢銜接到系統設計教材，進一步驗證系統容量、介面契約與故障時的行為表現。
 
 | 實作評測 | 對應設計工作室 |
 |---|---|
@@ -104,37 +104,34 @@ Python 標準函式庫可直接使用，例如 `collections`、`math`、`bisect`
 | [Token 批次、Admission 與 Deadline](index.html?challenge=code-admission-control#engineering-workshop) | [多租戶 LLM 推論](../system-design-notes/index.html?scenario=llm#engineering-workshop) |
 | [Retry 去重與租戶 Quota](index.html?challenge=code-retry-ledger#engineering-workshop) | [訂單與扣款](../system-design-notes/index.html?scenario=orders#engineering-workshop) |
 
-「我的進展」保留首次獨立通過、一週後再次通過與延伸題成果。嘗試另一種解法失敗時，前次成果會保留，最新未通過的案例也會列出。Markdown 學習成果包含實作程式與這些完成日期。
+「我的進展」會完整記錄首次獨立通過、一週後再次通過以及延伸題的成果。就算之後嘗試新解法時不小心改壞而失敗，先前的通過成果依然會妥善保留，畫面上也會把最新未通過的測試案例列出來方便除錯。匯出的 Markdown 學習成果報告裡，還會一併附上你的實作程式碼與各項完成日期。
 
 ## 帶走進度，在另一台裝置接著學
 
-「我的進展」可匯出 JSON 備份與 Markdown 學習成果。JSON 包含作答、閱讀、筆記、書籤、未完成練習，以及 JavaScript／Python 草稿與實作紀錄。匯入時可選「合併兩份進度」，保留兩台裝置的學習紀錄；選「匯入這份進度」則完整取代目前資料。
+在「我的進展」分頁可以匯出完整的 JSON 備份與 Markdown 學習成果。JSON 檔涵蓋了作答歷史、閱讀進度、個人筆記、書籤、尚未完成的練習，以及 JavaScript／Python 的草稿與實作紀錄。匯入檔案時，選擇「合併兩份進度」能把兩台裝置的紀錄整合起來；如果想完全覆蓋目前的狀態，則選擇「匯入這份進度」。
 
-支援檔案選擇器的瀏覽器還會顯示「建立同步檔」「選擇同步檔」「同步進度」。可以把同步檔放進常用的雲端資料夾，另一台裝置選擇同一份檔案後再同步。讀寫期間的新修改會保留，畫面會提示本次已同步，或有新修改需要再按一次。
+在支援檔案選擇器 API 的瀏覽器中，介面還會顯示「建立同步檔」「選擇同步檔」「同步進度」三個按鈕。你可以把同步檔存在常用的雲端硬碟資料夾裡，換到另一台裝置時只要選取同一份檔案即可同步。如果讀寫檔案期間你在畫面上做了新的修改，系統會保留這些異動，並提示本次已完成同步，或提醒有新變動需要再按一次同步。
 
 ## 六個探索工作台
 
-從側欄「課程地圖」或「互動實驗」進入[探索工作台](index.html#algorithm-labs)，直接改資料、預測下一步，再比較狀態與操作量。
+從側欄的「課程地圖」或「互動實驗」都能進入 [探索工作台](index.html#algorithm-labs)。你可以直接修改輸入資料、在心裡預測演算法的下一步變化，並立即對照實際狀態與操作次數。
 
 | 工作台 | 可以操作什麼 |
 |---|---|
-| 排序與陣列 | 編輯正負數與重複值，用滑鼠或鍵盤重排，同步比較兩種排序 |
-| 加權地圖 | 改地形成本、起點與終點，比較 BFS 與 Dijkstra，觀察斷路結果 |
-| 二分搜尋 | 改排序資料與目標，觀察第一個重複值、找不到時的插入位置 |
-| 堆積 | 逐次插入與取出，同時查看樹形和陣列，試到空堆積 |
-| BST／AVL | 插入節點、比較樹高，逐步查看旋轉如何維持平衡 |
-| 雜湊碰撞 | 切換 chaining 與 linear probing，觀察碰撞、刪除與 tombstone |
+| 排序與陣列 | 自由編輯正負數與重複值，透過滑鼠或鍵盤調整順序，並同步比較兩種排序演算法的過程 |
+| 加權地圖 | 修改地形移動成本、起點與終點，比較 BFS 與 Dijkstra 的搜尋差異，觀察遇到斷路時的結果 |
+| 二分搜尋 | 修改已排序資料與目標值，觀察演算法如何找到第一個重複值，以及找不到時該插在哪個位置 |
+| 堆積 | 逐次執行插入與取出操作，同時對照樹狀圖與底層陣列變化，一直試到空堆積為止 |
+| BST／AVL | 依序插入節點並比較樹高差異，逐步觀察 AVL 旋轉如何維持樹的平衡 |
+| 雜湊碰撞 | 切換 chaining 與 linear probing 兩種策略，觀察發生碰撞、刪除元素與留下 tombstone 標記的過程 |
 
-工作台支援播放、暫停、逐步與鍵盤操作。切換單元會暫停播放；390px 與 320px 手機可操作全部六種模式。
+所有工作台都支援自動播放、暫停、單步執行與鍵盤操作，切換單元時會自動暫停播放；就算在 390px 與 320px 的窄螢幕手機上，也能順暢操作全部六種模式。
 
-## 閱讀與查找
+## 閱讀與搜尋
 
-- **單元／全章**：預設一次讀一節；要對照整章表格與脈絡時切到「全章」。
-- **搜尋與分類**：按 `/` 搜尋正文、程式和練習；[73 類索引](index.html#topic-categories) 可依中英文名稱或群組查找，直接開啟對應單元與模型。
-- **閱讀紀錄**：逐單元完成、筆記、書籤、主題與上次位置保留在目前瀏覽器；不同分頁的閱讀與書籤修改會合併。
-- **手機與列印**：手機從目錄切換單元；列印會展開全書與練習推導。停用 JavaScript 時仍可閱讀正文與靜態圖。
+閱讀頁面預設一次顯示單一節的內容，方便專注吸收；需要對照整章的表格或前後脈絡時，可以隨時切換成「全章」模式。想找特定主題時，按 `/` 就能搜尋全書正文、程式碼與練習題，也能直接到 [73 類索引](index.html#topic-categories) 依中英文名稱或群組查詢，點下去就能打開對應的單元與互動模型。
 
-將 `data-structures-algorithms-notes` 與 `system-design-notes` 並排放在同一上層資料夾，即可切換教材與跨課程專題。
+你的逐單元完成狀態、筆記、書籤、主題設定與上次閱讀位置都會保存在目前的瀏覽器裡，不同分頁之間的閱讀進度與書籤修改還會自動合併。在手機上可從目錄切換單元，開啟列印模式則會展開全書內容與練習題推導；就算停用 JavaScript，依然能正常閱讀正文與靜態圖表。只要將 `data-structures-algorithms-notes` 與 `system-design-notes` 並排放在同一層上層資料夾中，就能自由切換教材與跨課程專題。
 
 ## 25 章
 
@@ -205,7 +202,7 @@ Python 範例使用 3.10 以上版本。第 23 章另附 SQL 與 Shell 範例；
 | Breadth-First Search | 廣度優先搜尋 | [06](index.html#c06-graph-bfs) |
 | Graph Theory | 圖論 | [06](index.html#c06-graph-bfs) |
 | Binary Tree | 二元樹 | [06](index.html#c06-dfs) |
-| Union-Find | 聯集查找 | [13](index.html#c13-union-find) |
+| Union-Find | 聯集查詢 | [13](index.html#c13-union-find) |
 | Trie | 字首樹 | [13](index.html#c13-trie) |
 | Binary Search Tree | 二元搜尋樹 | [06](index.html#c06-bst) |
 | Topological Sort | 拓樸排序 | [06](index.html#c06-topological) |
@@ -328,7 +325,7 @@ Python 範例使用 3.10 以上版本。第 23 章另附 SQL 與 Shell 範例；
 
 ## 14 個進階互動實驗
 
-每個實驗都能改輸入、先預測答案、逐步觀察狀態，再比對結果。對應單元附 Python 實作、邊界情況與原始來源。
+這 14 個實驗都支援自由修改輸入並預測答案，接著一步步觀察內部狀態變化並比對結果。每個對應單元也都附有 Python 實作、邊界情況說明與原始參考來源。
 
 | 範圍 | 實驗與單元 |
 |---|---|
@@ -341,7 +338,7 @@ Python 範例使用 3.10 以上版本。第 23 章另附 SQL 與 Shell 範例；
 
 ## 74 種互動模型
 
-74 種按模型識別碼計算。原有 14 種包含雙指標、BFS、二分搜尋、回溯與動態規劃；五組模型共 60 種，共用一套逐步播放器。
+這裡的 74 種模型是依照模型識別碼計算。除了最初包含雙指標、BFS、二分搜尋、回溯與動態規劃的 14 種核心模型之外，另外五組共 60 種擴充模型也都共用同一套逐步播放器。
 
 | 模型檔 | 數量 | 內容 |
 |---|---|---|
@@ -352,18 +349,18 @@ Python 範例使用 3.10 以上版本。第 23 章另附 SQL 與 Shell 範例；
 | [source/models-applied.js](source/models-applied.js) | 14 | LRU、串流、迭代器、遊戲、SQL、Shell、並行、列舉與模擬 |
 | [source/models-ai.js](source/models-ai.js) | 4 | BPE、向量近鄰、Online Softmax、Token 排程 |
 
-互動圖顯示目前處理的元素、已完成的部分及尚未處理的部分，搭配文字與變數值逐步說明。可以先猜下一步，再點一次確認；輸入不合格式時，欄位旁會提示如何修改。
+互動圖會標示目前正在處理的元素、已完成區段與尚未處理的部分，並搭配文字解說與即時變數值逐步推進。操作時不妨先猜測下一步會怎麼走，再點擊按鈕驗證答案；如果輸入格式不符，欄位旁邊也會立刻提示該如何修正。
 
 ## 原始檔與建置
 
-建置使用 **Python 3.10 以上**與標準函式庫；模型與介面測試使用 **Node.js 22 以上**。在完整原始碼資料夾執行：
+建置教材需要 **Python 3.10 以上版本**（只用到標準函式庫），執行模型與介面測試則需要 **Node.js 22 以上版本**。在完整原始碼資料夾中執行以下指令即可建置：
 
 ```sh
 python practice/projects/build_downloads.py
 python build.py
 ```
 
-建置會讀取 `tools/embed_python_runtime.py` 及 `vendor/pyodide/` 中固定版本的五個核心檔，把 Python runtime 壓縮後嵌入 `index.html`。這些檔案已包含在原始碼與 ZIP，建置不需要下載 runtime；產生的單檔 HTML 可直接離線執行兩種語言。Pyodide／Python 授權文字與來源說明一併保留在 vendor 目錄。
+建置腳本會讀取 `tools/embed_python_runtime.py` 與 `vendor/pyodide/` 裡固定版本的五個核心檔案，將 Python runtime 壓縮後直接嵌入 `index.html`。這些執行期檔案已經隨原始碼與 ZIP 附帶在內，建置過程完全不需要下載；最後產生的單檔 HTML 就能直接離線執行兩種語言。Pyodide／Python 授權條款與來源說明也完整保留在 vendor 目錄中。
 
 | 路徑 | 用途 |
 |---|---|
@@ -381,7 +378,7 @@ python build.py
 | `build.py` | 組合單檔教材、程式上色、檢查錨點與內部連結 |
 | `tests/examples_01.py`–`examples_25.py` | 與正文同步的 Python 實作及驗證 |
 
-修改 `chapters/`、`source/` 或 runtime 封裝程式後重新建置。新增題型或類別時，同時填入正確的單元與模型識別碼；內容與分類測試會核對入口。
+只要修改過 `chapters/`、`source/` 或 runtime 封裝程式，都需要重新執行建置。若要新增題型或分類，請務必同時填妥正確的單元與模型識別碼，後續的內容與分類測試都會自動核對這些入口。
 
 ## 驗證
 
@@ -418,23 +415,23 @@ node tests/test_practice_package.js
 node tests/test_dom.mjs
 ```
 
-`test_practice_package.js` 會逐題執行離線 Python 參考解，核對完整案例與操作量檢查，再把報告交給教材目前的匯入器讀取。CI 會在測試與封裝前重新產生練習包。
+`test_practice_package.js` 會逐題執行離線 Python 參考實作，核對全部案例與操作量檢查，並將報告直接送進教材目前的匯入器做驗證；CI 流程也會在測試與封裝前重新產生這份練習包。
 
-`test_arena_depth.js` 會拒絕 20 種已知錯解，並枚舉小型水塘取樣的隨機路徑，核對各子集機率。`test_learning_coach.js` 與瀏覽器測試核對每日選題、各章實作入口、跨裝置還原及歷史能力成果。
+`test_arena_depth.js` 會驗證系統能否拒絕 20 種已知的錯誤解法，並透過列舉小型水塘取樣的所有隨機路徑來核對各子集的出現機率；`test_learning_coach.js` 與相關瀏覽器測試則負責確認每日選題邏輯、各章實作入口、跨裝置還原以及歷史能力成果顯示無誤。
 
-`test_build.py` 核對章節、錨點、Python 語法與正文範例；兩支 curriculum 測試檢查每個單元的題目、來源與新增演算法，並用窮舉或獨立實作對照。`test_arena_polyglot.js` 會執行 JavaScript／原生 Python reference，檢查 1,014 個案例與 12 個操作量探測，並確認線性搜尋、平方視窗與平方區間列舉會被拒絕。
+`test_build.py` 會檢查章節結構、錨點連結、Python 語法與正文範例；兩支 curriculum 測試則負責核對每個單元的題目、參考來源與新增演算法，並透過窮舉法或獨立實作來交叉驗證。`test_arena_polyglot.js` 會執行 JavaScript 與原生 Python reference，跑過全部 1,014 個案例與 12 個操作量探測，同時確認線性搜尋、平方時間視窗與平方區間列舉等不合規做法都會被系統退回。
 
-25 組正文範例可各自執行，例如 `python tests/examples_19.py`。PowerShell 一次執行全部：
+25 組正文範例各自都能獨立執行，例如 `python tests/examples_19.py`。在 PowerShell 中可以用這行指令一次跑完：
 
 ```powershell
 Get-ChildItem tests/examples_*.py | ForEach-Object { python $_.FullName }
 ```
 
-新進階專案測試會解壓當次建置 HTML 內的真實下載檔，再執行學員流程。請先執行 python build.py；自動微分使用 NumPy，訓練、推論及研究實驗使用 PyTorch，套件需求與執行方式列在各專案 README。
+進階專案測試會直接解壓縮當次建置 HTML 內附的真實下載檔來跑一遍學員流程，因此測試前請務必跑過 `python build.py`。其中自動微分專題需用到 NumPy，訓練、推論與研究實驗則使用 PyTorch，詳細的套件需求與執行方式都列在各專案自己的 README 中。
 
 ### 真實瀏覽器
 
-使用 [Playwright Library](https://playwright.dev/docs/library)。Windows 可沿用已安裝的 Chrome，將套件放到獨立的工具資料夾：
+瀏覽器整合測試使用 [Playwright Library](https://playwright.dev/docs/library)。在 Windows 環境下可以直接沿用本機已安裝的 Chrome，並將 Playwright 套件裝到獨立的工具資料夾中：
 
 ```powershell
 $testTools = Join-Path $env:LOCALAPPDATA "learn-cs-test-tools"
@@ -469,20 +466,20 @@ node tests/test_engineering_storage_browser.js
 | `test_learning_experience.js` | 初次學習動線、前置知識、逐單元完成、匯入合併與手機導覽 |
 | `test_course_sync_browser.js` | 等待讀檔或寫檔時修改草稿，以及持續修改時的保留與同步提示 |
 
-`test_arena_polyglot_browser.js` 不帶參數時，會另建 `file://` 離線測試頁；帶 `index.html` 時驗證建置後的完整教材。設定 `COURSE_SCREENSHOTS` 可保存支援該選項的測試截圖，學習動線測試會另外保存到 `docs/review/upgrade-20261202/`。
+不帶參數執行 `test_arena_polyglot_browser.js` 時，測試腳本會另外建立 `file://` 離線測試頁；若傳入 `index.html` 參數，則會直接驗證建置完成的整份教材。執行時設定 `COURSE_SCREENSHOTS` 環境變數可保留支援該選項的測試截圖，而學習動線測試的截圖則會另外存放在 `docs/review/upgrade-20261202/`。
 
-GitHub Actions 會依序建置、執行以上核心與瀏覽器回歸，再封裝原始碼。ZIP 包含 `tools/` 與 `vendor/`，可以重新建置含 Python runtime 的教材；原有流程會更新生成的 HTML 與原始碼 ZIP。
+GitHub Actions 會自動完成建置、跑完上述核心與瀏覽器回歸測試，最後將原始碼打包成 ZIP 檔。封裝好的 ZIP 內含 `tools/` 與 `vendor/` 目錄，拿來即可重新建置出帶有 Python runtime 的離線教材；原有的部署流程也會同步更新產出的 HTML 與原始碼 ZIP。
 
 ## 參考
 
-逐步圖解與閱讀方式參考 [Designed to Scale](https://designed-to-scale.vercel.app/#/) 及同作者的 [Algo Lab](https://byte-sized-algorithms.vercel.app/)。各章的技術內容附原始文件、教材或論文連結。
+逐步圖解與整體閱讀體驗的設計參考了 [Designed to Scale](https://designed-to-scale.vercel.app/#/) 與同作者的 [Algo Lab](https://byte-sized-algorithms.vercel.app/)，各章的技術內容也都有附上對應的原始文件、教材或論文連結。
 
 
 ## 工程成長路徑與兩課學習護照
 
-在「學習路徑」選軟體工程、ML 系統或研究工程，以及 Junior 到 Principal 的練習階段。每個目標直接連到可執行專題與作品評審。
+你可以在「學習路徑」選擇軟體工程、ML 系統或研究工程方向，並挑選從 Junior 到 Principal 的練習階段，每個目標都會直接連往對應的可執行專題與作品評審流程。
 
-「今天」會依實際錯題安排不同條件的追問；「我的進展」可以匯出兩課學習護照，合併作答、筆記、草稿、作品和共同目標。
+「今天」分頁會依據你實際做錯的題目，安排不同條件的進階追問；「我的進展」則支援匯出兩課學習護照，方便你合併作答紀錄、筆記、程式草稿、作品與共同目標。
 
 - [使用方式與驗收標準](docs/growth-path.md)
 - [新實作專案課程](docs/capstone-curriculum.md)

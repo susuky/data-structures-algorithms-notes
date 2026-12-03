@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # 合併維護時段
-# 實作 solve(intervals)，合併所有重疊或相接的區間，依起點由小到大回傳。每段為 [start,end]，start ≤ end；相接的 [1,3] 與 [3,5] 要合成 [1,5]。
+# 請實作 solve(intervals)，將所有重疊或端點相接的區間合併，並依起點由小到大回傳。每段區間格式為 [start, end]（保證 start ≤ end）；像 [1, 3] 與 [3, 5] 這樣相接的區間也要合併成 [1, 5]。
 # 執行：python code-merge-intervals.py
 
 def solve(intervals):

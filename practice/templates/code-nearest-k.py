@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # AI：向量檢索的精確基準
-# 實作 solve(points, query, k)，使用平方歐氏距離回傳最近 k 個點的索引。每個點與 query 維度相同；距離平手時較小索引在前。
+# 請實作 solve(points, query, k)，依照平方歐氏距離回傳距離 query 最近的 k 個點索引。所有點與 query 維度一致；若距離相同，則索引較小者優先。
 # 執行：python code-nearest-k.py
 
 def solve(points, query, k):

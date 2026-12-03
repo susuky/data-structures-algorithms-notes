@@ -4,52 +4,52 @@
 const t=(args,expected,label)=>({args,expected,label});
 return [
 {id:'rag-consistency',title:'整合專題：撤權後的 RAG 檢索',chapter:21,lesson:'c21-design',skill:'狀態系統設計',level:'專題',minutes:45,
- prompt:'實作 solve(events, role, k)。事件 ["put",id,version,score,roles] 更新文件；["delete",id,version] 建立刪除標記；["search"] 回傳目前 role 可讀的前 k 個 id，依 score 降序、id 字典升序。只採用較新版本；相同版本刪除優先。每次 search 都重查最新版與 ACL，舊快取不可復活刪除或撤權文件。回傳每次 search 的 id 陣列。',
- constraints:'事件最多 10,000；id 為 ASCII 字串、role 是字串，version 是非負整數，score 是有限數；k≥0。相同版本 put 重送不改資料，刪除標記也保留版本。',
+ prompt:'實作 solve(events, role, k)。事件 ["put",id,version,score,roles] 用來更新文件；["delete",id,version] 會建立刪除標記；["search"] 則回傳目前 role 可讀的前 k 個 id，依 score 由高到低排列，同分時依 id 字典序由小到大排列。同一份文件只採用較新的版本；若版本相同，以刪除標記為準。每次 search 都要重新確認最新版本與存取權限（ACL），不能讓已刪除或遭撤權的文件因為舊快取而重新出現。依序回傳每次 search 的 id 陣列。',
+ constraints:'事件最多 10,000 筆；id 為 ASCII 字串、role 為字串、version 為非負整數、score 為有限數；k ≥ 0。相同版本的 put 重複送達不會覆寫資料，刪除標記同樣會保留版本號。',
  starter:'function solve(events, role, k) {\n  // 保存每個 id 的最新版本與刪除標記\n  return [];\n}',
  pythonStarter:'def solve(events, role, k):\n    return []\n',
- hints:['刪除也存版本，之後到達的舊 put 才不會讓文件復活。','權限必須在 search 時使用最新版；同一版本 tombstone 勝過 put。'],
+ hints:['刪除標記也要記錄版本，這樣後續才不會被遲到的舊版 put 覆蓋復活。','權限必須在 search 當下依最新版本檢查；若同一版本同時出現刪除標記（tombstone）與 put，以刪除標記為準。'],
  solution:'function solve(events, role, k) {\n  const docs=new Map(), result=[];\n  for(const e of events){\n    if(e[0]==="search"){\n      result.push([...docs.entries()].filter(([id,d])=>!d.deleted&&d.roles.includes(role)).sort((a,b)=>b[1].score-a[1].score||(a[0]<b[0]?-1:a[0]>b[0]?1:0)).slice(0,k).map(([id])=>id));\n      continue;\n    }\n    const [kind,id,version,score,roles]=e, old=docs.get(id);\n    if(old&&(old.version>version||(old.version===version&&(kind==="put"||old.deleted))))continue;\n    docs.set(id,{version,deleted:kind==="delete",score,roles:roles||[]});\n  }\n  return result;\n}',
  python:'def solve(events, role, k):\n    docs, result = {}, []\n    for event in events:\n        kind = event[0]\n        if kind == "search":\n            visible = [(doc["score"], name) for name, doc in docs.items() if not doc["deleted"] and role in doc["roles"]]\n            result.append([name for _, name in sorted(visible, key=lambda x: (-x[0], x[1]))[:k]])\n            continue\n        name, version = event[1:3]\n        old = docs.get(name)\n        if old and (old["version"] > version or (old["version"] == version and (kind == "put" or old["deleted"]))):\n            continue\n        docs[name] = {"version":version, "deleted":kind=="delete", "score":event[3] if kind=="put" else 0, "roles":event[4] if kind=="put" else []}\n    return result\n',
- explanation:'把版本、刪除與權限視為同一份文件狀態；每次輸出使用最新狀態。這能處理 CDC 亂序、重送、快取撤權與 tombstone。延伸到系統設計：在檢索服務落實租戶隔離，並量測更新至不可見的延遲。',
+ explanation:'將版本號、刪除標記與存取權限放在同一份文件狀態裡一起管理，每次查詢都以最新狀態為準，就能應付 CDC 事件亂序、重複傳送、快取撤權以及刪除標記（tombstone）等情境。若延伸到實際的系統設計，檢索服務還需要做好租戶隔離，並持續量測「資料更新或撤權到實際不可見」之間的延遲。',
  tests:[
  t([[['put','a',1,9,['reader']],['put','b',1,8,['admin']],['search']],'reader',3],[['a']],'ACL 過濾'),
- t([[['put','a',1,9,['r']],['search'],['delete','a',2],['put','a',1,10,['r']],['search']],'r',1],[['a'],[]],'舊事件不復活刪除文件'),
+ t([[['put','a',1,9,['r']],['search'],['delete','a',2],['put','a',1,10,['r']],['search']],'r',1],[['a'],[]],'舊事件不會讓已刪除的文件復活'),
  t([[['put','a',1,9,['r']],['put','a',2,9,['admin']],['search']],'r',2],[[]],'更新後立即撤權'),
  t([[['delete','a',2],['put','a',2,9,['r']],['search'],['put','a',3,7,['r']],['search']],'r',1],[[],['a']],'刪除優先與明確新版本'),
- t([[['put','b',1,8,['r']],['put','a',1,8,['r']],['search']],'r',2],[['a','b']],'固定平手規則'),
+ t([[['put','b',1,8,['r']],['put','a',1,8,['r']],['search']],'r',2],[['a','b']],'同分時的固定排序規則'),
  t([[['put','a',1,9,['r']],['search']],'r',0],[[]],'k 等於零'),
- t([[['put','a',2,9,['r']],['put','a',1,99,['r']],['put','a',2,100,['r']],['put','b',1,10,['r']],['search']],'r',1],[['b']],'舊版本與同版重送'),
+ t([[['put','a',2,9,['r']],['put','a',1,99,['r']],['put','a',2,100,['r']],['put','b',1,10,['r']],['search']],'r',1],[['b']],'舊版本與同版本重送'),
  t([[['put','__proto__',1,1,['r']],['delete','missing',5],['search']],'r',10],[['__proto__']],'任意文件 id')]
 },
 {id:'admission-control',title:'整合專題：有期限的推論批次',chapter:25,lesson:'c25-schedule',skill:'AI 數值與排程',level:'專題',minutes:40,
- prompt:'實作 solve(requests, tokenBudget, maxActive, now)。每筆為 {id,tokens,deadline}。deadline≤now 為 expired；其餘依 deadline、id 升序嘗試入批。只有 tokens 不超過剩餘預算且已選數小於 maxActive 才可加入，放不下就列入 deferred 並繼續找下一筆。回傳 {selected,expired,deferred,used}。三組 id 均依該流程的順序；expired 保留輸入順序。',
- constraints:'0≤tokens≤100,000，tokenBudget、maxActive≥0；id 是不同整數。requests 最多 10,000。禁止超額分配；tokens=0 也占一個活躍名額。',
+ prompt:'實作 solve(requests, tokenBudget, maxActive, now)。每筆請求為 {id,tokens,deadline}。若 deadline ≤ now 就歸類為 expired；其餘請求則依 deadline 由小到大排列（相同時依 id 由小到大）依序嘗試加入批次。只有當 tokens 不超過剩餘預算，且目前已選數量小於 maxActive 時才可加入 selected；放不下的就歸入 deferred，並繼續檢查下一筆。最後回傳 {selected,expired,deferred,used}，其中 selected 與 deferred 裡的 id 依處理順序排列，expired 則維持原本的輸入順序。',
+ constraints:'0 ≤ tokens ≤ 100,000，tokenBudget 與 maxActive 皆 ≥ 0；各筆請求的 id 為互不重複的整數，requests 最多 10,000 筆。嚴禁超額分配，且 tokens 為 0 的請求同樣會佔用一個活躍名額。',
  starter:'function solve(requests, tokenBudget, maxActive, now) {\n  return {selected:[], expired:[], deferred:[], used:0};\n}',
  pythonStarter:'def solve(requests, tokenBudget, maxActive, now):\n    return {"selected": [], "expired": [], "deferred": [], "used": 0}\n',
- hints:['先分類過期，再排序仍有效的請求。每次入批同時扣 token 與名額。','放不下的大請求後面可能有能塞入的小請求，不能直接 break。'],
+ hints:['先篩出已過期的請求，再排序其餘仍有效的請求；每加入一筆就同時扣除剩餘 token 預算與活躍名額。','遇到放不下的大請求時不要直接 break，後面可能還有塞得進剩餘預算的小請求。'],
  solution:'function solve(requests, tokenBudget, maxActive, now) {\n  const expired=requests.filter(x=>x.deadline<=now).map(x=>x.id), pending=requests.filter(x=>x.deadline>now).sort((a,b)=>a.deadline-b.deadline||a.id-b.id),selected=[],deferred=[];let used=0;\n  for(const r of pending){if(selected.length<maxActive&&used+r.tokens<=tokenBudget){selected.push(r.id);used+=r.tokens;}else deferred.push(r.id);}\n  return {selected,expired,deferred,used};\n}',
  python:'def solve(requests, tokenBudget, maxActive, now):\n    expired = [r["id"] for r in requests if r["deadline"] <= now]\n    pending = sorted((r for r in requests if r["deadline"] > now), key=lambda r: (r["deadline"], r["id"]))\n    selected, deferred, used = [], [], 0\n    for request in pending:\n        if len(selected) < maxActive and used + request["tokens"] <= tokenBudget:\n            selected.append(request["id"])\n            used += request["tokens"]\n        else:\n            deferred.append(request["id"])\n    return {"selected": selected, "expired": expired, "deferred": deferred, "used": used}\n',
- explanation:'Token 預算與同時活躍請求數是兩個資源約束；每次入批都要同時滿足。過期檢查使用相同的 now，避免整批評量時鐘漂移。延伸量測每租戶等待時間，再設計 aging 或公平佇列。',
+ explanation:'Token 預算與同時活躍請求數是兩道獨立的資源限制，每次將請求加入批次時都必須同時滿足。整批請求共用同一個時間基準 now 來判斷是否過期，能避免在批次檢查途中因系統時鐘漂移而出現不一致。若要進一步延伸，可以統計各租戶的等待時間，並搭配老化機制（aging）或公平佇列來避免請求長期餓死。',
  tests:[
  t([[{id:1,tokens:6,deadline:4},{id:2,tokens:5,deadline:5},{id:3,tokens:4,deadline:6}],10,3,0],{selected:[1,3],expired:[],deferred:[2],used:10},'跳過放不下的請求'),
  t([[{id:1,tokens:2,deadline:3},{id:2,tokens:1,deadline:4}],9,2,3],{selected:[2],expired:[1],deferred:[],used:1},'期限邊界'),
- t([[{id:4,tokens:0,deadline:8},{id:2,tokens:0,deadline:8}],0,1,0],{selected:[2],expired:[],deferred:[4],used:0},'零 token 仍占名額'),
- t([[{id:1,tokens:2,deadline:4}],10,0,0],{selected:[],expired:[],deferred:[1],used:0},'無活躍容量'),
+ t([[{id:4,tokens:0,deadline:8},{id:2,tokens:0,deadline:8}],0,1,0],{selected:[2],expired:[],deferred:[4],used:0},'零 token 仍佔一個名額'),
+ t([[{id:1,tokens:2,deadline:4}],10,0,0],{selected:[],expired:[],deferred:[1],used:0},'沒有活躍名額'),
  t([[],10,2,0],{selected:[],expired:[],deferred:[],used:0},'空批次'),
  t([[{id:2,tokens:5,deadline:9},{id:1,tokens:5,deadline:8}],5,2,0],{selected:[1],expired:[],deferred:[2],used:5},'先處理最近期限'),
  t([[{id:3,tokens:1,deadline:0},{id:1,tokens:1,deadline:-1}],5,2,0],{selected:[],expired:[3,1],deferred:[],used:0},'過期保留原順序'),
  t([[{id:1,tokens:100,deadline:2},{id:2,tokens:1,deadline:3}],1,1,0],{selected:[2],expired:[],deferred:[1],used:1},'超大請求不阻擋小請求')]
 },
 {id:'retry-ledger',title:'整合專題：重送、扣款與租戶配額',chapter:21,lesson:'c21-design',skill:'狀態系統設計',level:'專題',minutes:45,
- prompt:'實作 solve(events, limit)。["charge",tenant,key,amount] 是扣款請求；["window"] 開始新配額視窗。每個租戶每窗最多接受 limit 筆新扣款。回傳每筆 charge 的 [status,balance]：applied 為成功後累計金額；duplicate 回傳原成功時的金額；相同 tenant/key 換 amount 為 conflict；超配額為 limited。去重紀錄跨視窗保留，duplicate/conflict 不吃配額，limited 可在新視窗重試。',
- constraints:'事件最多 100,000，amount 與累計金額皆為非負安全整數；tenant、key 是任意字串；limit≥0。不同租戶可用相同 key。window 沒有輸出。',
+ prompt:'實作 solve(events, limit)。["charge",tenant,key,amount] 代表一筆扣款請求；["window"] 代表進入新的配額視窗。在單一視窗內，每個租戶最多只接受 limit 筆新扣款。請依序回傳每筆 charge 的 [status,balance]：成功扣款回傳 "applied" 與當下累計金額；完全相同的重送請求回傳 "duplicate" 與當初成功時的累計金額；若相同的 tenant 與 key 卻帶著不同的 amount，回傳 "conflict" 與目前累計金額；超過當期配額則回傳 "limited" 與目前累計金額。去重紀錄會跨視窗保留，duplicate 與 conflict 都不消耗配額，而被判定為 limited 的請求可以在下一個新視窗重新嘗試。',
+ constraints:'事件最多 100,000 筆，amount 與累計金額皆為非負安全整數；tenant 與 key 可為任意字串；limit ≥ 0。不同租戶之間可以使用相同的 key；["window"] 事件本身不會產生輸出。',
  starter:'function solve(events, limit) {\n  return [];\n}',
  pythonStarter:'def solve(events, limit):\n    return []\n',
- hints:['用 tenant 對應獨立帳本，裡面再以 key 去重，避免字串串接產生碰撞。','先檢查去重紀錄，才檢查配額；成功後才同時保存金額、結果與新計數。'],
+ hints:['先依 tenant 各自建立獨立帳本，再於帳本內用 key 判斷是否重複，避免直接把 tenant 和 key 串接成字串而發生碰撞。','先比對去重紀錄，確認是新請求後再檢查配額；只有真的扣款成功時，才一併更新累計金額、紀錄結果與視窗計數。'],
  solution:'function solve(events, limit) {\n  const accounts=new Map(), result=[];let counts=new Map();\n  for(const event of events){\n    if(event[0]==="window"){counts=new Map();continue;}\n    const [,tenant,key,amount]=event; if(!accounts.has(tenant))accounts.set(tenant,{balance:0,seen:new Map()});\n    const a=accounts.get(tenant),old=a.seen.get(key);\n    if(old){result.push([old.amount===amount?"duplicate":"conflict",old.amount===amount?old.balance:a.balance]);continue;}\n    if((counts.get(tenant)||0)>=limit){result.push(["limited",a.balance]);continue;}\n    a.balance+=amount;counts.set(tenant,(counts.get(tenant)||0)+1);a.seen.set(key,{amount,balance:a.balance});result.push(["applied",a.balance]);\n  }\n  return result;\n}',
  python:'def solve(events, limit):\n    accounts, counts, result = {}, {}, []\n    for event in events:\n        if event[0] == "window":\n            counts = {}\n            continue\n        _, tenant, key, amount = event\n        account = accounts.setdefault(tenant, {"balance": 0, "seen": {}})\n        previous = account["seen"].get(key)\n        if previous is not None:\n            status = "duplicate" if previous[0] == amount else "conflict"\n            result.append([status, previous[1] if status == "duplicate" else account["balance"]])\n            continue\n        if counts.get(tenant, 0) >= limit:\n            result.append(["limited", account["balance"]])\n            continue\n        account["balance"] += amount\n        counts[tenant] = counts.get(tenant, 0) + 1\n        account["seen"][key] = (amount, account["balance"])\n        result.append(["applied", account["balance"]])\n    return result\n',
- explanation:'扣款、去重紀錄、成功結果與配額計數必須一起更新。記住原成功回應能使網路重試得到穩定結果。多租戶各有計數，避免一位租戶吃完所有配額。系統設計題再把這些狀態放入同一個資料庫交易。',
+ explanation:'扣款金額、去重紀錄、原始成功回應與配額計數必須同步更新。保存第一次成功時的回應，才能讓網路異常觸發的重試拿到一致的結果；而為每個租戶分開計算配額，則能防止單一租戶耗盡所有資源。在實務的系統設計中，這些狀態更新通常會包進同一個資料庫交易（transaction）裡一起完成。',
  tests:[
  t([[['charge','a','x',10],['charge','a','x',10],['charge','a','y',5]],2],[['applied',10],['duplicate',10],['applied',15]],'重試不重扣也不吃配額'),
  t([[['charge','a','x',10],['charge','a','x',11]],3],[['applied',10],['conflict',10]],'同鍵不同內容'),
@@ -68,7 +68,7 @@ return [
   "skill": "複雜度與不變量",
   "minutes": 15,
   "level": "進階",
-  "prompt": "實作 solve(n)：step 從 1 開始，每輪乘 2，直到 step > n。每輪 i 從 0 開始，每次加 step，i < n 時執行一次工作。回傳總工作次數；n=0 時回傳 0。",
+  "prompt": "實作 solve(n)：外層變數 step 從 1 開始，每輪結束後乘以 2，直到 step > n 為止；每一輪內層的 i 從 0 開始，每次遞增 step，只要 i < n 就執行一次工作。請回傳總工作次數，當 n = 0 時回傳 0。",
   "constraints": "0 ≤ n ≤ 1,000,000,000。請在 O(log n) 時間內計算，避免逐次模擬內層工作。",
   "starter": "function solve(n) {\n  return null;\n}",
   "pythonStarter": "def solve(n):\n    return None\n",
@@ -76,9 +76,9 @@ return [
   "python": "def solve(n):\n    total, step = 0, 1\n    while step <= n:\n        total += (n+step-1)//step\n        step *= 2\n    return total\n",
   "hints": [
     "固定 step 時，內層會執行 ceil(n / step) 次。",
-    "累加每種 step 的工作量即可；step 乘 2，最多約 30 輪。"
+    "只要把每一輪對應的工作次數加總起來就好；因為 step 每次倍增，外層最多只會跑大約 30 輪。"
   ],
-  "explanation": "內層分別約做 n、n/2、n/4 次，總工作量接近 2n。計算工作量的程式只需走過各個尺度。n 不是 2 的冪時，要保留每層向上取整。",
+  "explanation": "各輪內層大約會執行 n、n/2、n/4 次，加起來總工作量接近 2n。計算時不用真的模擬內層迴圈，只要依序走過每一個 step 尺度並直接累加即可；當 n 不是 2 的次方時，記得每一輪的除法都要無條件進位（ceil）。",
   "tests": [
     {
       "args": [
@@ -150,17 +150,17 @@ return [
   "skill": "區間與視窗",
   "minutes": 30,
   "level": "進階",
-  "prompt": "實作 solve(nums, maxCopies)，nums 已由小到大排序，回傳每個值最多保留 maxCopies 次的序列。維持原來順序。maxCopies=0 時回傳空陣列。",
-  "constraints": "0 ≤ n ≤ 100,000；0 ≤ maxCopies ≤ n+1。目標 O(n) 時間；可用讀寫指標在輸入上改寫。",
+  "prompt": "實作 solve(nums, maxCopies)。已知 nums 已由小到大排序，請回傳每個數值最多保留 maxCopies 次的新序列，並維持原本的相對順序；當 maxCopies = 0 時回傳空陣列。",
+  "constraints": "0 ≤ n ≤ 100,000；0 ≤ maxCopies ≤ n + 1。目標為 O(n) 時間複雜度，可利用讀寫雙指標直接原地改寫（或填入結果陣列）。",
   "starter": "function solve(nums, maxCopies) {\n  return null;\n}",
   "pythonStarter": "def solve(nums, maxCopies):\n    return None\n",
   "solution": "function solve(nums,maxCopies) {\n  if(maxCopies===0)return [];\n  let write=0;\n  for(const value of nums)if(write<maxCopies||nums[write-maxCopies]!==value)nums[write++]=value;\n  return nums.slice(0,write);\n}",
   "python": "def solve(nums, maxCopies):\n    if maxCopies == 0:\n        return []\n    write = 0\n    for value in nums:\n        if write < maxCopies or nums[write-maxCopies] != value:\n            nums[write] = value\n            write += 1\n    return nums[:write]\n",
   "hints": [
-    "write 表示已保留多少個值，讀指標只向前走。",
-    "若 write 前第 maxCopies 個值與目前相同，這個值就已保留足夠次數。"
+    "寫指標 write 代表目前已經保留了幾個元素，讀指標則持續往前掃描。",
+    "因為陣列已排序，只要檢查 write 往前數第 maxCopies 個位置的值是否等於目前讀到的值，就能知道這個數字是不是已經留滿上限了。"
   ],
-  "explanation": "讀到的值與保留區尾端比較，避免用原輸入索引判斷重複次數。寫入位置永遠不會超過讀取位置，因此原地改寫也安全。",
+  "explanation": "把目前讀到的值直接和「已保留區」倒數第 maxCopies 個位置比較，就不會被原陣列裡混雜的舊索引誤導。而且寫入指標永遠不會跑到讀取指標前面，就算原地覆寫也相當安全。",
   "tests": [
     {
       "args": [
@@ -766,17 +766,17 @@ return [
   "skill": "鏈結串列",
   "minutes": 30,
   "level": "進階",
-  "prompt": "實作 solve(next, head)。next[i] 是節點 i 的下一個節點編號，-1 表示結尾。反轉從 head 出發的串列，回傳 {head, next}。未連到 head 的節點要保留原指標；head=-1 表示空串列。",
-  "constraints": "0 ≤ 節點數 ≤ 100,000。從 head 可達的路徑沒有環。節點身分固定，請修改連結。目標 O(可達節點數) 時間。",
+  "prompt": "實作 solve(next, head)。陣列中的 next[i] 代表節點 i 指向的下一個節點編號，-1 表示串列結尾。請反轉從 head 出發整條串列的指標方向，並回傳 {head, next}。不在這條串列上的節點必須保留原本的指標；若 head = -1 則代表空串列。",
+  "constraints": "0 ≤ 節點數 ≤ 100,000。從 head 出發的路徑保證沒有環。節點編號本身固定不變，請直接修改它們之間的連結，目標為 O(k) 時間（k 為可達節點數）。",
   "starter": "function solve(next, head) {\n  return null;\n}",
   "pythonStarter": "def solve(next, head):\n    return None\n",
   "solution": "function solve(next,head) {\n  let previous=-1,current=head;\n  while(current!==-1){\n    const following=next[current];\n    next[current]=previous;\n    previous=current;\n    current=following;\n  }\n  return {\n    head:previous,next\n  };\n}",
   "python": "def solve(next, head):\n    previous, current = -1, head\n    while current != -1:\n        following = next[current]\n        next[current] = previous\n        previous, current = current, following\n    return {\"head\":previous,\"next\":next}\n",
   "hints": [
-    "覆蓋 next[current] 前，先保存原來的下一個節點。",
-    "previous 是已反轉部分的新開頭，current 是尚未處理的第一個節點。"
+    "改寫 next[current] 之前，記得先把原本的下一個節點存下來。",
+    "維持兩個指標：previous 指向已反轉區段的新開頭，current 則是還沒處理到的第一個節點。"
   ],
-  "explanation": "節點身分不變，只有 next 改方向。結束時 current=-1，previous 就是新開頭。原來的 head 成為尾端，其 next 必須是 -1。",
+  "explanation": "反轉鏈結時節點編號都不會動，改變的只有 next 指向的方向。迴圈走到最後 current 變成 -1 時，previous 剛好就是反轉後的新起點；別忘了原本的 head 現在成了串列尾端，它的 next 必須設成 -1。",
   "tests": [
     {
       "args": [
@@ -1580,17 +1580,17 @@ return [
   "skill": "回溯與剪枝",
   "minutes": 30,
   "level": "進階",
-  "prompt": "實作 solve(nums, target)，每個輸入位置最多使用一次，列出總和為 target 的所有不同組合。每組由小到大排列，組合之間按數字字典序排列。target=0 時回傳 [[]]。",
-  "constraints": "0 ≤ n ≤ 18；nums 是正整數，可有重複值；0 ≤ target ≤ 100。相同數值組合只能出現一次。",
+  "prompt": "實作 solve(nums, target)。輸入陣列中的每個位置最多只能選用一次，請列出所有總和等於 target 的不重複組合。每個組合內部由小到大排序，組合之間則依數字字典序由小到大排列；當 target = 0 時回傳 [[]]。",
+  "constraints": "0 ≤ n ≤ 18；nums 為正整數陣列（允許包含重複數字）；0 ≤ target ≤ 100。數值完全相同的組合只能出現一次。",
   "starter": "function solve(nums, target) {\n  return null;\n}",
   "pythonStarter": "def solve(nums, target):\n    return None\n",
   "solution": "function solve(nums,target) {\n  nums=nums.slice().sort((a,b)=>a-b);\n  const answer=[],path=[];\n  function visit(start,remaining){\n    if(remaining===0){\n      answer.push(path.slice());\n      return;\n    }\n    for(let i=start;i<nums.length;i++){\n      if(i>start&&nums[i]===nums[i-1])continue;\n      if(nums[i]>remaining)break;\n      path.push(nums[i]);\n      visit(i+1,remaining-nums[i]);\n      path.pop();\n    }\n  }\n  visit(0,target);\n  return answer;\n}",
   "python": "def solve(nums, target):\n    nums = sorted(nums)\n    answer, path = [], []\n    def visit(start, remaining):\n        if remaining == 0:\n            answer.append(path[:])\n            return\n        for i in range(start,len(nums)):\n            if i > start and nums[i] == nums[i-1]:\n                continue\n            if nums[i] > remaining:\n                break\n            path.append(nums[i])\n            visit(i+1,remaining-nums[i])\n            path.pop()\n    visit(0,target)\n    return answer\n",
   "hints": [
-    "排序後，同一層跳過相同值；下一層仍可選另一個相同值。",
-    "遞迴從 i+1 開始；返回上一層時，移除剛才加入的數字。"
+    "先將陣列排序，在遞迴的同一層中跳過重複的數值；但進入下一層時，依然可以選取下一個相同的值。",
+    "下一層遞迴從 i + 1 開始；回到上一層時，記得把剛才加入的數字彈出還原。"
   ],
-  "explanation": "去重發生在同一層選擇之間。例如 [1,1,2] 的兩個 1 可以同時使用，但不能從兩個相同的起點產生兩次 [1,2]。每次儲存答案都複製 path。",
+  "explanation": "去除重複的關鍵在於「同一層」的選擇：以 [1, 1, 2] 為例，兩個 1 可以在同一個組合裡先後用到，但不能在同一個位置拿兩次相同的 1 當起點，否則會重複做出兩組 [1, 2]。此外，每次將結果存進答案時記得複製一份 path，避免後續回溯修改到已存好的內容。",
   "tests": [
     {
       "args": [
@@ -2072,7 +2072,7 @@ return [
   "skill": "圖走訪與相依",
   "minutes": 35,
   "level": "進階",
-  "prompt": "實作 solve(grid)，從左上走到右下，每步上下左右移動一格。0 可通行、1 是牆，最多把一格牆當成道路。回傳最少步數；無路可走或網格為空時回傳 -1。",
+  "prompt": "實作 solve(grid)，從左上角出發走到右下角，每一步只能朝上下左右移動一格。格子為 0 代表可通行、1 代表牆壁，整趟最多可以把一格牆壁敲開當作通路。請回傳最少需要幾步；若無路可走或網格為空則回傳 -1。",
   "constraints": "每邊最多 100 格；非空網格的起點與終點都是 0。起點本身不算一步。",
   "starter": "function solve(grid) {\n  return null;\n}",
   "pythonStarter": "def solve(grid):\n    return None\n",
@@ -2080,9 +2080,9 @@ return [
   "python": "from collections import deque\ndef solve(grid):\n    if not grid or not grid[0]:\n        return -1\n    R,C = len(grid),len(grid[0])\n    queue,seen = deque([(0,0,0,0)]),{(0,0,0)}\n    while queue:\n        r,c,used,d = queue.popleft()\n        if (r,c) == (R-1,C-1):\n            return d\n        for nr,nc in [(r+1,c),(r-1,c),(r,c+1),(r,c-1)]:\n            if 0 <= nr < R and 0 <= nc < C:\n                u = used+grid[nr][nc]\n                if u <= 1 and (nr,nc,u) not in seen:\n                    seen.add((nr,nc,u))\n                    queue.append((nr,nc,u,d+1))\n    return -1\n",
   "hints": [
     "同一格可能在「還沒破牆」或「已破牆」兩種狀態抵達。",
-    "visited 必須包含破牆次數。BFS 的距離隨出列順序增加。"
+    "visited 狀態必須把「是否已經破牆」一起記下來。做廣度優先搜尋（BFS）時，步數會隨著從佇列取出的順序自然遞增。"
   ],
-  "explanation": "把額外資源放進狀態：(列、欄、已破牆次數)。保留未使用的機會有可能讓後半段走通，所以只按座標標記 visited 會丟掉必要路徑。",
+  "explanation": "核心技巧是把額外資源也納入狀態，記成（列、欄、已破牆次數）。有時候前面繞一點路保留破牆機會，反而能讓後半段順利走通；如果只靠座標標記 visited，就會把這些其實更有利的狀態提前擋掉。",
   "tests": [
     {
       "args": [
@@ -3036,17 +3036,17 @@ return [
   "skill": "排序與分治",
   "minutes": 30,
   "level": "進階",
-  "prompt": "實作 solve(nums)，回傳 i < j 且 nums[i] > nums[j] 的配對數。相等的值不算逆序對。",
+  "prompt": "實作 solve(nums)，計算並回傳所有滿足 i < j 且 nums[i] > nums[j] 的逆序對數量；兩個值相等時不算逆序對。",
   "constraints": "0 ≤ n ≤ 100,000。目標 O(n log n) 時間，回傳整數。",
   "starter": "function solve(nums) {\n  return null;\n}",
   "pythonStarter": "def solve(nums):\n    return None\n",
   "solution": "function solve(nums){\n  const a=nums.slice(),temp=Array(a.length);\n  function count(lo,hi){\n    if(hi-lo<2)return 0;\n    const mid=(lo+hi)>>1;\n    let total=count(lo,mid)+count(mid,hi),i=lo,j=mid,k=lo;\n    while(i<mid||j<hi){\n      if(j===hi||(i<mid&&a[i]<=a[j]))temp[k++]=a[i++];\n      else{\n        temp[k++]=a[j++];\n        total+=mid-i;\n      }\n    }\n    for(k=lo;k<hi;k++)a[k]=temp[k];\n    return total;\n  }\n  return count(0,a.length);\n}",
   "python": "def solve(nums):\n    a,temp = nums[:],[0]*len(nums)\n    def count(lo,hi):\n        if hi-lo < 2:\n            return 0\n        mid = (lo+hi)//2\n        total = count(lo,mid)+count(mid,hi)\n        i,j,k = lo,mid,lo\n        while i < mid or j < hi:\n            if j == hi or (i < mid and a[i] <= a[j]):\n                temp[k]=a[i]\n                i+=1\n            else:\n                temp[k]=a[j]\n                j+=1\n                total+=mid-i\n            k+=1\n        a[lo:hi]=temp[lo:hi]\n        return total\n    return count(0,len(a))\n",
   "hints": [
-    "合併兩個已排序區間時，右側值若較小，會與左側所有剩餘值形成逆序對。",
-    "相等時優先取左側，避免把平手算成逆序。"
+    "合併兩個已排序好的區間時，只要右側目前的值比較小，它就會和左側所有還沒放進來的值各自組成一對逆序對。",
+    "當左右兩邊數值相等時優先取左側元素，才不會誤把相等的配對算成逆序對。"
   ],
-  "explanation": "每一對元素只會在第一次分居左右兩半的那層被計數。合併時一次加入 mid-i，省下逐一列舉的平方工作量。",
+  "explanation": "任一對元素的比較，只會在它們剛好分屬左右兩半的那一層合併時被統計一次。合併時直接加上左側剩餘的元素數量（mid - i），就能省下逐一比對的 O(n²) 暴力時間。",
   "tests": [
     {
       "args": [
@@ -3099,7 +3099,7 @@ return [
         ]
       ],
       "expected": 0,
-      "label": "枚舉配對交叉檢查 1"
+      "label": "列舉配對交叉檢查 1"
     },
     {
       "args": [
@@ -3109,7 +3109,7 @@ return [
         ]
       ],
       "expected": 0,
-      "label": "枚舉配對交叉檢查 2"
+      "label": "列舉配對交叉檢查 2"
     },
     {
       "args": [
@@ -3120,7 +3120,7 @@ return [
         ]
       ],
       "expected": 0,
-      "label": "枚舉配對交叉檢查 3"
+      "label": "列舉配對交叉檢查 3"
     },
     {
       "args": [
@@ -3132,7 +3132,7 @@ return [
         ]
       ],
       "expected": 3,
-      "label": "枚舉配對交叉檢查 4"
+      "label": "列舉配對交叉檢查 4"
     },
     {
       "args": [
@@ -3145,7 +3145,7 @@ return [
         ]
       ],
       "expected": 2,
-      "label": "枚舉配對交叉檢查 5"
+      "label": "列舉配對交叉檢查 5"
     },
     {
       "args": [
@@ -3159,7 +3159,7 @@ return [
         ]
       ],
       "expected": 7,
-      "label": "枚舉配對交叉檢查 6"
+      "label": "列舉配對交叉檢查 6"
     },
     {
       "args": [
@@ -3174,7 +3174,7 @@ return [
         ]
       ],
       "expected": 13,
-      "label": "枚舉配對交叉檢查 7"
+      "label": "列舉配對交叉檢查 7"
     },
     {
       "args": [
@@ -3190,7 +3190,7 @@ return [
         ]
       ],
       "expected": 16,
-      "label": "枚舉配對交叉檢查 8"
+      "label": "列舉配對交叉檢查 8"
     },
     {
       "args": [
@@ -3207,7 +3207,7 @@ return [
         ]
       ],
       "expected": 22,
-      "label": "枚舉配對交叉檢查 9"
+      "label": "列舉配對交叉檢查 9"
     },
     {
       "args": [
@@ -3225,7 +3225,7 @@ return [
         ]
       ],
       "expected": 26,
-      "label": "枚舉配對交叉檢查 10"
+      "label": "列舉配對交叉檢查 10"
     },
     {
       "args": [
@@ -3244,7 +3244,7 @@ return [
         ]
       ],
       "expected": 32,
-      "label": "枚舉配對交叉檢查 11"
+      "label": "列舉配對交叉檢查 11"
     },
     {
       "args": [
@@ -3264,7 +3264,7 @@ return [
         ]
       ],
       "expected": 31,
-      "label": "枚舉配對交叉檢查 12"
+      "label": "列舉配對交叉檢查 12"
     },
     {
       "args": [
@@ -3285,7 +3285,7 @@ return [
         ]
       ],
       "expected": 36,
-      "label": "枚舉配對交叉檢查 13"
+      "label": "列舉配對交叉檢查 13"
     },
     {
       "args": [
@@ -3307,7 +3307,7 @@ return [
         ]
       ],
       "expected": 42,
-      "label": "枚舉配對交叉檢查 14"
+      "label": "列舉配對交叉檢查 14"
     },
     {
       "args": [
@@ -3330,7 +3330,7 @@ return [
         ]
       ],
       "expected": 46,
-      "label": "枚舉配對交叉檢查 15"
+      "label": "列舉配對交叉檢查 15"
     },
     {
       "args": [
@@ -3354,7 +3354,7 @@ return [
         ]
       ],
       "expected": 54,
-      "label": "枚舉配對交叉檢查 16"
+      "label": "列舉配對交叉檢查 16"
     },
     {
       "args": [
@@ -3379,7 +3379,7 @@ return [
         ]
       ],
       "expected": 60,
-      "label": "枚舉配對交叉檢查 17"
+      "label": "列舉配對交叉檢查 17"
     },
     {
       "args": [
@@ -3405,7 +3405,7 @@ return [
         ]
       ],
       "expected": 64,
-      "label": "枚舉配對交叉檢查 18"
+      "label": "列舉配對交叉檢查 18"
     },
     {
       "args": [
@@ -3432,7 +3432,7 @@ return [
         ]
       ],
       "expected": 76,
-      "label": "枚舉配對交叉檢查 19"
+      "label": "列舉配對交叉檢查 19"
     },
     {
       "args": [
@@ -3460,7 +3460,7 @@ return [
         ]
       ],
       "expected": 87,
-      "label": "枚舉配對交叉檢查 20"
+      "label": "列舉配對交叉檢查 20"
     },
     {
       "args": [
@@ -23485,17 +23485,17 @@ return [
   "skill": "數學與數值",
   "minutes": 30,
   "level": "進階",
-  "prompt": "實作 solve(base, exponent, modulus)，回傳 base 的 exponent 次方除以 modulus 的非負餘數。exponent=0 時使用 1 mod modulus，包括 base=0。",
-  "constraints": "|base| ≤ 1,000,000,000；0 ≤ exponent ≤ 1,000,000,000；1 ≤ modulus ≤ 1,000,000,000。JavaScript 中間乘法請使用 BigInt，最後回傳 Number。目標 O(log exponent)。",
+  "prompt": "實作 solve(base, exponent, modulus)，回傳 base 的 exponent 次方除以 modulus 後的非負餘數。當 exponent = 0 時（包含 base = 0），一律以 1 mod modulus 計算。",
+  "constraints": "|base| ≤ 1,000,000,000；0 ≤ exponent ≤ 1,000,000,000；1 ≤ modulus ≤ 1,000,000,000。在 JavaScript 實作時，過程中的乘法請改用 BigInt 計算，最後再轉回 Number 回傳；目標時間複雜度為 O(log exponent)。",
   "starter": "function solve(base, exponent, modulus) {\n  return null;\n}",
   "pythonStarter": "def solve(base, exponent, modulus):\n    return None\n",
   "solution": "function solve(base,exponent,modulus){\n  const m=BigInt(modulus);\n  let value=(BigInt(base)%m+m)%m,power=BigInt(exponent),result=1n%m;\n  while(power>0n){\n    if(power%2n===1n)result=result*value%m;\n    value=value*value%m;\n    power/=2n;\n  }\n  return Number(result);\n}",
   "python": "def solve(base, exponent, modulus):\n    value,result = base%modulus,1%modulus\n    while exponent:\n        if exponent%2:\n            result=result*value%modulus\n        value=value*value%modulus\n        exponent//=2\n    return result\n",
   "hints": [
-    "每次把指數除以 2，底數平方。指數為奇數時把目前底數乘入答案。",
+    "每一輪把指數除以 2、底數自行平方並取模；若當下指數為奇數，就把目前的底數乘進結果裡。",
     "取模後的兩個數相乘仍可能超過 JavaScript 的安全整數範圍。"
   ],
-  "explanation": "平方乘法沿著指數的二進位位元計算。每步取模控制數值大小，BigInt 保住大整數乘法的低位，避免浮點誤差改變餘數。",
+  "explanation": "快速冪是沿著指數的二進位位元逐一累乘。每做完一步就立刻取模能控制數值大小，而在 JavaScript 中用 BigInt 處理中間乘法，則能保住精確的低位元數值，避免超過安全整數上限後出現浮點數誤差。",
   "tests": [
     {
       "args": [
@@ -23745,17 +23745,17 @@ return [
   "skill": "字串與自動機",
   "minutes": 35,
   "level": "進階",
-  "prompt": "實作 solve(text, pattern)，回傳 pattern 在 text 中所有出現的起始索引，允許重疊。索引以 Unicode code point 計算。空 pattern 出現在每個邊界，因此回傳 0 到 text 字元數。",
+  "prompt": "實作 solve(text, pattern)，找出 pattern 在 text 中所有出現的起始索引（允許重疊）。索引以 Unicode code point 為單位計算；若 pattern 為空字串，則視為出現在每一個字元邊界，回傳 0 到 text 長度的所有位置。",
   "constraints": "text 與 pattern 合計最多 100,000 個字元。目標 O(n+m) 時間。",
   "starter": "function solve(text, pattern) {\n  return null;\n}",
   "pythonStarter": "def solve(text, pattern):\n    return None\n",
   "solution": "function solve(text,pattern){\n  const s=Array.from(text),p=Array.from(pattern),answer=[];\n  if(!p.length)return Array.from({\n    length:s.length+1\n  },(_,i)=>i);\n  const pi=Array(p.length).fill(0);\n  for(let i=1,j=0;i<p.length;i++){\n    while(j&&p[i]!==p[j])j=pi[j-1];\n    if(p[i]===p[j])j++;\n    pi[i]=j;\n  }\n  for(let i=0,j=0;i<s.length;i++){\n    while(j&&s[i]!==p[j])j=pi[j-1];\n    if(s[i]===p[j])j++;\n    if(j===p.length){\n      answer.push(i-p.length+1);\n      j=pi[j-1];\n    }\n  }\n  return answer;\n}",
   "python": "def solve(text, pattern):\n    if not pattern:\n        return list(range(len(text)+1))\n    pi,j = [0]*len(pattern),0\n    for i in range(1,len(pattern)):\n        while j and pattern[i]!=pattern[j]:\n            j=pi[j-1]\n        if pattern[i]==pattern[j]:\n            j+=1\n        pi[i]=j\n    answer,j = [],0\n    for i,ch in enumerate(text):\n        while j and ch!=pattern[j]:\n            j=pi[j-1]\n        if ch==pattern[j]:\n            j+=1\n        if j==len(pattern):\n            answer.append(i-len(pattern)+1)\n            j=pi[j-1]\n    return answer\n",
   "hints": [
-    "pi[i] 保存 pattern[0..i] 最長的真前綴，同時也是後綴的長度。",
-    "找到完整匹配後，j 回到 pi[j-1]，才會保留重疊的下一次匹配。"
+    "pi[i] 記錄的是 pattern[0..i] 中，最長且同時作為前綴與後綴（不能等於整個子字串）的長度。",
+    "找到完整比對後，把 j 退回 pi[j-1]，才不會漏掉重疊的下一次出現位置。"
   ],
-  "explanation": "失配時保留已知相等的前後綴，文字指標不用往回退。找到匹配也不能把 j 一律歸零，否則 aaaa 中的 aa 會少算重疊位置。",
+  "explanation": "比對失敗時直接沿用已知相同的最長前後綴長度，讓 text 的指標一路往前走不用回頭。另外，就算完整對上一次，也不能把 j 直接歸零，否則像在 aaaa 裡找 aa 就會漏掉重疊的索引位置。",
   "tests": [
     {
       "args": [
@@ -23767,7 +23767,7 @@ return [
         1,
         2
       ],
-      "label": "重疊匹配"
+      "label": "重疊出現"
     },
     {
       "args": [
@@ -23790,7 +23790,7 @@ return [
         1,
         2
       ],
-      "label": "空模式的每個邊界"
+      "label": "空字串模式的每個邊界"
     },
     {
       "args": [
@@ -24176,7 +24176,7 @@ return [
       "expected": [
         18000
       ],
-      "label": "長共同前綴後失配"
+      "label": "長共同前綴後比對失敗"
     }
   ],
   "family": "string-automata",
@@ -24204,17 +24204,17 @@ return [
   "skill": "隨機與串流",
   "minutes": 30,
   "level": "進階",
-  "prompt": "實作 solve(stream, k, draws)。先收下前 k 個元素；從零起算索引 i=k 開始，讀 draws[i-k] 作為均勻抽到的 0..i 整數 j。j<k 時，以 stream[i] 取代樣本第 j 格。回傳樣本，保持槽位順序。k=0 回傳 []。",
-  "constraints": "0 ≤ n ≤ 100,000；0 ≤ k ≤ n。draws 長度為 n-k，每個值都在當時的 0..i 範圍。不需自行產生亂數。",
+  "prompt": "實作 solve(stream, k, draws)。演算法一開始先收下前 k 個元素；接著從索引 i = k（從 0 起算）開始，讀取 draws[i-k] 作為從 0..i 均勻抽出的整數 j，若 j < k，就用 stream[i] 取代樣本中的第 j 個位置。最後回傳保持原本槽位順序的樣本陣列；若 k = 0 則回傳 []。",
+  "constraints": "0 ≤ n ≤ 100,000；0 ≤ k ≤ n。draws 長度為 n - k，且每個元素都在對應回合的 0..i 範圍內，題目已幫你抽好，不需自行產生亂數。",
   "starter": "function solve(stream, k, draws) {\n  return null;\n}",
   "pythonStarter": "def solve(stream, k, draws):\n    return None\n",
   "solution": "function solve(stream,k,draws){\n  if(k===0)return [];\n  const sample=stream.slice(0,k);\n  for(let i=k;i<stream.length;i++){\n    const j=draws[i-k];\n    if(j<k)sample[j]=stream[i];\n  }\n  return sample;\n}",
   "python": "def solve(stream, k, draws):\n    if k==0:\n        return []\n    sample=stream[:k]\n    for i in range(k,len(stream)):\n        j=draws[i-k]\n        if j<k:\n            sample[j]=stream[i]\n    return sample\n",
   "hints": [
-    "替換位置 j 直接對應樣本槽位，不要對 k 取餘數。",
+    "抽到的索引 j 若小於 k，就直接用來替換該槽位，千萬不要對 k 取餘數，否則會破壞均勻機率。",
     "每次取樣範圍包含目前元素：0 到 i，一共有 i+1 個可能值。"
   ],
-  "explanation": "目前元素以 k/(i+1) 的機率進入樣本，先前元素留下的機率也會調整為 k/(i+1)。把亂數抽取結果當成輸入，能精確重現每一次替換。",
+  "explanation": "第 i 個元素會以 k/(i+1) 的機率進入樣本，而原本在樣本裡的元素被留下來的機率也剛好跟著調整為 k/(i+1)。把亂數抽取序列直接當作輸入參數，就能讓每次替換過程精確重現，方便驗證演算法的正確性。",
   "tests": [
     {
       "args": [
@@ -25041,17 +25041,17 @@ return [
   "skill": "進階資料結構",
   "minutes": 45,
   "level": "進階",
-  "prompt": "實作 solve(nums, operations)。[\"add\",l,r,delta] 把半開區間 [l,r) 加上 delta；[\"sum\",l,r] 查詢同一區間總和。依序回傳所有 sum 的結果。空區間總和為 0。",
+  "prompt": "實作 solve(nums, operations)。操作 [\"add\",l,r,delta] 會把半開區間 [l,r) 內的每個元素加上 delta；[\"sum\",l,r] 則查詢該區間的總和。請依序回傳所有 sum 操作的查詢結果，空區間的總和為 0。",
   "constraints": "0 ≤ n ≤ 100,000，操作最多 100,000 次；0 ≤ l ≤ r ≤ n。數值、累計和均為安全整數。目標 O((n+q) log n)。",
   "starter": "function solve(nums, operations) {\n  return null;\n}",
   "pythonStarter": "def solve(nums, operations):\n    return None\n",
   "solution": "function solve(nums,operations){\n  const n=nums.length,tree=Array(4*n+4).fill(0),lazy=Array(4*n+4).fill(0),answer=[];\n  function build(v,l,r){\n    if(r-l===1){\n      tree[v]=nums[l];\n      return;\n    }\n    const m=(l+r)>>1;\n    build(v*2,l,m);\n    build(v*2+1,m,r);\n    tree[v]=tree[v*2]+tree[v*2+1];\n  }\n  function apply(v,l,r,x){\n    tree[v]+=(r-l)*x;\n    lazy[v]+=x;\n  }\n  function push(v,l,r){\n    if(lazy[v]&&r-l>1){\n      const m=(l+r)>>1;\n      apply(v*2,l,m,lazy[v]);\n      apply(v*2+1,m,r,lazy[v]);\n      lazy[v]=0;\n    }\n  }\n  function update(v,l,r,a,b,x){\n    if(b<=l||r<=a)return;\n    if(a<=l&&r<=b){\n      apply(v,l,r,x);\n      return;\n    }\n    push(v,l,r);\n    const m=(l+r)>>1;\n    update(v*2,l,m,a,b,x);\n    update(v*2+1,m,r,a,b,x);\n    tree[v]=tree[v*2]+tree[v*2+1];\n  }\n  function sum(v,l,r,a,b){\n    if(b<=l||r<=a)return 0;\n    if(a<=l&&r<=b)return tree[v];\n    push(v,l,r);\n    const m=(l+r)>>1;\n    return sum(v*2,l,m,a,b)+sum(v*2+1,m,r,a,b);\n  }\n  if(n)build(1,0,n);\n  for(const [op,l,r,x] of operations){\n    if(op==='add'){\n      if(n&&l<r)update(1,0,n,l,r,x);\n    }\n    else answer.push(n&&l<r?sum(1,0,n,l,r):0);\n  }\n  return answer;\n}",
   "python": "def solve(nums, operations):\n    n=len(nums)\n    tree,lazy=[0]*(4*n+4),[0]*(4*n+4)\n    def build(v,l,r):\n        if r-l==1:\n            tree[v]=nums[l]\n            return\n        m=(l+r)//2\n        build(v*2,l,m);build(v*2+1,m,r)\n        tree[v]=tree[v*2]+tree[v*2+1]\n    def apply(v,l,r,x):\n        tree[v]+=(r-l)*x\n        lazy[v]+=x\n    def push(v,l,r):\n        if lazy[v] and r-l>1:\n            m=(l+r)//2\n            apply(v*2,l,m,lazy[v]);apply(v*2+1,m,r,lazy[v])\n            lazy[v]=0\n    def update(v,l,r,a,b,x):\n        if b<=l or r<=a:\n            return\n        if a<=l and r<=b:\n            apply(v,l,r,x)\n            return\n        push(v,l,r)\n        m=(l+r)//2\n        update(v*2,l,m,a,b,x);update(v*2+1,m,r,a,b,x)\n        tree[v]=tree[v*2]+tree[v*2+1]\n    def total(v,l,r,a,b):\n        if b<=l or r<=a:\n            return 0\n        if a<=l and r<=b:\n            return tree[v]\n        push(v,l,r)\n        m=(l+r)//2\n        return total(v*2,l,m,a,b)+total(v*2+1,m,r,a,b)\n    if n:\n        build(1,0,n)\n    answer=[]\n    for op in operations:\n        kind,l,r=op[:3]\n        if kind=='add':\n            if n and l<r:\n                update(1,0,n,l,r,op[3])\n        else:\n            answer.append(total(1,0,n,l,r) if n and l<r else 0)\n    return answer\n",
   "hints": [
-    "完整覆蓋的區間，總和增加 delta × 區間長度。",
-    "往子節點走之前，把尚未下傳的加值套用到兩個子節點；多次加值要累加。"
+    "當操作範圍完整覆蓋某個線段樹節點的區間時，該節點的總和會直接增加 delta × 區間長度。",
+    "往下走訪子節點之前，先把目前節點尚未下傳的懶人標記（lazy tag）套用到左右兩個子節點；如果累積了多次加值，要記得加總保留。"
   ],
-  "explanation": "lazy 保存已反映在目前節點總和、但尚未傳給子節點的增量。區間使用 [l,r)，因此長度是 r-l，空區間能自然得到 0。",
+  "explanation": "懶人標記（lazy）記錄了「已經算進目前節點總和、但還沒往下推給子節點」的累積增量。這裡採用左閉右開區間 [l,r)，區間長度剛好就是 r - l，遇到空區間時計算結果也會自然歸零。",
   "tests": [
     {
       "args": [
@@ -29878,17 +29878,17 @@ return [
   "skill": "進階圖論",
   "minutes": 40,
   "level": "進階",
-  "prompt": "實作 solve(n, edges)。無向圖的邊依輸入順序編號 0..m-1，回傳移除後會增加連通分量數的邊編號，按升序排列。可有平行邊與自環，圖也可能不連通。",
-  "constraints": "0 ≤ n ≤ 300；0 ≤ m ≤ 3,000。目標 O(V+E)。DFS 略過的是進入節點的那一條邊。",
+  "prompt": "實作 solve(n, edges)。無向圖中的邊依輸入順序編號為 0..m-1，請找出所有「移除後會讓連通分量數量增加」的橋邊，並依邊編號由小到大回傳。輸入圖可能包含平行邊與自環，整張圖也不一定連通。",
+  "constraints": "0 ≤ n ≤ 300；0 ≤ m ≤ 3,000。目標時間複雜度為 O(V + E)；進行 DFS 時要略過的是「用來進入目前節點的那一條邊」。",
   "starter": "function solve(n, edges) {\n  return null;\n}",
   "pythonStarter": "def solve(n, edges):\n    return None\n",
   "solution": "function solve(n,edges){\n  const graph=Array.from({\n    length:n\n  },()=>[]),tin=Array(n).fill(-1),low=Array(n).fill(0),answer=[];\n  let clock=0;\n  edges.forEach(([u,v],id)=>{\n    graph[u].push([v,id]);graph[v].push([u,id]);\n  });\n  function dfs(u,parentEdge){\n    tin[u]=low[u]=clock++;\n    for(const [v,id] of graph[u]){\n      if(id===parentEdge)continue;\n      if(tin[v]!==-1)low[u]=Math.min(low[u],tin[v]);\n      else{\n        dfs(v,id);\n        low[u]=Math.min(low[u],low[v]);\n        if(low[v]>tin[u])answer.push(id);\n      }\n    }\n  }\n  for(let u=0;u<n;u++)if(tin[u]===-1)dfs(u,-1);\n  return answer.sort((a,b)=>a-b);\n}",
   "python": "def solve(n, edges):\n    graph=[[] for _ in range(n)]\n    for edge_id,(u,v) in enumerate(edges):\n        graph[u].append((v,edge_id));graph[v].append((u,edge_id))\n    tin,low,answer,clock=[-1]*n,[0]*n,[],0\n    def dfs(u,parent_edge):\n        nonlocal clock\n        tin[u]=low[u]=clock\n        clock+=1\n        for v,edge_id in graph[u]:\n            if edge_id==parent_edge:\n                continue\n            if tin[v]!=-1:\n                low[u]=min(low[u],tin[v])\n            else:\n                dfs(v,edge_id)\n                low[u]=min(low[u],low[v])\n                if low[v]>tin[u]:\n                    answer.append(edge_id)\n    for u in range(n):\n        if tin[u]==-1:\n            dfs(u,-1)\n    return sorted(answer)\n",
   "hints": [
-    "low[v] 是 v 的子樹能用樹邊與回邊到達的最早時間戳。",
-    "low[v] > tin[u] 才表示 (u,v) 是橋。平行邊的另一條邊必須保留為回邊。"
+    "low[v] 代表從 v 的子樹出發，透過樹邊與回邊所能接觸到的最早進入時間戳（tin）。",
+    "只有當 low[v] > tin[u] 時，(u, v) 才是橋；若 u 與 v 之間有平行邊，除了走進來的那一條之外，另一條必須當作回邊來更新 low 值。"
   ],
-  "explanation": "只跳過 parent 節點會誤判平行邊，因此每個鄰接項目都攜帶原始 edge id。對每個尚未訪問的頂點開 DFS，才能涵蓋不連通的圖。",
+  "explanation": "如果 DFS 只判斷「不走回父節點」就會誤判平行邊，因此鄰接串列裡應該連同原始的邊編號（edge id）一起記錄，只跳過剛才走過來的那一條邊。此外，必須對每個還沒走訪過的頂點都啟動一次 DFS，才能完整掃過不連通的圖。",
   "tests": [
     {
       "args": [
@@ -30779,17 +30779,17 @@ return [
   "skill": "幾何與掃描線",
   "minutes": 30,
   "level": "進階",
-  "prompt": "實作 solve(a,b,c,d)，判斷閉線段 ab 與 cd 是否相交，回傳布林值。接觸端點、共線重疊，以及長度為零的線段都要正確處理。每點為 [x,y]。",
-  "constraints": "座標為絕對值不超過 1,000,000 的整數。請用叉積與區間比較，避免斜率除法。",
+  "prompt": "實作 solve(a,b,c,d)，判斷兩條閉線段 ab 與 cd 是否相交，並回傳布林值。包含端點相接、共線重疊，以及長度為零（退化成點）的線段都要能正確判定。每個點座標以 [x, y] 表示。",
+  "constraints": "座標均為絕對值不超過 1,000,000 的整數。請使用叉積（cross product）搭配區間投影比較來判斷，避免用斜率除法造成浮點誤差或除以零。",
   "starter": "function solve(a, b, c, d) {\n  return null;\n}",
   "pythonStarter": "def solve(a, b, c, d):\n    return None\n",
   "solution": "function solve(a,b,c,d){\n  const cross=(p,q,r)=>(q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0]);\n  const on=(p,q,r)=>cross(p,q,r)===0&&[0,1].every(k=>Math.min(p[k],q[k])<=r[k]&&r[k]<=Math.max(p[k],q[k]));\n  const x=cross(a,b,c),y=cross(a,b,d),z=cross(c,d,a),w=cross(c,d,b);\n  return on(a,b,c)||on(a,b,d)||on(c,d,a)||on(c,d,b)||((x<0&&y>0||x>0&&y<0)&&(z<0&&w>0||z>0&&w<0));\n}",
   "python": "def solve(a,b,c,d):\n    def cross(p,q,r):\n        return (q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0])\n    def on(p,q,r):\n        return cross(p,q,r)==0 and all(min(p[k],q[k])<=r[k]<=max(p[k],q[k]) for k in range(2))\n    x,y,z,w=cross(a,b,c),cross(a,b,d),cross(c,d,a),cross(c,d,b)\n    return on(a,b,c) or on(a,b,d) or on(c,d,a) or on(c,d,b) or ((x<0<y or y<0<x) and (z<0<w or w<0<z))\n",
   "hints": [
-    "叉積的正負表示一個點在線段直線的哪一側。",
-    "叉積為 0 時，還要確認點位於線段的 x 與 y 範圍內。"
+    "叉積的正負號能告訴我們某個點落在線段所在直線的哪一側。",
+    "當叉積為 0（三點共線）時，還要另外確認該點確實落在線段的 x 與 y 座標範圍內。"
   ],
-  "explanation": "一般交叉需要兩組端點各分居另一條線段兩側，共線與零長度情況由點在線段上的判斷處理。比較正負而非把兩個叉積相乘，可避免不必要的大整數乘積。",
+  "explanation": "兩條線段一般交叉時，各自的兩端點必須分居另一條線段的兩側；至於共線重疊與退化成點（零長度）的情況，則交由「點是否在線段上」來判斷。實作時直接比較兩個叉積的正負號，不要真的把它們相乘，就能避免大整數溢位。",
   "tests": [
     {
       "args": [
@@ -31443,17 +31443,17 @@ return [
   "skill": "賽局與動態規劃",
   "minutes": 30,
   "level": "進階",
-  "prompt": "實作 solve(stones, moves)，兩人輪流從同一堆拿取 stones 顆石頭。每次可拿 moves 中任一正整數顆，無合法操作的人輸。回傳讓先手能保證獲勝的所有第一步，去重後由小到大排列。",
+  "prompt": "實作 solve(stones, moves)。兩人輪流從同一堆共 stones 顆石頭中拿取石頭，每次只能拿取 moves 裡任一個正整數的數量，輪到自己卻沒有合法步數可拿的人就輸了。請找出所有「能讓先手保證獲勝」的第一步拿法，去除重複後由小到大排列回傳。",
   "constraints": "0 ≤ stones ≤ 10,000；moves 最多 30 個正整數，允許重複。雙方都採取最佳策略。",
   "starter": "function solve(stones, moves) {\n  return null;\n}",
   "pythonStarter": "def solve(stones, moves):\n    return None\n",
   "solution": "function solve(stones,moves){\n  const choices=[...new Set(moves)].sort((a,b)=>a-b),win=Array(stones+1).fill(false);\n  for(let n=1;n<=stones;n++)win[n]=choices.some(x=>x<=n&&!win[n-x]);\n  return choices.filter(x=>x<=stones&&!win[stones-x]);\n}",
   "python": "def solve(stones,moves):\n    choices=sorted(set(moves))\n    win=[False]*(stones+1)\n    for n in range(1,stones+1):\n        win[n]=any(x<=n and not win[n-x] for x in choices)\n    return [x for x in choices if x<=stones and not win[stones-x]]\n",
   "hints": [
-    "沒有石頭時是必敗狀態。能走到任一必敗狀態，就能把失敗交給對手。",
-    "題目要求所有必勝第一步，不能找到第一個後就停止。"
+    "沒有石頭（0 顆）時是必敗狀態；只要你這一步能走到任何一個必敗狀態，就等於把必敗局面交給對手。",
+    "題目要找出所有能必勝的第一步拿法，找到第一個後不能馬上停下來。"
   ],
-  "explanation": "與最少硬幣不同，下一步的價值取決於對手能不能贏。win[n] 代表目前輪到操作的人是否有必勝策略；判斷每個第一步時，視角切換到對手。",
+  "explanation": "這題跟求最少硬幣數不同，每一步的好壞取決於「換對手後他會不會贏」。我們可以定義 win[n] 代表輪到某方且剩 n 顆時是否有必勝策略；檢查每個第一步拿法 m 時，就等於切換成對手視角，去確認 win[stones - m] 是否為必敗。",
   "tests": [
     {
       "args": [
@@ -31768,7 +31768,7 @@ return [
   "skill": "圖走訪與相依",
   "minutes": 35,
   "level": "進階",
-  "prompt": "實作 solve(durations, edges)。工作編號為 0..n-1，[u,v] 表示 u 完成後 v 才能開始。沒有相依的工作從時間 0 同時開始，工作者數不限。回傳 {finish,makespan}，finish 是各工作最早完成時間；有環時回傳 null（Python 回傳 None）。重複相依邊只算一次。",
+  "prompt": "實作 solve(durations, edges)。工作編號為 0..n-1，邊 [u, v] 代表工作 u 完成後工作 v 才能開始。沒有前置相依的工作會在時間 0 同步啟動，且可同時執行的人手不限。請回傳 {finish,makespan}，其中 finish 為每項工作的最早完成時間陣列；若相依關係形成循環，則回傳 null（Python 回傳 None）。輸入中重複的相依邊只算一次。",
   "constraints": "0 ≤ n ≤ 10,000；0 ≤ durations[i] ≤ 1,000,000；邊最多 50,000。目標 O(V+E)。",
   "starter": "function solve(durations, edges) {\n  return null;\n}",
   "pythonStarter": "def solve(durations, edges):\n    return None\n",
@@ -31776,9 +31776,9 @@ return [
   "python": "from collections import deque\ndef solve(durations,edges):\n    n=len(durations)\n    graph,degree,finish=[set() for _ in range(n)],[0]*n,durations[:]\n    for u,v in edges:\n        if v not in graph[u]:\n            graph[u].add(v)\n            degree[v]+=1\n    queue=deque(i for i,d in enumerate(degree) if d==0)\n    processed=0\n    while queue:\n        u=queue.popleft()\n        processed+=1\n        for v in graph[u]:\n            finish[v]=max(finish[v],finish[u]+durations[v])\n            degree[v]-=1\n            if degree[v]==0:\n                queue.append(v)\n    return {\"finish\":finish,\"makespan\":max(finish,default=0)} if processed==n else None\n",
   "hints": [
     "v 的開始時間是所有前置工作完成時間的最大值。",
-    "使用入度計數做拓撲走訪，出列數小於工作數表示存在環。"
+    "用入度（in-degree）計數進行拓撲排序走訪；如果最後離開佇列的工作總數少於 n，就代表圖裡存在循環相依。"
   ],
-  "explanation": "多個前置工作可以平行執行，因此等待時間取最大值，不能相加。重複邊去重後才計入度，避免工作被誤留在等待狀態。",
+  "explanation": "因為不限同時執行人數，多個前置工作可以平行處理，所以後繼工作只需等「最晚完成的那一個」就好，時間取最大值而不是全部相加。另外，計算入度前先把重複邊去除，才能避免同一個相依條件被重複扣抵或卡在等待狀態。",
   "tests": [
     {
       "args": [
@@ -32460,17 +32460,17 @@ return [
   "skill": "回溯與剪枝",
   "minutes": 35,
   "level": "進階",
-  "prompt": "實作 solve(n)，計算 n×n 棋盤上放置 n 個皇后、彼此不同行同列也不共用斜線的放法數。旋轉或鏡射後的不同棋盤各自計數。n=0 時有一種空棋盤。",
-  "constraints": "0 ≤ n ≤ 10。每列放一個皇后，請即時剪掉列與斜線衝突。",
+  "prompt": "實作 solve(n)，計算在 n × n 棋盤上放置 n 個皇后、彼此不在同一橫列、直行或斜線上的總放法數。經旋轉或鏡射後得到的新盤面各自獨立計數；當 n = 0 時回傳 1（代表唯一的空棋盤）。",
+  "constraints": "0 ≤ n ≤ 10。採逐列放置（每列放一個皇后），並在遞迴時即時剪除直行（欄）與兩組對角線上的衝突。",
   "starter": "function solve(n) {\n  return null;\n}",
   "pythonStarter": "def solve(n):\n    return None\n",
   "solution": "function solve(n){\n  const cols=new Set(),down=new Set(),up=new Set();\n  let total=0;\n  function visit(row){\n    if(row===n){\n      total++;\n      return;\n    }\n    for(let col=0;col<n;col++){\n      if(cols.has(col)||down.has(row-col)||up.has(row+col))continue;\n      cols.add(col);\n      down.add(row-col);\n      up.add(row+col);\n      visit(row+1);\n      cols.delete(col);\n      down.delete(row-col);\n      up.delete(row+col);\n    }\n  }\n  visit(0);\n  return total;\n}",
   "python": "def solve(n):\n    cols,down,up=set(),set(),set()\n    def visit(row):\n        if row==n:\n            return 1\n        total=0\n        for col in range(n):\n            if col in cols or row-col in down or row+col in up:\n                continue\n            cols.add(col);down.add(row-col);up.add(row+col)\n            total+=visit(row+1)\n            cols.remove(col);down.remove(row-col);up.remove(row+col)\n        return total\n    return visit(0)\n",
   "hints": [
-    "同一條斜線的 row-col 或 row+col 會相同。",
-    "每次離開遞迴分支，都要移除剛加入的欄位與兩條斜線。"
+    "同一條主對角線或副對角線上的格子，其 row - col 或 row + col 的值各自相等。",
+    "每次從遞迴分支退回時，都要把剛才佔用的欄位與兩條對角線標記清除還原。"
   ],
-  "explanation": "一列一列放置把「每列一個」直接編入遞迴；三個集合讓衝突判斷只需固定次數查詢。撤回狀態後，下一個分支才能看到正確棋盤。",
+  "explanation": "逐列遞迴直接保證了每列只會放一個皇后，剩下的欄與兩組對角線衝突，只要用三個集合就能在 O(1) 時間內查完。分支結束時記得撤回狀態，下一個嘗試才會看到乾淨的棋盤。",
   "tests": [
     {
       "args": [
@@ -32565,17 +32565,17 @@ return [
   "skill": "數學與數值",
   "minutes": 50,
   "level": "進階",
-  "prompt": "實作 solve(a,b)，輸入由常數項開始的整數多項式係數，回傳乘積係數。c[k] 等於所有 i+j=k 的 a[i]×b[j] 總和。任一序列為空時回傳 []，保留最後的零係數。",
-  "constraints": "每個序列長度最多 4,096；|係數| ≤ 100。目標 FFT 的 O(N log N)，N 是補零後至少 n+m-1 的二次冪。整數結果需四捨五入。",
+  "prompt": "實作 solve(a,b)。輸入為從常數項開始排列的兩個整數多項式係數陣列，請回傳它們相乘後的係數陣列，其中 c[k] 等於所有滿足 i + j = k 的 a[i] × b[j] 總和。若任一序列為空則回傳 []；若乘積尾端有零係數，請予以保留（不要修剪）。",
+  "constraints": "每個序列長度最多 4,096，且每個係數的絕對值不超過 100。請使用快速傅立葉轉換（FFT）在 O(N log N) 時間內完成，其中 N 為補零後大於或等於 n + m - 1 的最小 2 的次方；反轉換後的浮點數結果記得四捨五入取整數。",
   "starter": "function solve(a, b) {\n  return null;\n}",
   "pythonStarter": "def solve(a, b):\n    return None\n",
   "solution": "function solve(a,b){\n  if(!a.length||!b.length)return [];\n  let n=1;\n  while(n<a.length+b.length-1)n*=2;\n  function fft(re,im,inverse){\n    for(let i=1,j=0;i<n;i++){\n      let bit=n>>1;\n      for(;j&bit;bit>>=1)j^=bit;\n      j^=bit;\n      if(i<j){\n        [re[i],re[j]]=[re[j],re[i]];\n        [im[i],im[j]]=[im[j],im[i]];\n      }\n    }\n    for(let len=2;len<=n;len*=2){\n      const angle=(inverse?2:-2)*Math.PI/len,wr=Math.cos(angle),wi=Math.sin(angle);\n      for(let i=0;i<n;i+=len){\n        let xr=1,xi=0;\n        for(let j=0;j<len/2;j++){\n          const u=i+j,v=u+len/2,vr=re[v]*xr-im[v]*xi,vi=re[v]*xi+im[v]*xr;\n          re[v]=re[u]-vr;\n          im[v]=im[u]-vi;\n          re[u]+=vr;\n          im[u]+=vi;\n          const nr=xr*wr-xi*wi;\n          xi=xr*wi+xi*wr;\n          xr=nr;\n        }\n      }\n    }\n    if(inverse)for(let i=0;i<n;i++){\n      re[i]/=n;\n      im[i]/=n;\n    }\n  }\n  const ar=Array(n).fill(0),ai=Array(n).fill(0),br=Array(n).fill(0),bi=Array(n).fill(0);\n  a.forEach((x,i)=>ar[i]=x);\n  b.forEach((x,i)=>br[i]=x);\n  fft(ar,ai,false);\n  fft(br,bi,false);\n  for(let i=0;i<n;i++){\n    const re=ar[i]*br[i]-ai[i]*bi[i];\n    ai[i]=ar[i]*bi[i]+ai[i]*br[i];\n    ar[i]=re;\n  }\n  fft(ar,ai,true);\n  return ar.slice(0,a.length+b.length-1).map(x=>Math.round(x)||0);\n}",
   "python": "import math\ndef solve(a,b):\n    if not a or not b:\n        return []\n    n=1\n    while n<len(a)+len(b)-1:\n        n*=2\n    def fft(values,inverse):\n        j=0\n        for i in range(1,n):\n            bit=n>>1\n            while j&bit:\n                j^=bit\n                bit>>=1\n            j^=bit\n            if i<j:\n                values[i],values[j]=values[j],values[i]\n        length=2\n        while length<=n:\n            angle=(2 if inverse else -2)*math.pi/length\n            root=complex(math.cos(angle),math.sin(angle))\n            for start in range(0,n,length):\n                factor=1\n                for offset in range(length//2):\n                    i,j=start+offset,start+offset+length//2\n                    even,odd=values[i],values[j]*factor\n                    values[i],values[j]=even+odd,even-odd\n                    factor*=root\n            length*=2\n        if inverse:\n            for i in range(n):\n                values[i]/=n\n    left=list(map(complex,a))+[0j]*(n-len(a))\n    right=list(map(complex,b))+[0j]*(n-len(b))\n    fft(left,False);fft(right,False)\n    product=[x*y for x,y in zip(left,right)]\n    fft(product,True)\n    return [round(x.real) for x in product[:len(a)+len(b)-1]]\n",
   "hints": [
-    "補零長度至少 n+m-1，避免循環卷積把高次項折回前面。",
-    "兩次正變換後逐點相乘，再做反變換並除以變換長度。"
+    "補零後的長度 N 至少要達到 n + m - 1，才不會因為循環卷積讓高次項的係數折返混回前面。",
+    "對兩個多項式分別做正轉換（FFT）後逐點相乘，再做一次反轉換（IFFT）並除以長度 N。"
   ],
-  "explanation": "係數乘法是線性卷積，FFT 在取樣點上把卷積換成逐點相乘。補零防止環狀折返，反變換後四捨五入還原本題範圍內的整數係數。",
+  "explanation": "多項式相乘本質上就是線性卷積，而 FFT 的好處是在取樣點上把卷積簡化成逐點相乘。先補零能防止循環折返，做完反轉換並除以長度後，只要四捨五入就能還原出精確的整數係數。",
   "tests": [
     {
       "args": [
@@ -41448,17 +41448,17 @@ return [
   "skill": "字串與自動機",
   "minutes": 50,
   "level": "進階",
-  "prompt": "實作 solve(text)，回傳 text 所有不同的非空連續子字串數量。以 Unicode code point 為字元單位。",
+  "prompt": "實作 solve(text)，計算並回傳 text 中所有不重複的非空連續子字串總數。字元長度請以 Unicode code point 為單位計算。",
   "constraints": "0 ≤ 字元數 ≤ 100,000。目標 O(n) 狀態數與平均 O(n) 時間，可用 suffix automaton。",
   "starter": "function solve(text) {\n  return null;\n}",
   "pythonStarter": "def solve(text):\n    return None\n",
   "solution": "function solve(text){\n  const states=[{\n    len:0,link:-1,next:new Map()\n  }];\n  let last=0;\n  for(const ch of text){\n    const cur=states.length;\n    states.push({\n      len:states[last].len+1,link:0,next:new Map()\n    });\n    let p=last;\n    while(p!==-1&&!states[p].next.has(ch)){\n      states[p].next.set(ch,cur);\n      p=states[p].link;\n    }\n    if(p!==-1){\n      const q=states[p].next.get(ch);\n      if(states[p].len+1===states[q].len)states[cur].link=q;\n      else{\n        const clone=states.length;\n        states.push({\n          len:states[p].len+1,link:states[q].link,next:new Map(states[q].next)\n        });\n        while(p!==-1&&states[p].next.get(ch)===q){\n          states[p].next.set(ch,clone);\n          p=states[p].link;\n        }\n        states[q].link=states[cur].link=clone;\n      }\n    }\n    last=cur;\n  }\n  return states.slice(1).reduce((sum,s)=>sum+s.len-states[s.link].len,0);\n}",
   "python": "def solve(text):\n    states=[{\"length\":0,\"link\":-1,\"next\":{}}]\n    last=0\n    for ch in text:\n        current=len(states)\n        states.append({\"length\":states[last][\"length\"]+1,\"link\":0,\"next\":{}})\n        p=last\n        while p!=-1 and ch not in states[p][\"next\"]:\n            states[p][\"next\"][ch]=current\n            p=states[p][\"link\"]\n        if p!=-1:\n            q=states[p][\"next\"][ch]\n            if states[p][\"length\"]+1==states[q][\"length\"]:\n                states[current][\"link\"]=q\n            else:\n                clone=len(states)\n                states.append({\"length\":states[p][\"length\"]+1,\"link\":states[q][\"link\"],\"next\":states[q][\"next\"].copy()})\n                while p!=-1 and states[p][\"next\"].get(ch)==q:\n                    states[p][\"next\"][ch]=clone\n                    p=states[p][\"link\"]\n                states[q][\"link\"]=states[current][\"link\"]=clone\n        last=current\n    return sum(s[\"length\"]-states[s[\"link\"]][\"length\"] for s in states[1:])\n",
   "hints": [
-    "每個非初始狀態代表的字串長度範圍是 len[link]+1 到 len[state]。",
-    "需要 clone 時，複製轉移表並縮短 len；重新導向仍指向舊狀態的轉移。"
+    "在後綴自動機中，每個非初始狀態各自涵蓋了長度從 len[link] + 1 到 len[state] 的連續子字串。",
+    "需要複製狀態（clone）時，記得完整拷貝原狀態的轉移表並縮短 len，接著把原本指向舊狀態的相關轉移重新導向到新複製出的狀態。"
   ],
-  "explanation": "同一狀態代表具有相同結束位置集合的片段。它貢獻 len[state]-len[link] 種不同片段，將所有非初始狀態的貢獻相加即可。clone 的轉移表必須複製，避免之後更新互相影響。",
+  "explanation": "後綴自動機裡的同一個狀態，代表一群擁有相同結束位置集合的子字串；它所貢獻的不重複子字串數量剛好就是 len[state] - len[link]，把所有非初始狀態的貢獻加起來就是答案。另外，clone 新狀態時務必要深度複製轉移表，才不會在後續更新時互相覆寫。",
   "tests": [
     {
       "args": [
@@ -41658,7 +41658,7 @@ return [
   "skill": "進階圖論",
   "minutes": 50,
   "level": "進階",
-  "prompt": "實作 solve(n, edges, source, sink)。每條有向邊為 [u,v,capacity]，回傳 source 到 sink 的最大流量。可有平行邊、反向邊、自環與零容量。",
+  "prompt": "實作 solve(n, edges, source, sink)。輸入的每條有向邊為 [u, v, capacity]，請回傳從起點 source 到終點 sink 的最大流量。圖中允許出現平行邊、反向邊、自環與零容量的邊。",
   "constraints": "2 ≤ n ≤ 80；m ≤ 1,000；capacity 為 0..1,000,000 的整數；source≠sink。可用 Edmonds–Karp 的殘餘網路與 BFS 增廣路。",
   "starter": "function solve(n, edges, source, sink) {\n  return null;\n}",
   "pythonStarter": "def solve(n, edges, source, sink):\n    return None\n",
@@ -41666,9 +41666,9 @@ return [
   "python": "from collections import deque\ndef solve(n,edges,source,sink):\n    residual=[[0]*n for _ in range(n)]\n    for u,v,capacity in edges:\n        if u!=v:\n            residual[u][v]+=capacity\n    flow=0\n    while True:\n        parent,queue=[-1]*n,deque([source])\n        parent[source]=source\n        while queue and parent[sink]==-1:\n            u=queue.popleft()\n            for v in range(n):\n                if parent[v]==-1 and residual[u][v]>0:\n                    parent[v]=u\n                    queue.append(v)\n        if parent[sink]==-1:\n            break\n        amount,v=float('inf'),sink\n        while v!=source:\n            amount=min(amount,residual[parent[v]][v])\n            v=parent[v]\n        v=sink\n        while v!=source:\n            u=parent[v]\n            residual[u][v]-=amount\n            residual[v][u]+=amount\n            v=u\n        flow+=amount\n    return flow\n",
   "hints": [
     "殘餘容量表示目前還能往前送多少，以及能撤回多少已送出的流量。",
-    "每次增廣都扣前向容量、加反向容量；平行邊的容量要累加。"
+    "每次沿增廣路推送流量時，都要扣除正向邊的殘餘容量並加上反向邊的殘餘容量；遇到平行邊時容量要累加在一起。"
   ],
-  "explanation": "沿用 BFS 找最短增廣路；這題另學殘餘容量與反向邊。BFS 找到的路徑可以承載其最小殘餘容量。反向邊允許後續路徑重新分配之前的流，避免第一條路線占住真正需要的瓶頸。當不存在增廣路時，流量等於最小割容量。",
+  "explanation": "同樣利用 BFS 來尋找最短增廣路，這題的重點在於理解殘餘容量與反向邊的作用。每條找到的路徑最多能推送該路徑上最小的殘餘容量；而建立反向邊能讓後續路徑有機會「反悔」並重新調配先前送出的流量，避免第一條路徑卡住關鍵瓶頸。當殘餘網路中再也找不到增廣路時，累計總流量就會等於這張圖的最小割容量。",
   "tests": [
     {
       "args": [
@@ -41803,7 +41803,7 @@ return [
         2
       ],
       "expected": 0,
-      "label": "枚舉最小割交叉檢查 1"
+      "label": "列舉最小割交叉檢查 1"
     },
     {
       "args": [
@@ -41844,7 +41844,7 @@ return [
         3
       ],
       "expected": 7,
-      "label": "枚舉最小割交叉檢查 2"
+      "label": "列舉最小割交叉檢查 2"
     },
     {
       "args": [
@@ -41890,7 +41890,7 @@ return [
         4
       ],
       "expected": 0,
-      "label": "枚舉最小割交叉檢查 3"
+      "label": "列舉最小割交叉檢查 3"
     },
     {
       "args": [
@@ -41941,7 +41941,7 @@ return [
         5
       ],
       "expected": 0,
-      "label": "枚舉最小割交叉檢查 4"
+      "label": "列舉最小割交叉檢查 4"
     },
     {
       "args": [
@@ -41997,7 +41997,7 @@ return [
         6
       ],
       "expected": 0,
-      "label": "枚舉最小割交叉檢查 5"
+      "label": "列舉最小割交叉檢查 5"
     },
     {
       "args": [
@@ -42058,7 +42058,7 @@ return [
         2
       ],
       "expected": 10,
-      "label": "枚舉最小割交叉檢查 6"
+      "label": "列舉最小割交叉檢查 6"
     },
     {
       "args": [
@@ -42124,7 +42124,7 @@ return [
         3
       ],
       "expected": 8,
-      "label": "枚舉最小割交叉檢查 7"
+      "label": "列舉最小割交叉檢查 7"
     },
     {
       "args": [
@@ -42195,7 +42195,7 @@ return [
         4
       ],
       "expected": 0,
-      "label": "枚舉最小割交叉檢查 8"
+      "label": "列舉最小割交叉檢查 8"
     },
     {
       "args": [
@@ -42271,7 +42271,7 @@ return [
         5
       ],
       "expected": 1,
-      "label": "枚舉最小割交叉檢查 9"
+      "label": "列舉最小割交叉檢查 9"
     },
     {
       "args": [
@@ -42352,7 +42352,7 @@ return [
         6
       ],
       "expected": 0,
-      "label": "枚舉最小割交叉檢查 10"
+      "label": "列舉最小割交叉檢查 10"
     },
     {
       "args": [
@@ -42438,7 +42438,7 @@ return [
         2
       ],
       "expected": 13,
-      "label": "枚舉最小割交叉檢查 11"
+      "label": "列舉最小割交叉檢查 11"
     },
     {
       "args": [
@@ -42529,7 +42529,7 @@ return [
         3
       ],
       "expected": 8,
-      "label": "枚舉最小割交叉檢查 12"
+      "label": "列舉最小割交叉檢查 12"
     },
     {
       "args": [
@@ -42625,7 +42625,7 @@ return [
         4
       ],
       "expected": 2,
-      "label": "枚舉最小割交叉檢查 13"
+      "label": "列舉最小割交叉檢查 13"
     },
     {
       "args": [
@@ -42726,7 +42726,7 @@ return [
         5
       ],
       "expected": 0,
-      "label": "枚舉最小割交叉檢查 14"
+      "label": "列舉最小割交叉檢查 14"
     },
     {
       "args": [
@@ -42832,7 +42832,7 @@ return [
         6
       ],
       "expected": 0,
-      "label": "枚舉最小割交叉檢查 15"
+      "label": "列舉最小割交叉檢查 15"
     },
     {
       "args": [
@@ -42943,7 +42943,7 @@ return [
         2
       ],
       "expected": 16,
-      "label": "枚舉最小割交叉檢查 16"
+      "label": "列舉最小割交叉檢查 16"
     },
     {
       "args": [
@@ -43059,7 +43059,7 @@ return [
         3
       ],
       "expected": 21,
-      "label": "枚舉最小割交叉檢查 17"
+      "label": "列舉最小割交叉檢查 17"
     },
     {
       "args": [
@@ -43180,7 +43180,7 @@ return [
         4
       ],
       "expected": 10,
-      "label": "枚舉最小割交叉檢查 18"
+      "label": "列舉最小割交叉檢查 18"
     },
     {
       "args": [
@@ -43306,7 +43306,7 @@ return [
         5
       ],
       "expected": 4,
-      "label": "枚舉最小割交叉檢查 19"
+      "label": "列舉最小割交叉檢查 19"
     },
     {
       "args": [
@@ -43437,7 +43437,7 @@ return [
         6
       ],
       "expected": 1,
-      "label": "枚舉最小割交叉檢查 20"
+      "label": "列舉最小割交叉檢查 20"
     },
     {
       "args": [
@@ -43573,7 +43573,7 @@ return [
         2
       ],
       "expected": 20,
-      "label": "枚舉最小割交叉檢查 21"
+      "label": "列舉最小割交叉檢查 21"
     },
     {
       "args": [
@@ -43714,7 +43714,7 @@ return [
         3
       ],
       "expected": 22,
-      "label": "枚舉最小割交叉檢查 22"
+      "label": "列舉最小割交叉檢查 22"
     },
     {
       "args": [
@@ -43860,7 +43860,7 @@ return [
         4
       ],
       "expected": 12,
-      "label": "枚舉最小割交叉檢查 23"
+      "label": "列舉最小割交叉檢查 23"
     },
     {
       "args": [
@@ -44011,7 +44011,7 @@ return [
         5
       ],
       "expected": 1,
-      "label": "枚舉最小割交叉檢查 24"
+      "label": "列舉最小割交叉檢查 24"
     }
   ],
   "family": "graph-capacity",
@@ -44032,7 +44032,7 @@ return [
   "skill": "進階資料結構",
   "minutes": 35,
   "level": "進階",
-  "prompt": "實作 solve(prices)，對每一筆價格回傳先前出現過、且嚴格小於它的價格筆數。相同價格不算。輸出長度與輸入相同。",
+  "prompt": "實作 solve(prices)，針對陣列中的每一筆價格，回傳在它之前已經出現過、且數值「嚴格小於」它的價格共有幾筆（相同價格不計入）。輸出陣列的長度與輸入相同。",
   "constraints": "0 ≤ n ≤ 100,000；價格為安全整數，可為負數。目標 O(n log n)，可搭配座標壓縮與 Fenwick tree。",
   "starter": "function solve(prices) {\n  return null;\n}",
   "pythonStarter": "def solve(prices):\n    return None\n",
@@ -44040,9 +44040,9 @@ return [
   "python": "def solve(prices):\n    ordered=sorted(set(prices))\n    rank={x:i+1 for i,x in enumerate(ordered)}\n    tree,answer=[0]*(len(ordered)+1),[]\n    for price in prices:\n        r,count=rank[price],0\n        i=r-1\n        while i>0:\n            count+=tree[i]\n            i-=i&-i\n        answer.append(count)\n        i=r\n        while i<len(tree):\n            tree[i]+=1\n            i+=i&-i\n    return answer\n",
   "hints": [
     "壓縮後的座標保留大小關係，相同價格使用同一個座標。",
-    "先查詢 r-1 的前綴和，再把目前價格加入樹，避免把自己算進去。"
+    "先在樹狀陣列查詢排名 r - 1 以前的前綴和，再把目前的價格加進樹裡，這樣才不會不小心把自己也算進去。"
   ],
-  "explanation": "座標壓縮讓負數與很大的價格都變成緊密索引。Fenwick tree 保存已經看過的頻率，查詢嚴格較小值只取 rank-1。",
+  "explanation": "透過座標壓縮，可以把負數或範圍極大的價格對應成緊湊的連續索引。接著用 Fenwick tree（二元索引樹）動態維護目前為止各價格出現的次數，只要查詢 rank - 1 的前綴和，就能快速算出嚴格小於目前價格的筆數。",
   "tests": [
     {
       "args": [
@@ -45056,17 +45056,17 @@ return [
   "skill": "排序與分治",
   "minutes": 30,
   "level": "進階",
-  "prompt": "實作 solve(records)，records 每筆為 {id,score}。依 score 由小到大回傳 id；相同分數必須保留原輸入順序。id 為不同字串，不能拿 id 當平手規則。",
-  "constraints": "0 ≤ n ≤ 100,000；score 是安全整數。目標 O(n log n)。請理解合併時的穩定性。",
+  "prompt": "實作 solve(records)，陣列中每筆資料為 {id, score}。請依 score 由小到大排序並回傳各筆的 id；若分數相同，必須維持它們在原本輸入陣列中的先後順序（所有 id 皆不重複，不能拿 id 字典序當作平手時的排序依據）。",
+  "constraints": "0 ≤ n ≤ 100,000；score 為安全整數。目標時間複雜度為 O(n log n)，重點在於掌握合併排序時如何維持穩定性。",
   "starter": "function solve(records) {\n  return null;\n}",
   "pythonStarter": "def solve(records):\n    return None\n",
   "solution": "function solve(records){\n  function sorted(a){\n    if(a.length<2)return a;\n    const m=a.length>>1,left=sorted(a.slice(0,m)),right=sorted(a.slice(m)),out=[];\n    let i=0,j=0;\n    while(i<left.length||j<right.length){\n      if(j===right.length||(i<left.length&&left[i].score<=right[j].score))out.push(left[i++]);\n      else out.push(right[j++]);\n    }\n    return out;\n  }\n  return sorted(records).map(x=>x.id);\n}",
   "python": "def solve(records):\n    def ordered(a):\n        if len(a)<2:\n            return a\n        mid=len(a)//2\n        left,right=ordered(a[:mid]),ordered(a[mid:])\n        result,i,j=[],0,0\n        while i<len(left) or j<len(right):\n            if j==len(right) or (i<len(left) and left[i]['score']<=right[j]['score']):\n                result.append(left[i])\n                i+=1\n            else:\n                result.append(right[j])\n                j+=1\n        return result\n    return [x['id'] for x in ordered(records)]\n",
   "hints": [
-    "分治排序後的兩個子序列各自保留穩定性。",
+    "分治排序完的左右兩個子序列，各自都已經維持了原本的穩定順序。",
     "左右兩邊分數相同時，取左邊，才能維持原來的先後順序。"
   ],
-  "explanation": "穩定排序把平手的順序交給先前已存在的資訊。例如先按時間排列，再穩定地按分數排序，分數相同的資料就保留時間順序。合併中的 <= 是這個保證的關鍵。",
+  "explanation": "穩定排序的核心價值，在於分數相同時能完整保留資料原本帶有的先後資訊——舉例來說，先把資料依時間排好，再用穩定排序按分數整理，同分的紀錄就會自然維持原本的時間序。實作合併排序時，比較條件寫成 <=（相等時先取左側）正是維持這項保證的關鍵。",
   "tests": [
     {
       "args": [

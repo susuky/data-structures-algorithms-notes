@@ -1,37 +1,37 @@
 <section class="engineering-lesson">
 <h3>四場混合題實戰</h3>
-<p>在一份沒看過的需求裡選演算法、找到反例、說清楚成本。每題建議 45 分鐘：8 分鐘釐清規格與寫小案例、25 分鐘實作、12 分鐘測試與口頭說明。第二次練習把 seed 改成第一次沒用過的值，隔七天再做一次。</p>
+<p>這組題目練習從一份沒看過的需求出發，挑出對的演算法、抓出反例，並把時間與空間成本交代清楚。每題建議抓 45 分鐘：8 分鐘釐清規格並寫小案例、25 分鐘實作、12 分鐘跑測試與口頭說明。第二次練習記得把 seed 換成沒用過的值，隔七天再重寫一遍。</p>
 <pre><code>
 python evaluate.py --module starter --task budget_route --seed 1000 --cases 80
 python test_project.py
 python evaluate.py --module reference --seed 7000 --cases 200 --output runs/reference.json
 </code></pre>
-<p>先用 <code>Copy-Item starter.py learner.py</code> 建立自己的解答，接著執行 <code>python evaluate.py --module learner --seed 1000 --report result.json</code>。你要改的是 learner.py。每個失敗都會提供可重現的 seed、輸入和實際結果；先縮小反例，再改演算法。test_project.py 另外檢查參考解與獨立 oracle，讓出題程式也受到檢驗。</p>
+<p>動手前先執行 <code>Copy-Item starter.py learner.py</code> 建立自己的解答，接著跑 <code>python evaluate.py --module learner --seed 1000 --report result.json</code>，你要修改的檔案是 learner.py。每次失敗都會附上可重現的 seed、輸入資料與實際輸出，請先縮小反例再去改演算法。test_project.py 還會順便驗證參考解與獨立 oracle，確保出題與評測程式本身沒問題。</p>
 <h3>1．在 SLA 內找到最便宜的路線</h3>
 <p>函式：<code>budget_route(n, edges, source, target, budget)</code>。</p>
-<p>每條有向邊為 <code>(u, v, duration, cost)</code>；duration 是正整數，cost 是非負整數。回傳總時間不超過 budget 的最小費用，無路可走回傳 None。起點等於終點時，空路線費用為 0。平行邊和迴圈都合法。</p>
-<p>例如 0→1 有兩個選擇：8 秒／1 元，或 1 秒／5 元。1→2 需要 2 秒／1 元。總預算 4 秒時，答案為 6 元。若只保留「到 1 最便宜」的路線，會丟掉唯一可行解。</p>
-<p>需要把哪些量放進狀態？<code>(節點, 已花時間)</code> 決定未來可用的選擇；priority queue 依費用展開，因為邊費用非負，第一次取出終點即為最佳費用。時間預算 B 時，最多 n(B+1) 個狀態；邊展開量 O(BE)，heap 成本 O(BE log(nB))。B 很大時改維護每個節點的 Pareto frontier，刪掉「更慢也更貴」的狀態。</p>
-<p><strong>加問</strong>：加上一次免費加速券，哪些狀態可以合併？如何重建一條最佳路線？如果費用可為負，你要改掉哪一個推理？</p>
+<p>每條有向邊為 <code>(u, v, duration, cost)</code>，其中 duration 是正整數，cost 是非負整數。程式要回傳總時間不超過 budget 的最小費用；如果無路可走就回傳 None。當起點等於終點時，空路線費用為 0。圖中允許平行邊和自環。</p>
+<p>舉例來說，0→1 有兩條路：8 秒／1 元，或 1 秒／5 元；1→2 則需要 2 秒／1 元。在總預算 4 秒下，答案會是 6 元。如果只保留「到節點 1 最便宜」的路線，就會把唯一能走進終點的可行解丟掉。</p>
+<p>該把哪些資訊放進狀態？<code>(節點, 已花時間)</code> 決定了往後還能走哪些路。用 priority queue 依費用由小到大展開，因為邊的費用非負，第一次從佇列取出終點時拿到的就是最佳費用。若時間預算為 B，最多會有 n(B+1) 個狀態，邊的展開量為 O(BE)，heap 總成本則是 O(BE log(nB))。當 B 很大時，改為維護每個節點的 Pareto frontier，把「同時更慢也更貴」的狀態直接淘汰掉。</p>
+<p><strong>加問</strong>：如果多給一張一次性的免費加速券，哪些狀態可以合併？要怎麼重建一條最佳路線？如果邊費用允許為負數，你原本的哪一個推理會失效？</p>
 <h3>2．預約機器，選一組總收益最高的工作</h3>
 <p>函式：<code>reservation_profit(jobs, slots, cooldown)</code>。</p>
-<p>jobs 是 <code>(start, end, value)</code>，時間採半開區間 [start,end)，start &lt; end。最多接 slots 份工作；相鄰工作需要 <code>前一份 end + cooldown &lt;= 下一份 start</code>。回傳最大總收益，可以一份都不接，value 可為負。</p>
-<p>按 end 排序，用二分搜尋找每份工作的最後相容前綴。令 dp[k][i] 表示前 i 份、最多 k 份工作的最佳收益，轉移為跳過第 i 份，或接它並加上 dp[k−1][p(i)]。時間 O(n log n + n·slots)，記憶體可壓成兩列。</p>
-<p>測試不要只放互不重疊的工作。加入一份高價長工作與兩份較低價短工作、相同結束時間、cooldown 的相等邊界、負收益和 slots=0。</p>
-<p><strong>加問</strong>：工作可能被取消時，哪些預計收益應放進目標？如果只有排序後的收益數字，為何無法決定排程？</p>
+<p>jobs 是一組 <code>(start, end, value)</code>，時間採半開區間 [start, end)，且 start &lt; end。最多可以接 slots 份工作，相鄰兩份工作必須滿足 <code>前一份 end + cooldown &lt;= 下一份 start</code>。請回傳最大總收益；可以一份都不接，且 value 可為負數。</p>
+<p>做法是先按 end 由小到大排序，再用二分搜尋找出每份工作最後一個相容的前置工作 p(i)。令 dp[k][i] 代表前 i 份工作、最多選 k 份的最佳收益，轉移時就在「跳過第 i 份」與「接下第 i 份並加上 dp[k−1][p(i)]」之間取最大值。整體時間複雜度為 O(n log n + n·slots)，記憶體可以用滾動陣列壓成兩列。</p>
+<p>測試不能只放互不重疊的簡單工作，記得補進「一份高價長工作配兩份較低價短工作」、相同結束時間、cooldown 剛好踩在相等邊界、負收益以及 slots=0 等案例。</p>
+<p><strong>加問</strong>：如果已排定的工作可能臨時被取消，目標函式裡應該放入哪些預期收益？如果手上只有排序後的收益數字，為什麼沒辦法決定排程？</p>
 <h3>3．按租戶限制滑動額度，重送保持同一結果</h3>
 <p>函式：<code>admit_events(events, window, limits)</code>。</p>
-<p>events 按時間非遞減，每筆 <code>(time, tenant, request_id, units)</code>。同租戶同 ID 為同一次請求，payload 不變。第一次請求會檢查時間窗 <code>(time−window,time]</code> 內已接受的總 units；加上本次未超過該租戶 limit 就接受。重送回傳第一次結果，原先拒絕的請求也一樣；重送不消耗第二次額度。回傳逐筆布林值。</p>
-<p>租戶用 deque 存已接受事件，遇到新請求時移除過期項目；額度使用 running sum。事件只進出 deque 各一次，因此時間 O(n)，歷史結果保留量 O(唯一請求數)。這個業務契約要求永久記住本批資料內的決定。若實際服務只保存 24 小時冪等鍵，規格要明講有效期限。</p>
-<p><strong>加問</strong>：時間亂序時如何改？ID 相同但 units 改變要回哪個狀態？為何不同租戶的相同 request_id 必須分開？</p>
+<p>events 依時間非遞減排列，每筆為 <code>(time, tenant, request_id, units)</code>。同租戶加上同 ID 視為同一次請求，payload 不會改變。第一次收到請求時，檢查時間窗 <code>(time−window, time]</code> 內已接受的總 units；加上本次若未超過該租戶的 limit 就接受。遇到重送時直接回傳第一次的結果，原先被拒絕的請求也照舊回傳拒絕，且重送不能消耗第二次額度。最後回傳逐筆對應的布林值。</p>
+<p>每個租戶各自用一個 deque 存已接受的事件，收到新請求時先把過期項目移出佇列，再靠 running sum 檢查額度。每筆事件最多進出 deque 各一次，所以時間複雜度是 O(n)，歷史結果則需要 O(唯一請求數) 的空間保存。這份規格要求永久記住這批資料內的判斷結果；如果實際線上服務只保留 24 小時的冪等鍵，規格書上就得把有效期限寫清楚。</p>
+<p><strong>加問</strong>：如果事件時間可能亂序到達，程式該怎麼改？若 request_id 相同但 units 卻變了，應該回傳哪個狀態？為什麼不同租戶的相同 request_id 必須分開紀錄？</p>
 <h3>4．網路斷線與接回之後，還連得上嗎？</h3>
 <p>函式：<code>dynamic_connections(n, operations)</code>。</p>
-<p>操作有 add、remove、query，格式為 <code>(kind,u,v)</code>，圖無向，允許平行邊與 self-loop。remove 一定有對應活躍邊，且只移除一份。每次 query 回傳當下 u、v 是否連通；節點與自己永遠連通。</p>
-<p>查詢時直接 BFS 是很好的正確性基準。當操作很多，把每條邊的活躍時間區間放進時間線段樹，在 DFS 走到一個區間時 union，離開時 rollback。使用 union by size，root 查找不做 path compression，回滾才只需還原本次 union 的父節點與 size。平行邊的計數由 0→1 開區間，1→0 才關閉。</p>
-<p>每個活躍區間放 O(log q) 個節點；union/root 為 O(log n)，合計 O(q log q log n)，比每次 query 都重建整張圖有更好的大量資料表現。遞迴樹深 O(log q)，不是圖的路徑長度。</p>
-<p><strong>加問</strong>：收到 query 當下就必須回覆時，離線解法要換什麼？如果只會刪邊，為何倒序處理比較簡單？</p>
+<p>操作分為 add、remove、query 三種，格式為 <code>(kind, u, v)</code>。圖為無向圖，允許平行邊與 self-loop。題目保證 remove 一定找得到對應的活躍邊，且每次只移除一份。每次 query 要回傳當下 u 與 v 是否連通，節點與自己永遠連通。</p>
+<p>查詢當下直接跑 BFS 是很好的正確性基準。當操作數量龐大時，可以把每條邊的活躍時間區間掛進時間線段樹：DFS 走進區間時執行 union，離開時執行 rollback。這裡要用 union by size，尋找根節點時不能做 path compression，回滾時才只需要復原該次 union 改到的父節點與大小。平行邊的計數則在從 0 變成 1 時開啟活躍區間，從 1 降回 0 時才關閉。</p>
+<p>每個活躍區間會被拆進 O(log q) 個線段樹節點，單次 union 與找根節點是 O(log n)，合計 O(q log q log n)，在大量操作下的效能遠勝過每次查詢都重建整張圖。注意這裡的遞迴樹深是 O(log q)，而不是圖本身的路徑長度。</p>
+<p><strong>加問</strong>：如果系統規定收到 query 當下就必須立刻回覆，離線解法得換成什麼？如果題目保證只會刪邊，為什麼倒序處理反而更簡單？</p>
 <h3>驗收與作品</h3>
-<p>完成四題後，保留一份未用過 seed 的 report JSON、每題最小反例、狀態不變量與複雜度。請 reviewer 在不看 reference.py 的情況下改一項規格，觀察你如何重新選狀態與資料結構。兩次使用不同 seed 且沒有提示的成功，再加上一次延後練習，才勾選自己的「能獨立轉移」。</p>
-<p>規模測試建議逐步增加 B、n、q，輸出時間與峰值記憶體。先以小案例證明正確，再量大案例；對於超出 oracle 規模的輸入，可以檢查增加 budget 不會讓路線更貴、增加 slots 不會讓收益下降、加入重送不改掉其他請求結果等性質。</p>
+<p>四題都完成後，請保留一份沒用過 seed 的 report JSON、每題的最小反例、狀態不變量與複雜度分析。你可以請評審在不看 reference.py 的前提下修改一項規格，看看自己能不能順著新條件重新挑選狀態與資料結構。用兩組不同 seed 在沒有提示的情況下跑過測試，隔週再補做一次延後練習都成功後，才勾選自己的「能獨立轉移」。</p>
+<p>做規模測試時，建議逐步放大 B、n、q，同時量測執行時間與峰值記憶體。先拿小案例確認正確性，再跑大資料；對於超出 oracle 負荷的大輸入，可以檢查性質不變量，像是增加 budget 不會讓路線變貴、增加 slots 不會讓收益下降、補進重送事件不會改變其他請求的結果等。</p>
 <p>延伸閱讀：<a href="https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/">MIT 6.006 演算法課程</a>、<a href="https://algs4.cs.princeton.edu/home/">Princeton Algorithms</a>。</p>
 </section>

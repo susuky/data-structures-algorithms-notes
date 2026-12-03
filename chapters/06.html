@@ -5,8 +5,8 @@
 <h3 id="c06-model">節點代表什麼，邊允許什麼</h3>
 <p class="lesson-question">樹用父子關係組織資料，圖用邊表示可以前往的狀態。開始走訪前，先把邊的方向、權重與重複路徑說清楚：無向邊需要兩邊都能走，有向邊只沿指定方向。</p>
 
-<p>二元樹 Node 保存 value、left、right。一般圖可用鄰接串列 <code>graph[u]</code> 保存 u 的鄰居，儲存成本 O(V+E)。樹的子節點關係若確保無環且無共享，沿子節點即可；一般圖則透過 seen 避免重訪。</p>
-<p>每一個狀態還應包含會影響未來選擇的資訊。座標、已用資源、轉乘次數，後面會逐步加入。</p>
+<p>二元樹的 Node 裡存著 value、left 與 right；一般圖則常用鄰接串列 <code>graph[u]</code> 記錄 u 的所有鄰居，儲存成本為 O(V+E)。樹只要確保無環且沒有共用子節點，順著子節點往下走即可；一般圖就得透過 seen 避免重複走訪。</p>
+<p>如果座標、已消耗資源或轉乘次數會影響接下來的選擇，這些資訊也應該一併放進狀態裡，後面會逐步加上去。</p>
 <pre><code class="language-python">from __future__ import annotations
 from collections import deque
 from dataclasses import dataclass
@@ -27,13 +27,13 @@ class Node:
 <div class="check-yourself"><p>一張圖有六個節點，只從 A 出發走完一次，會一定看到六個嗎？</p><details><summary>看推理</summary><p>只會看到從 A 可到達的節點。要找整張無向圖的連通分量，需要從每個尚未看過的節點再啟動走訪。</p></details></div>
 </section>
 <section class="lesson-unit" data-lesson="c06-dfs">
-<h3 id="c06-dfs">進入、經過、返回，在哪個時刻做事</h3>
+<h3 id="c06-dfs">進入、經過、回到上層，要在哪個時刻做事</h3>
 <p class="lesson-question">深度優先搜尋（DFS）沿一條路走到底，再回到上一層。前序在進入節點時處理，得到根→左→右；中序在左子樹完成後處理，得到左→根→右；後序在兩邊完成後才處理。</p>
 <div class="topic-lab" data-model="tree-dfs"></div>
 
 
 <p>求樹高需要子樹先回傳，所以使用後序：<code>height(node)=1+max(height(left),height(right))</code>。本章高度以邊數計，葉節點為 0、空樹為 −1。</p>
-<p>顯式堆疊做前序時，先推右再推左，讓 LIFO 下一次先取左。遍歷時間 O(n)，額外堆疊空間看樹高 h，常用寫法為 O(h)，輸出另計；退化成長鏈時 h 可達 n。</p>
+<p>用顯式堆疊做前序時，要先推右再推左，利用後進先出（LIFO）的特性讓下一次先處理左邊。整棵樹走訪的時間是 O(n)，額外堆疊空間取決於樹高 h，常用寫法為 O(h)（輸出另計）；退化成長鏈時 h 可達 n。</p>
 <pre><code class="language-python">def preorder(root: Node | None) -&gt; list[int]:
     if root is None:
         return []
@@ -67,9 +67,9 @@ def tree_height(root: Node | None) -&gt; int:
         return -1
     return 1 + max(tree_height(root.left), tree_height(root.right))</code></pre>
 <p>延續本章的六節點樹，以下以顯式堆疊執行前序走訪。</p>
-<table><thead><tr><th scope="col">當前步驟與動作</th><th scope="col">處理後 stack 內部狀態（由底至頂）</th><th scope="col">累計輸出清單 result</th></tr></thead><tbody>
-<tr><td>初始化</td><td>[12]</td><td>[]</td></tr><tr><td>彈出 12 輸出；先推 18、再推 5</td><td>[18, 5]</td><td>[12]</td></tr><tr><td>彈出 5 輸出；先推 9、再推 2</td><td>[18, 9, 2]</td><td>[12, 5]</td></tr><tr><td>彈出 2 輸出（葉節點無孩子）</td><td>[18, 9]</td><td>[12, 5, 2]</td></tr><tr><td>彈出 9 輸出（葉節點無孩子）</td><td>[18]</td><td>[12, 5, 2, 9]</td></tr><tr><td>彈出 18 輸出；右孩子 21 推入</td><td>[21]</td><td>[12, 5, 2, 9, 18]</td></tr><tr><td>彈出 21 輸出（葉節點無孩子）</td><td>[]（堆疊淨空）</td><td>[12, 5, 2, 9, 18, 21]</td></tr></tbody></table>
-<div class="check-yourself"><p>只想把每個節點的子樹大小算出來，應選哪個處理時機？</p><details><summary>看推理</summary><p>後序。左右子樹大小都完成後，當前答案為 1+左大小+右大小。</p></details></div>
+<table><thead><tr><th scope="col">目前步驟與動作</th><th scope="col">處理後 stack 狀態（由底到頂）</th><th scope="col">輸出結果 result</th></tr></thead><tbody>
+<tr><td>初始化</td><td>[12]</td><td>[]</td></tr><tr><td>彈出 12 輸出；先推 18、再推 5</td><td>[18, 5]</td><td>[12]</td></tr><tr><td>彈出 5 輸出；先推 9、再推 2</td><td>[18, 9, 2]</td><td>[12, 5]</td></tr><tr><td>彈出 2 輸出（葉節點無孩子）</td><td>[18, 9]</td><td>[12, 5, 2]</td></tr><tr><td>彈出 9 輸出（葉節點無孩子）</td><td>[18]</td><td>[12, 5, 2, 9]</td></tr><tr><td>彈出 18 輸出；右孩子 21 推入</td><td>[21]</td><td>[12, 5, 2, 9, 18]</td></tr><tr><td>彈出 21 輸出（葉節點無孩子）</td><td>[]（堆疊清空）</td><td>[12, 5, 2, 9, 18, 21]</td></tr></tbody></table>
+<div class="check-yourself"><p>只想把每個節點的子樹大小算出來，應選哪個處理時機？</p><details><summary>看推理</summary><p>後序。等左右子樹的大小都算完後，目前節點的答案就是 1 + 左子樹大小 + 右子樹大小。</p></details></div>
 <p class="unit-sources">原始文件與題目：<a href="https://leetcode.com/problems/binary-tree-preorder-traversal/" target="_blank" rel="noopener">LeetCode 144 · Binary Tree Preorder Traversal</a> <a href="https://leetcode.com/problems/binary-tree-inorder-traversal/" target="_blank" rel="noopener">LeetCode 94 · Binary Tree Inorder Traversal</a> <a href="https://leetcode.com/problems/maximum-depth-of-binary-tree/" target="_blank" rel="noopener">LeetCode 104 · Maximum Depth of Binary Tree</a></p>
 </section>
 <section class="lesson-unit" data-lesson="c06-tree-bfs">
@@ -103,7 +103,7 @@ def tree_height(root: Node | None) -&gt; int:
 
 
 <p>驗證 BST 時，把允許範圍 (lower,upper) 隨路徑傳下去。若根為 12，右子樹中的每個節點都必須大於 12；右孩子 18 的左孩子若為 9，雖然 9&lt;18，卻已違反祖先下界。</p>
-<p>本章採嚴格 BST，重複鍵不通過。搜尋時間 O(h)，平衡樹 h=O(log n)，長鏈 h=O(n)。驗證會看每個節點，時間 O(n)。</p>
+<p>本章採用嚴格 BST 定義，不允許重複鍵。搜尋時間是 O(h)，平衡樹 h=O(log n)，長鏈則是 h=O(n)；驗證整棵樹因為要檢查每個節點，時間為 O(n)。</p>
 <pre><code class="language-python">def bst_search(root: Node | None, target: int) -&gt; Node | None:
     while root is not None:
         if root.value == target:
@@ -141,7 +141,7 @@ def is_valid_bst(root: Node | None) -&gt; bool:
 <p class="lesson-question">圖可能有環，也可能有多條路通往同一節點。把起點放進 seen；每次發現新鄰居時，先加入 seen 再推入堆疊，讓其他路徑知道它已排入工作清單。</p>
 
 <p>這個時機能避免同一節點被重複推入。dfs_reachable 回傳從起點可到達的節點集合，不要求最短路徑。</p>
-<p>鄰接串列中每個可達節點與其邊最多檢查常數次，時間 O(V+E)，seen 與堆疊空間 O(V)。遇到多個分量時，在外層從尚未 seen 的節點重新出發。</p>
+<p>鄰接串列中每個可達節點與相連的邊最多各檢查常數次，時間複雜度為 O(V+E)，seen 與堆疊各佔 O(V) 空間。如果圖分成多個連通分量，就得在外層從還沒放進 seen 的節點重新出發。</p>
 <pre><code class="language-python">def dfs_reachable(graph: list[list[int]], start: int) -&gt; set[int]:
     seen, stack = {start}, [start]
     while stack:
@@ -158,8 +158,8 @@ def is_valid_bst(root: Node | None) -&gt; bool:
 <h3 id="c06-graph-bfs">先找到的，為何就是最少邊數</h3>
 <p class="lesson-question">所有邊走一次的成本相同時，BFS 先處理距離 0，再處理距離 1、2……。節點第一次從距離 d 的節點被發現，就取得距離 d+1；更短層的節點已經在它之前處理完。</p>
 <section class="algorithm-lab" id="inline-bfs" data-lab="bfs"><div class="lab-heading"><h4 id="inline-bfs-title">無權圖最短距離</h4></div><form class="lab-inputs js-only" novalidate><label for="inline-bfs-edges">A–F 的無向邊<input id="inline-bfs-edges" name="edges" type="text" value="A-B, A-C, B-D, C-D, D-E, E-F" autocomplete="off" spellcheck="false"></label><label for="inline-bfs-start">起點<input id="inline-bfs-start" name="start" type="text" value="A" autocomplete="off" spellcheck="false"></label><button type="submit">套用輸入</button><p class="lab-error" role="status" hidden></p></form><div class="lab-controls js-only"><button type="button" data-action="prev" aria-label="無權圖最短距離上一步">上一步</button><button type="button" data-action="next" aria-label="無權圖最短距離下一步">下一步 →</button><button type="button" data-action="reset" aria-label="無權圖最短距離重設">重設</button><span class="lab-step" aria-live="off"></span></div><div class="lab-stage js-only"><div class="lab-visual"></div><dl class="lab-vars"></dl><p class="lab-explanation" role="status" aria-live="polite" aria-atomic="true"></p></div><div class="lab-principle"><strong>每一步維持的關係</strong><p>首次入列就設距離；FIFO 讓距離按層增加。</p><small>O(V+E) 時間、O(V) 額外空間。</small></div><noscript><p>本單元的圖解、步驟與 Python 實作可直接閱讀。</p></noscript></section>
-<p>互動顯示距離、父節點與待處理佇列。改成不連通案例，無法抵達的節點保留 ∞。圖上第一次發現的邊形成一棵搜尋樹；parent 讓你從終點一路回到起點，再反轉成路徑。</p>
-<p>shortest_path 回傳節點路徑，起終點相同時回傳 [start]，不可達回傳 None。時間 O(V+E)、額外空間 O(V)。權重只有 0、1 時，用 deque 實作 0–1 BFS；一般非負權重用 Dijkstra；含負權重時可依圖的條件選 Bellman–Ford 或 DAG 最短路徑。</p>
+<p>互動圖解會顯示距離、父節點與待處理佇列。換成不連通的圖，無法抵達的節點就會維持 ∞。第一次發現新節點時走過的邊會組成一棵搜尋樹；靠著 parent 就能從終點一路回推到起點，再反轉成路徑。</p>
+<p>shortest_path 會回傳節點路徑，起終點相同時回傳 [start]，不可達則回傳 None；時間複雜度 O(V+E)，額外空間 O(V)。至於有權重的圖，若權重只有 0 和 1，可以用 deque 實作 0–1 BFS；一般非負權重用 Dijkstra；含負權重時則依圖有沒有環，選擇 Bellman–Ford 或 DAG 最短路徑。</p>
 <pre><code class="language-python">def shortest_path(graph: list[list[int]], start: int,
                   target: int) -&gt; list[int] | None:
     parent = {start: None}
@@ -183,11 +183,11 @@ def is_valid_bst(root: Node | None) -&gt; bool:
 <g stroke="#64748b" stroke-width="3" fill="none"><path d="M80 130 L240 70 L420 130 L585 130 M80 130 L240 190 L420 130"/></g>
 <g stroke="#2563eb" stroke-width="2" fill="#dbeafe"><circle cx="80" cy="130" r="25"/><circle cx="240" cy="70" r="25"/><circle cx="240" cy="190" r="25"/><circle cx="420" cy="130" r="25"/><circle cx="585" cy="130" r="25"/></g><circle cx="695" cy="75" r="25" fill="#e2e8f0" stroke="#64748b"/>
 <g font-family="sans-serif" font-size="21" text-anchor="middle" fill="#172554"><text x="80" y="138">0</text><text x="240" y="78">1</text><text x="240" y="198">2</text><text x="420" y="138">3</text><text x="585" y="138">4</text><text x="695" y="83">5</text></g>
-<g font-family="sans-serif" font-size="17" fill="#334155" text-anchor="middle"><text x="80" y="35">距離 0</text><text x="240" y="35">距離 1</text><text x="420" y="35">距離 2</text><text x="585" y="35">距離 3</text><text x="695" y="122">不可達</text><text x="375" y="255">parent[3] = 1；從 2 再看見 3 時，不重複入隊</text></g>
-</svg><figcaption>圖中使用編號 0–5：節點 3 在第一個來源處就入隊並記錄 parent，另一條邊只讀到已發現的狀態。</figcaption></figure>
+<g font-family="sans-serif" font-size="17" fill="#334155" text-anchor="middle"><text x="80" y="35">距離 0</text><text x="240" y="35">距離 1</text><text x="420" y="35">距離 2</text><text x="585" y="35">距離 3</text><text x="695" y="122">不可達</text><text x="375" y="255">parent[3] = 1；從 2 再看見 3 時，不重複入列</text></g>
+</svg><figcaption>圖中使用編號 0–5：節點 3 從第一個來源發現時就先入列並記下 parent，另一條邊只會讀到已發現的狀態。</figcaption></figure>
 <p>下表延續上圖的編號 0–5，從 0 找到 4；節點 5 與起點不連通。</p>
-<table><thead><tr><th scope="col">當前從隊首彈出的頂點</th><th scope="col">本輪新發現的鄰居與記錄的 parent</th><th scope="col">操作後的 FIFO 佇列</th></tr></thead><tbody>
-<tr><td>0（距離 0）</td><td>parent[1] = 0；parent[2] = 0</td><td>[1, 2]（皆為距離 1）</td></tr><tr><td>1（距離 1）</td><td>parent[3] = 1</td><td>[2, 3]</td></tr><tr><td>2（距離 1）</td><td>鄰居 3 已存在於 parent 中，直接略過</td><td>[3]（距離 2）</td></tr><tr><td>3（距離 2）</td><td>parent[4] = 3</td><td>[4]（距離 3）</td></tr><tr><td>4（距離 3）</td><td>命中終點！回溯 4 → 3 → 1 → 0 反轉</td><td>產出最短路徑 [0, 1, 3, 4]</td></tr></tbody></table>
+<table><thead><tr><th scope="col">目前從佇列前端取出的頂點</th><th scope="col">本輪新發現的鄰居與對應 parent</th><th scope="col">操作後的 FIFO 佇列</th></tr></thead><tbody>
+<tr><td>0（距離 0）</td><td>parent[1] = 0；parent[2] = 0</td><td>[1, 2]（皆為距離 1）</td></tr><tr><td>1（距離 1）</td><td>parent[3] = 1</td><td>[2, 3]</td></tr><tr><td>2（距離 1）</td><td>鄰居 3 已存在於 parent 中，直接略過</td><td>[3]（距離 2）</td></tr><tr><td>3（距離 2）</td><td>parent[4] = 3</td><td>[4]（距離 3）</td></tr><tr><td>4（距離 3）</td><td>抵達終點！回溯 4 → 3 → 1 → 0 再反轉</td><td>產出最短路徑 [0, 1, 3, 4]</td></tr></tbody></table>
 <div class="check-yourself"><p>BFS 要回傳一條路徑，除了距離還應保存什麼？</p><details><summary>看推理</summary><p>首次發現每個節點時的父節點。由 target 反覆走 parent 回到 start，再把順序反轉。</p></details></div>
 <p class="unit-sources">參考文件：<a href="https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-fall-2011/resources/mit6_006f11_lec13/" target="_blank" rel="noopener">MIT 6.006 · BFS</a></p>
 </section>
@@ -195,7 +195,7 @@ def is_valid_bst(root: Node | None) -&gt; bool:
 <h3 id="c06-implicit">網格中的鄰居，現場產生</h3>
 <p class="lesson-question">迷宮不需要先建立完整的邊清單。節點是 (row,col)，每次嘗試上下左右四個方向，再篩選邊界內、可走且尚未發現的位置。</p>
 
-<p>grid_distance 從左上走到右下，0 是通道、1 是牆，距離計移動次數。只有一格且可走時回傳 0；空網格、起終點被擋或不可達回傳 −1。輸入每列長度應一致。</p>
+<p>grid_distance 要從左上走到右下，0 代表通道、1 代表牆，距離以移動次數計算。只有一格且可走時回傳 0；空網格、起終點被擋或走不到則回傳 −1。另外輸入每列的長度必須一致。</p>
 <p>R×C 個格子各檢查四個鄰居，時間 O(RC)、額外空間 O(RC)。若加上一次穿牆機會，節點就擴充成 (row,col,used)，把是否已消耗資源加入 seen。</p>
 <pre><code class="language-python">def grid_distance(grid: list[list[int]]) -&gt; int:
     # 0 = open, 1 = wall. Return the number of moves, not cells.
@@ -222,7 +222,7 @@ def is_valid_bst(root: Node | None) -&gt; bool:
                 queue.append((nr, nc, distance + 1))
     return -1</code></pre>
 <figure><svg role="img" aria-labelledby="c06-grid-title" viewBox="0 0 760 280" width="760" height="280">
-<title id="c06-grid-title">三乘四迷宮 BFS 距離圖：起點距離零，終點距離五；牆格不入隊，坐標而不是距離構成 visited 鍵</title>
+<title id="c06-grid-title">三乘四迷宮 BFS 距離圖：起點距離零，終點距離五；牆格不入列，以座標而非距離構成 visited 鍵</title>
 <rect width="760" height="280" rx="12" fill="#fff"/>
 <g stroke="#94a3b8" stroke-width="2"><path d="M40 40 H320 V250 H40 Z" fill="#eff6ff"/><path d="M110 40 V250 M180 40 V250 M250 40 V250 M40 110 H320 M40 180 H320" fill="none"/></g>
 <g fill="#334155"><rect x="181" y="41" width="68" height="68"/><rect x="41" y="111" width="68" height="68"/><rect x="181" y="181" width="68" height="68"/></g>
@@ -238,7 +238,7 @@ def is_valid_bst(root: Node | None) -&gt; bool:
 
 
 <p>某個後續節點降到 0，就表示它的所有前置都已處理，可以排入佇列。得到的順序讓每條邊的起點都排在終點前面。</p>
-<p>若取出的節點少於 V，剩下的節點互相等待，圖中有有向環；函式回傳 None。空圖回傳 []，多個合法順序都可接受。時間 O(V+E)、額外空間 O(V)。</p>
+<p>如果取出的節點少於 V，代表剩下的節點彼此互相等待，圖裡存在有向環，函式就會回傳 None。空圖回傳 []，多種合法順序則回傳其中一種即可。時間複雜度 O(V+E)，額外空間 O(V)。</p>
 <pre><code class="language-python">def topological_order(graph: list[list[int]]) -&gt; list[int] | None:
     &quot;&quot;&quot;邊 u → v 表示 u 必須先於 v；有環回傳 None，空圖回傳 []。&quot;&quot;&quot;
     indegree = [0] * len(graph)
@@ -265,7 +265,7 @@ def is_valid_bst(root: Node | None) -&gt; bool:
 <g font-family="system-ui,sans-serif" font-size="17" text-anchor="middle" fill="#475569"><text x="105" y="27">入度 0</text><text x="105" y="253">入度 0</text><text x="335" y="27">入度 2</text><text x="335" y="253">入度 1</text><text x="600" y="190">入度 2</text></g>
 </svg><figcaption>工作 2 有兩個前置工作；入度要降到 0 才進佇列。每完成一個節點，就沿著出邊解除一份依賴。</figcaption></figure>
 <p>下表沿用上圖的工作 0–4，初始可開始的工作是 0、1。</p>
-<table><thead><tr><th scope="col">從隊首取出的頂點</th><th scope="col">後續鄰居的入度扣減變化</th><th scope="col">本輪處理後 ready 佇列的狀態</th></tr></thead><tbody>
+<table><thead><tr><th scope="col">從佇列前端取出的頂點</th><th scope="col">後續鄰居的入度變化</th><th scope="col">本輪處理後 ready 佇列的狀態</th></tr></thead><tbody>
 <tr><td>取出 0</td><td>頂點 2 入度：2 降為 1</td><td>[1]</td></tr><tr><td>取出 1</td><td>頂點 2 入度：1 降為 0（解鎖！）；頂點 3 入度：1 降為 0（解鎖！）</td><td>[2, 3]</td></tr><tr><td>取出 2</td><td>頂點 4 入度：2 降為 1</td><td>[3]</td></tr><tr><td>取出 3</td><td>頂點 4 入度：1 降為 0（解鎖！）</td><td>[4]</td></tr><tr><td>取出 4</td><td>4 無任何後繼邊</td><td>[]（排程結束）</td></tr>
 </tbody></table>
 <div class="check-yourself"><p>A→B、B→A，另有孤立 C，演算法會怎麼結束？</p><details><summary>看推理</summary><p>只有 C 一開始入度為 0，處理完 C 後佇列清空，但輸出只有 1 個節點，少於 3，因此回傳 None。</p></details></div>
@@ -274,7 +274,7 @@ def is_valid_bst(root: Node | None) -&gt; bool:
 <h3 id="c06-exercises">在走訪狀態裡加入新的任務</h3>
 <p class="lesson-question">加總葉節點時，DFS 只在 left 與 right 都為 None 時加上 value。空樹回傳 0，只有根的樹就回傳根值。</p>
 
-<p>找無向圖各分量大小，在每個尚未 seen 的起點啟動一次 DFS，累計這次新增的節點。孤立節點也形成大小 1 的分量。</p>
+<p>要找無向圖各連通分量的大小，只要從每個還沒進過 seen 的起點啟動一次 DFS，累計這次新增走到的節點數即可；孤立節點也會各自形成大小為 1 的分量。</p>
 <p>迷宮允許進入一格牆時，seen 使用 (row,col,used)。每走一步令 <code>next_used=used+grid[nr][nc]</code>，只保留 next_used≤1 的狀態。起終點維持通道，每個座標至多出現兩種資源狀態。</p>
 <details class="worked-detail"><summary>Python · leaf_sum</summary><pre><code class="language-python">def leaf_sum(root: Node | None) -&gt; int:
     if root is None:

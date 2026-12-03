@@ -87,7 +87,7 @@ class BoundedMailbox:
             value = self.items.popleft()
             self.changed.notify_all()
             return value</code></pre><p>put 與 get 的佇列操作各是 O(1)，容量 c 使用 O(c) 空間；等待時間由其他執行緒何時提供資料或空位決定。範例以 None 作結束訊號，消費者讀到 None 後離開迴圈。</p></details>
-<p>下方的圖解把排程順序固定下來，方便你每次重播都能看清交錯是怎麼發生的；把鎖打開之後，被擋住的工作者就會等鎖釋放再重試。範例測試檔裡也真的開了多條 Thread，直接檢查計數器跟信箱最後的結果。</p>
+<p>下方的圖解把排程順序固定下來，方便你每次重播都能看清交錯是怎麼發生的；啟用鎖之後，被擋住的工作者就會等鎖釋放再重試。範例測試檔裡也真的開了多條 Thread，直接檢查計數器跟信箱最後的結果。</p>
 <div class="check-yourself"><p>鎖只包住寫回，讀取放在鎖外，ABAB 的結果會變成多少？把臨界區畫出來。</p><details><summary>看推理</summary><p>仍可能是 1。兩人都先讀到 0，即使兩次寫回互斥，也都寫入 1。臨界區應從讀取共享值開始，一直包到修改後的值寫回。</p></details></div>
 <p class="unit-sources">延伸閱讀：<a href="https://docs.python.org/3/library/threading.html#lock-objects" target="_blank" rel="noopener">Python：Lock</a></p>
 <p class="unit-sources">延伸閱讀：<a href="https://docs.python.org/3/library/threading.html#condition-objects" target="_blank" rel="noopener">Python：Condition 與 wait_for</a></p></section><section class="lesson-unit" data-lesson="c23-interactive"><h3 id="c23-interactive" data-syllabus="Interactive oracle query budget binary search">用有限次提問找出隱藏數字</h3><p class="lesson-question">評測程式藏了一個 1 到 n 之間的整數。你每次猜 middle，它只回覆「答案更小、相同、更大」。n=100 時，最多 7 次提問就能找到答案。</p>

@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # 重複候選，只取一次
-# 實作 solve(nums, target)，每個輸入位置最多使用一次，列出總和為 target 的所有不同組合。每組由小到大排列，組合之間按數字字典序排列。target=0 時回傳 [[]]。
+# 實作 solve(nums, target)。輸入陣列中的每個位置最多只能選用一次，請列出所有總和等於 target 的不重複組合。每個組合內部由小到大排序，組合之間則依數字字典序由小到大排列；當 target = 0 時回傳 [[]]。
 # 執行：python code-combination-once.py
 
 def solve(nums, target):

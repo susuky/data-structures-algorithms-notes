@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # 最少硬幣與不可達狀態
-# 實作 solve(coins, amount)，每種正整數面額可用不限次，回傳湊出 amount 的最少枚數。無解回傳 -1；amount 為 0 時回傳 0。
+# 請實作 solve(coins, amount)。每種正整數面額都能無限次使用，請回傳湊出總金額 amount 所需的最少硬幣枚數；若無解回傳 -1，amount 為 0 時則回傳 0。
 # 執行：python code-coin-change.py
 
 def solve(coins, amount):

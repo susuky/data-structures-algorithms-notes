@@ -168,7 +168,7 @@
     recallLink.onclick=event=>{event.preventDefault();window.RecallPractice?.open();}; first.append(recallLink);
     const dsa=data.course==='dsa';
     const revisit=window.PrincipalLab?.progress?.().due||[];
-    second.append(el('h3',dsa?'陌生題與工程實作':'Principal Engineer'),el('p',dsa?'構造反例、診斷程式，完成可執行工程專題。':'在成本、事故與需求變動中，交付可評審的技術決策。'),link(dsa?'挑戰陌生題':'進入進階課程',dsa?'transfer-lab':'principal-lab'));
+    second.append(el('h3',dsa?'陌生題與工程實作':'Principal Engineer'),el('p',dsa?'設計反例、診斷程式，完成可執行的工程專題。':'在成本、事故與需求變動下，提出可審閱的技術決策。'),link(dsa?'挑戰陌生題':'進入進階課程',dsa?'transfer-lab':'principal-lab'));
     if(revisit.length){const resume=link('回顧 '+revisit[0].title,'principal-lab');resume.onclick=event=>{event.preventDefault();window.PrincipalLab.open({caseId:revisit[0].id,tab:'cases'});setHash('principal-lab');};second.replaceChildren(el('h3','Principal Engineer'),el('p',revisit.length+' 個決策案例到期回顧'),resume);}
     container.replaceChildren(first,second);
     window.EngineeringPath?.recommendation(container);
@@ -373,12 +373,12 @@
     if(!advanced){advanced=el('p',null,'training-small');advanced.id='learning-recall-progress';$('learning-progress-summary').after(advanced);}
     if(recall)advanced.textContent='閉卷練習：'+recall.written+' 節有推理草稿 · '+recall.reviewed+' 節完成自評 · '+recall.due+' 節到期回顧。';
     const principal=window.PrincipalLab?.progress?.(), transfer=window.TransferLab?.snapshot?.();
-    if(principal)advanced.textContent+=' Principal：'+principal.objectivePassed+' / '+principal.totalStages+' 階段計算通過 · '+principal.selfReviewed+' 階段理由自評完成。';
+    if(principal)advanced.textContent+=' Principal：'+principal.objectivePassed+' / '+principal.totalStages+' 階段計算通過 · '+principal.selfReviewed+' 階段完成理由自評。';
     if(transfer){const independent=new Set(transfer.attempts.filter(a=>a.passed&&!a.assisted).map(a=>a.family));advanced.textContent+=' 陌生題：'+independent.size+' / '+window.TransferLab.families.length+' 類型曾獨立通過。';}
     const engineering=window.EngineeringPath?.summary?.();
     let projectProgress=$('learning-engineering-progress');
     if(!projectProgress){projectProgress=el('p',null,'training-small');projectProgress.id='learning-engineering-progress';advanced.after(projectProgress);}
-    if(engineering){projectProgress.replaceChildren(document.createTextNode('工程作品：'+engineering.completed+' / '+engineering.total+' 項自查完成 · '+engineering.reviewed+' 項有本版回饋 · '+engineering.due+' 項到期回顧。 '),link('繼續工程實戰','engineering-path'));}
+    if(engineering){projectProgress.replaceChildren(document.createTextNode('工程作品：'+engineering.completed+' / '+engineering.total+' 項自我檢查完成 · '+engineering.reviewed+' 項本版已有回饋 · '+engineering.due+' 項到期回顧。 '),link('繼續工程實戰','engineering-path'));}
     const work = Object.values(state.work).sort((a, b) => b.last - a.last);
     $('training-work-progress').replaceChildren(...(work.length ? work.map(item => {
       const row = el('div', null, 'training-work-row');
