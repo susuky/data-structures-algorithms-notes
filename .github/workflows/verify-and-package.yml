@@ -4,6 +4,11 @@ on:
     branches: [main]
     paths:
       - 'README.md'
+      - 'index.html'
+      - 'offline.html'
+      - 'assets/**'
+      - 'downloads/**'
+      - 'data-structures-algorithms-source.zip'
       - 'chapters/**'
       - 'source/**'
       - 'build.py'
@@ -15,14 +20,17 @@ on:
       - '.github/workflows/verify-and-package.yml'
   workflow_dispatch:
 permissions:
-  contents: write
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   verify-package:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
-          persist-credentials: true
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
@@ -31,13 +39,14 @@ jobs:
           node-version: '22'
       - name: Refresh executable project downloads
         run: python practice/projects/build_downloads.py
-      - name: Build offline textbook
-        run: python build.py
       - name: Refresh offline Python exercises
         run: node practice/generate.js
+      - name: Build reading and offline editions
+        run: python build.py
       - name: Run Python tests
         run: |
           python tests/test_build.py
+          python tests/test_packaging_portability.py
           python tests/test_category_coverage.py
           python tests/test_curriculum_expansion.py
           for f in tests/examples_*.py; do python "$f"; done
@@ -62,6 +71,8 @@ jobs:
           node tests/test_transfer_lab.js
           node tests/test_engineering_path.js
           node tests/test_growth_path.js
+          node tests/test_solo_progress.js
+          node tests/test_capstone_visuals.js
           node tests/test_engineering_review.js
           node tests/test_curriculum_expansion.js
           node tests/test_code_arena.js
@@ -73,6 +84,8 @@ jobs:
       - name: Verify learning flows in Chromium
         env:
           NODE_PATH: ${{ runner.temp }}/notes-browser/node_modules
+          COURSE_TEST_ARTIFACT_DIR: ${{ runner.temp }}/course-artifacts
+          COURSE_SCREENSHOTS: ${{ runner.temp }}/course-screenshots
         run: |
           python -m pip install playwright==1.60.0
           npm install --prefix "$RUNNER_TEMP/notes-browser" --no-package-lock --no-audit --no-fund playwright@1.65.1
@@ -102,32 +115,19 @@ jobs:
           node tests/test_advanced_curriculum_browser.js
           node tests/test_interview_browser.js
           node tests/test_ux_review_browser.js
-      - name: Pack current source files
+          node tests/test_home_navigation_browser.js
+          node tests/test_package_browser.js
+          for edition in index.html offline.html; do
+            COURSE_ENTRY="$edition" node tests/test_capstone_visuals_browser.js
+            COURSE_ENTRY="$edition" node tests/test_capstone_visuals_download_browser.js
+          done
+      - name: Package and rebuild the source download
         run: |
-          python - <<'PY'
-          from pathlib import Path
-          from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
-          from subprocess import check_output
-          excluded = {'index.html', 'data-structures-algorithms-source.zip'}
-          tracked = check_output(['git', 'ls-files', '-z']).decode('utf-8').split(chr(0))
-          paths = [Path(name) for name in tracked if name and name not in excluded]
-          with ZipFile('data-structures-algorithms-source.zip', 'w') as z:
-              for path in paths:
-                  info = ZipInfo(path.as_posix(), date_time=(2020, 1, 1, 0, 0, 0))
-                  info.compress_type = ZIP_DEFLATED
-                  info.external_attr = 0o644 << 16
-                  z.writestr(info, path.read_bytes())
-          print(f'Packed {len(paths)} source files')
-          PY
-      - name: Commit rebuilt outputs
-        run: |
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add index.html data-structures-algorithms-source.zip
-          if ! git diff --cached --quiet; then
-            git commit -m 'build: refresh generated textbook and source archive [skip ci]'
-            git push
-          fi
+          python tools/package_source.py
+          python tests/test_source_package.py
+      - name: Check committed reading editions
+        run: git diff --exit-code -- index.html offline.html assets downloads data-structures-algorithms-source.zip
+
 
   autograd-cpu:
     runs-on: ubuntu-latest
