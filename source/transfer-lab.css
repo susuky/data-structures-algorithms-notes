@@ -7,3 +7,5 @@
 .transfer-head button,.transfer-controls button,.transfer-recovery button{min-height:44px}
 
 .transfer-input,.transfer-reference pre,.transfer-guide pre,.transfer-projects code{color:var(--code-ink)}
+
+.assessment-summary{list-style:none;padding:0}.assessment-summary li{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:14px 0;border-bottom:1px solid var(--line)}.assessment-summary strong{flex:1;min-width:160px}.assessment-summary span{color:var(--muted);font-size:.86rem}.assessment-explanation{margin-top:16px}.assessment-explanation summary{cursor:pointer;padding:10px 0;font-weight:600;min-height:24px}.assessment-explanation pre{white-space:pre-wrap;overflow-wrap:anywhere}#repair-source{tab-size:2;line-height:1.6;min-height:260px}.transfer-form #repair-results{margin-top:14px}#repair-witness{min-height:100px}#assessment-answer:focus-visible,#repair-source:focus-visible,#repair-witness:focus-visible{outline:3px solid var(--accent);outline-offset:2px}

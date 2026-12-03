@@ -11,7 +11,7 @@
   const readerStorageKey = data.course === 'sd' ? 'system-design-textbook-v1' : 'dsa-course-state-v1';
   let state = core.initial(data.course), workshopMounted = false, activePane = 'learning-today';
   let restoreCandidate = null, activeLesson = null;
-  const extensionModules = () => [window.RecallPractice, window.TransferLab || window.PrincipalLab, window.EngineeringPath, window.GrowthPath].filter(Boolean);
+  const extensionModules = () => [window.RecallPractice, window.TransferLab || window.PrincipalLab, window.TransferAssessment, window.EngineeringPath, window.GrowthPath].filter(Boolean);
   const extraStorageKeys = () => extensionModules().map(m => m.storageKey).filter(Boolean);
   function el(tag, text, className) {
     const node = document.createElement(tag);
@@ -138,10 +138,11 @@
     save(); renderDashboard(); setHash('practice-session'); renderPractice();
   }
   function startDaily() {
+    const goal = window.GrowthPath?.goalWork(state);
+    if (goal?.assessment) { window.GrowthPath.openGoalWork(goal); return; }
     if (unfinished(state.session) && sessionFits(state.session)) { start('daily', null, true); return; }
     const followup = window.GrowthPath?.next(state);
     if (followup) { startQuestions([followup.question.id], 'transfer-repair'); return; }
-    const goal = window.GrowthPath?.goalWork(state);
     if (goal) { window.GrowthPath.openGoalWork(goal); return; }
     const pending = core.select(window.GrowthPath?.practicePool(state) || questions, state, {mode:'daily', track:state.settings.track}, Date.now());
     if (!pending.length) {

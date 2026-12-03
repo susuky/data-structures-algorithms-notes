@@ -69,8 +69,10 @@ jobs:
           node tests/test_progress_transfer.js
           node tests/test_recall_practice.js
           node tests/test_transfer_lab.js
+          node tests/test_transfer_assessment.js
           node tests/test_engineering_path.js
           node tests/test_growth_path.js
+          node tests/test_training_evidence.js
           node tests/test_solo_progress.js
           node tests/test_capstone_visuals.js
           node tests/test_engineering_review.js
@@ -98,6 +100,9 @@ jobs:
           node tests/test_arena_polyglot_browser.js index.html
           node tests/test_browser.js
           python tests/test_search_ranking_browser.py
+          python tests/test_reading_continuity_browser.py
+          python tests/test_training_evidence_browser.py
+          python tests/test_transfer_assessment_browser.py
           node tests/test_topic_browser.js
           node tests/test_exploration_browser.js
           node tests/test_curriculum_browser.js
