@@ -50524,7 +50524,7 @@ function generate(id,variant=0){const family=families.find(x=>x.id===id);if(!fam
 function approx(a,b,tol){if(typeof b==='number')return typeof a==='number'&&Number.isFinite(a)&&Math.abs(a-b)<=tol;if(Array.isArray(b))return Array.isArray(a)&&a.length===b.length&&b.every((x,i)=>approx(a[i],x,tol));return same(a,b);}
 function evaluate(task,raw){let answer;try{answer=typeof raw==='string'?(task.text?raw.trim().replace(/^"|"$/g,''):JSON.parse(raw)):raw;}catch(_){return {passed:false,formatError:true,feedback:'JSON 格式解析失敗，請確認格式符合題目要求，且字串與物件鍵名都有加上雙引號。'};}if(task.check)return task.check(answer);let passed;if(task.unordered){passed=Array.isArray(answer)&&answer.every(Array.isArray)&&same(canonical(answer),canonical(task.answer));}else passed=task.tolerance?(Array.isArray(answer)&&answer[0]===task.answer[0]&&approx(answer,task.answer,task.tolerance)):same(answer,task.answer);return {passed,feedback:passed?'答案符合這次的規格條件，接下來請在下方寫出你的推理，說明為什麼這樣做一定成立。':'答案還沒有符合題目規格，建議回頭檢查邊界條件、平手處理與索引規則，再拿一個最小案例手動跑一遍。'};}
 function initial(){return {selected:families[0].id,updatedAt:0,variants:{},drafts:{},attempts:[],reviews:{}};}
-let memory=initial(),activeMount=null,hasLoaded=false;
+let memory=initial(),activeMount=null,hasLoaded=false,pendingAssessment=null;
 const editorId=String(Date.now())+'-'+Math.random().toString(36).slice(2);
 function editPayload(value,field){return field==='drafts'?{answer:value.answer||''}:{reasoning:value.reasoning||'',evidence:value.evidence||[],level:value.level||0};}
 function mergeEdit(old,value,field){if(!old)return clone(value);const newer=Number(value.updatedAt||0)>=Number(old.updatedAt||0)?value:old,older=newer===value?old:value;const result=clone(newer),history=[...(old.alternatives||[]),...(value.alternatives||[])];if((!old.editor||!value.editor||old.editor!==value.editor)&&!same(editPayload(old,field),editPayload(value,field)))history.push({...older,alternatives:undefined});result.alternatives=[];for(const item of history){const record={...item};delete record.alternatives;if(!same(editPayload(record,field),editPayload(result,field))&&!result.alternatives.some(v=>same(editPayload(v,field),editPayload(record,field))))result.alternatives.push(record);}result.alternatives.sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));if(field==='drafts')result.assisted=!!(old.assisted||value.assisted);return result;}
@@ -50544,7 +50544,7 @@ function mount(container){if(!container)return null;load();const requested=new U
   function download(){saveDraft();const a=document.createElement('a'),url=URL.createObjectURL(new Blob([exportMarkdown(memory)],{type:'text/markdown;charset=utf-8'}));a.href=url;a.download='dsa-transfer-portfolio.md';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
   function render(){syncSelectionUrl(memory.selected);container.replaceChildren();const variant=memory.variants[memory.selected]||0;task=generate(memory.selected,variant);const draft=memory.drafts[task.id]||{},review=memory.reviews[task.id]||{};
     const head=el('div',null,'transfer-head');head.append(el('h2','陌生題挑戰'),button('下載成果',download));container.append(head);
-    const controls=el('div',null,'transfer-controls'),label=el('label','挑戰主題'),select=el('select');select.id='transfer-topic';for(const f of families){const o=el('option',String(f.chapter).padStart(2,'0')+' · '+f.title);o.value=f.id;o.selected=f.id===memory.selected;select.append(o);}select.addEventListener('change',()=>{saveDraft();memory.selected=select.value;persist();render();});label.append(select);controls.append(label,button('下一個變式',()=>{saveDraft();memory.variants[memory.selected]=variant+1;persist();render();container.querySelector('h3')?.focus();}));container.append(controls);
+    const controls=el('div',null,'transfer-controls'),label=el('label','挑戰主題'),select=el('select');select.id='transfer-topic';for(const f of families){const o=el('option',String(f.chapter).padStart(2,'0')+' · '+f.title);o.value=f.id;o.selected=f.id===memory.selected;select.append(o);}if(root.TransferAssessment){const group=el('optgroup');group.label='獨立驗收';for(const [value,title] of [['_mixed','混合驗收 · 5 題'],['_repair','讀程式修 bug']]){const option=el('option',title);option.value=value;group.append(option);}select.append(group);}select.addEventListener('change',()=>{saveDraft();if(select.value==='_mixed'||select.value==='_repair'){root.TransferAssessment.mount(container,select.value.slice(1),render);return;}memory.selected=select.value;persist();render();});label.append(select);controls.append(label,button('下一個變式',()=>{saveDraft();memory.variants[memory.selected]=variant+1;persist();render();container.querySelector('h3')?.focus();}));container.append(controls);
     const attempted=memory.attempts.filter(x=>x.family===task.family&&x.passed&&!x.assisted),distinct=new Set(attempted.map(x=>x.variant));const progress=el('p',task.kind+' · 變式 '+(variant+1)+' · '+distinct.size+' 個變式獨立通過','transfer-meta');progress.id='transfer-current-progress';container.append(progress);
     const section=el('section',null,'transfer-task'),heading=el('h3',task.title);heading.tabIndex=-1;section.append(heading,el('p',task.prompt),el('pre',JSON.stringify(task.input,null,2),'transfer-input'));
     const form=el('form');form.className='transfer-form';const answerLabel=el('label','你的答案');answerInput=el('textarea');answerInput.id='transfer-answer';answerInput.rows=3;answerInput.spellcheck=false;answerInput.autocomplete='off';answerInput.value=draft.answer||'';answerInput.setAttribute('aria-describedby','transfer-format');answerLabel.htmlFor=answerInput.id;form.append(answerLabel,answerInput);const format=el('p',task.format,'transfer-meta');format.id='transfer-format';form.append(format);const actions=el('div',null,'transfer-actions');const submit=el('button','驗證答案','button primary');submit.type='submit';actions.append(submit,button('給我一個提示',()=>{memory.drafts[task.id]={...(memory.drafts[task.id]||{}),assisted:true};saveDraft();feedback.textContent=task.principle;}),button('看解題推導',()=>{memory.drafts[task.id]={...(memory.drafts[task.id]||{}),assisted:true};saveDraft();reference.hidden=false;}));form.append(actions);feedback=el('p');feedback.id='transfer-feedback';feedback.setAttribute('role','status');form.append(feedback);form.addEventListener('submit',e=>{e.preventDefault();saveDraft();const result=evaluate(task,answerInput.value);feedback.textContent=result.feedback;feedback.className=result.passed?'transfer-pass':'transfer-retry';if(!result.formatError){memory.attempts.push({id:String(Date.now())+'-'+Math.random().toString(36).slice(2),family:task.family,variant:task.variant,at:Date.now(),answer:answerInput.value,passed:result.passed,assisted:!!memory.drafts[task.id]?.assisted});persist();const count=new Set(memory.attempts.filter(x=>x.family===task.family&&x.passed&&!x.assisted).map(x=>x.variant)).size;progress.textContent=task.kind+' · 變式 '+(variant+1)+' · '+count+' 個變式獨立通過';}if(result.passed){reference.hidden=false;reference.querySelector('[data-reference-answer]').hidden=true;}});answerInput.addEventListener('input',saveDraft);section.append(form);if(draft.alternatives?.length)section.append(recovery('其他裝置的答案草稿',draft.alternatives,'drafts'));
@@ -50553,11 +50553,128 @@ function mount(container){if(!container)return null;load();const requested=new U
     const reasoning=el('details',null,'transfer-reasoning');reasoning.append(el('summary','把答案講清楚'));const reasoningLabel=el('label','你的推導');reasoningInput=el('textarea');reasoningInput.rows=5;reasoningInput.value=review.reasoning||'';reasoningInput.id='transfer-reasoning';reasoningLabel.htmlFor=reasoningInput.id;reasoningInput.placeholder='寫出不變量、正確性理由、成本與一個能區分錯誤做法的例子。';reasoning.append(reasoningLabel,reasoningInput);reviewInputs=task.checks.map((check,i)=>{const label=el('label',check),input=el('textarea');input.rows=2;input.value=review.evidence?.[i]||'';input.id='transfer-evidence-'+i;label.htmlFor=input.id;reasoning.append(label,input);input.addEventListener('input',saveDraft);return input;});const levels=el('label','推理自評');levelSelect=el('select');levelSelect.id='transfer-level';[[0,'尚未自評'],[1,'能重現步驟'],[2,'能解釋正確性與成本'],[3,'能處理變更條件與反例']].forEach(([value,title])=>{const o=el('option',title);o.value=String(value);o.selected=Number(review.level||0)===value;levelSelect.append(o);});levels.append(levelSelect);reasoning.append(levels,el('p',task.extension,'transfer-extension'));levelSelect.addEventListener('change',saveDraft);reasoningInput.addEventListener('input',saveDraft);reasoning.append(button('保存推理',()=>{saveDraft();status.textContent=reviewValid(memory.reviews[task.id])?'推理與三項證據已保存。':'已保存草稿；把三項證據補齊後再完成自評。';}));container.append(reasoning);if(review.alternatives?.length)container.append(recovery('其他裝置的推理草稿',review.alternatives,'reviews'));
     const projects=el('details',null,'transfer-projects');projects.append(el('summary','把能力用在真實程式庫'));const cards=[['效能與查詢索引','profile_index','幫一個沒看過的查詢服務抓出重複掃描瓶頸，並用實際操作次數與峰值記憶體來驗證改動效果。'],['SQLite 並行轉帳','concurrent_ledger','用兩個資料庫連線重現競態條件，接著修好交易邊界與重送冪等性。'],['串流 Attention','attention_stream','推導數值穩定的狀態合併公式、實作因果遮罩，並實測極端分數與記憶體用量變化。']];for(const [title,name,copy] of cards){const card=el('section');card.append(el('h4',title),el('p',copy),el('code','python practice/projects/'+name+'/test_project.py --module reference'));const pack=root.TransferProjects?.projects?.find(p=>p.id===name);if(pack){const guide=el('details');guide.append(el('summary','專題說明'),guideContent(pack.files['README.md']));card.append(guide,button('下載完整專題',()=>{const bytes=Uint8Array.from(atob(pack.archive),c=>c.charCodeAt(0)),url=URL.createObjectURL(new Blob([bytes],{type:'application/zip'})),a=document.createElement('a');a.href=url;a.download=name+'.zip';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}));}else{const link=el('a','開啟專題說明');link.href='practice/projects/'+name+'/README.md';card.append(link);}projects.append(card);}container.append(projects);status=el('p','','transfer-meta');status.setAttribute('role','status');container.append(status);
   }
-  render();activeMount={select:id=>{if(!families.some(x=>x.id===id))throw new Error('Unknown transfer family');saveDraft();memory.selected=id;persist();render();},refresh:render,snapshot};return activeMount;
+  render();activeMount={select:id=>{if(!families.some(x=>x.id===id))throw new Error('Unknown transfer family');saveDraft();memory.selected=id;persist();render();},assess:(mode,options={})=>{saveDraft();return root.TransferAssessment?.mount(container,mode,render,options);},refresh:render,snapshot};const assessment=new URLSearchParams(root.location?.search||'').get('assessment');const pending=pendingAssessment;pendingAssessment=null;if(['mixed','repair'].includes(assessment))activeMount.assess(assessment,pending?.mode===assessment?pending.options:{});return activeMount;
 }
 function open(id){if(typeof id==='number')id=families.find(f=>f.chapter===id)?.id;if(!families.some(f=>f.id===id))return false;load();if(activeMount)activeMount.select(id);else{memory.selected=id;syncSelectionUrl(id);persist();}if(root.location)root.location.hash='transfer-lab';return true;}
 if(root.addEventListener){root.addEventListener('course:import',()=>{load(true);activeMount?.refresh();});root.addEventListener('storage',event=>{if(event.key===storageKey){load(true);activeMount?.refresh();}});}
-return {families:families.map(({make,...x})=>x),generate,evaluate,mount,open,merge,snapshot,exportMarkdown,reviewValid,storageKey,storageKeys:[storageKey],models:{lower,shortest,positiveWindow,coinOpt,coinGreedy,knapsack,distances,bridgeIds,relation,lruTrace,winning,softmaxState}};
+function openAssessment(mode='mixed',options={}){if(!['mixed','repair'].includes(mode))return false;pendingAssessment={mode,options};const url=new URL(root.location.href);url.searchParams.set('assessment',mode);url.hash='transfer-lab';root.history.replaceState(root.history.state,'',url);if(activeMount){activeMount.assess(mode,options);pendingAssessment=null;}if(root.dispatchEvent&&root.HashChangeEvent)root.dispatchEvent(new root.HashChangeEvent('hashchange'));return true;}
+return {openAssessment,families:families.map(({make,...x})=>x),generate,evaluate,mount,open,merge,snapshot,exportMarkdown,reviewValid,storageKey,storageKeys:[storageKey],models:{lower,shortest,positiveWindow,coinOpt,coinGreedy,knapsack,distances,bridgeIds,relation,lruTrace,winning,softmaxState}};
+});
+
+/* Mixed transfer checks and executable bug repair, using the course's existing worker. */
+(function(root,factory){const api=factory(root);if(typeof module==='object'&&module.exports)module.exports=api;else root.TransferAssessment=api;})(typeof globalThis!=='undefined'?globalThis:this,function(root){
+'use strict';
+const storageKey='dsa-transfer-assessment-v1',day=86400000;
+const copy=x=>JSON.parse(JSON.stringify(x));
+const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+const uid=()=>String(Date.now())+'-'+Math.random().toString(36).slice(2);
+const transfer=()=>root.TransferLab||(typeof require==='function'?require('./transfer-lab.js'):null);
+const empty=()=>({version:1,updatedAt:0,active:null,sessions:{},attempts:[],repairDrafts:{}});
+let memory=null,activeView=null;
+function normalizeAttempts(attempts){
+ const byId=new Map();for(const attempt of attempts)byId.set(attempt.id,copy(attempt));
+ const ordered=[...byId.values()].sort((a,b)=>a.at-b.at||a.id.localeCompare(b.id)),seen=new Map();
+ for(const attempt of ordered){if(attempt.kind!=='mixed'||typeof attempt.session!=='string'||!Number.isInteger(attempt.position))continue;let positions=seen.get(attempt.session);if(!positions){positions=new Set();seen.set(attempt.session,positions);}attempt.firstAttempt=!positions.has(attempt.position);positions.add(attempt.position);}
+ return ordered;
+}
+function snapshot(){if(!memory){try{memory=JSON.parse(root.localStorage?.getItem(storageKey)||'null');}catch(_){}memory=memory&&memory.version===1?{...empty(),...memory}:empty();memory.attempts=normalizeAttempts(memory.attempts||[]);}return copy(memory);}
+function merge(a,b){a={...empty(),...(a||{})};b={...empty(),...(b||{})};const result=copy(Number(b.updatedAt)>=Number(a.updatedAt)?b:a);for(const field of ['sessions','repairDrafts']){result[field]={};for(const source of [a,b])for(const [key,value] of Object.entries(source[field]||{})){const old=result[field][key];const latest=!old||Number(value.updatedAt)>=Number(old.updatedAt)?copy(value):old;if(field==='repairDrafts')latest.assisted=!!(old?.assisted||value.assisted);if(field==='sessions'){latest.assisted={...(old?.assisted||{}),...(value.assisted||{})};for(const k of Object.keys(latest.assisted))latest.assisted[k]=!!(old?.assisted?.[k]||value.assisted?.[k]);}result[field][key]=latest;}}result.attempts=normalizeAttempts([...(a.attempts||[]),...(b.attempts||[])]);return result;}
+function adoptMerged(merged){
+ // Editors keep references to their session or repair draft while saving.
+ for(const field of ['sessions','repairDrafts']){const current=memory[field]||{};for(const [id,value] of Object.entries(merged[field]||{})){if(current[id])Object.assign(current[id],value);else current[id]=value;}merged[field]=current;}
+ memory=merged;
+}
+function persist(){memory.updatedAt=Date.now();try{const saved=JSON.parse(root.localStorage?.getItem(storageKey)||'null');const merged=merge(saved,memory);adoptMerged(merged);root.localStorage?.setItem(storageKey,JSON.stringify(memory));root.dispatchEvent?.(new root.CustomEvent('course:saved',{detail:{source:'transfer-assessment',storageKey}}));return true;}catch(_){return false;}}
+function eventsFor(family,state){return (state.attempts||[]).filter(x=>x.kind==='mixed'&&x.family===family&&x.firstAttempt).sort((a,b)=>a.at-b.at);}
+function schedule(family,state,now=Date.now()){
+ const events=eventsFor(family,state);let streak=0,last=null,retained=0,checks=0,lastIndependent=null;
+ for(const event of events){if(lastIndependent&&event.at-lastIndependent.at>=day){checks++;if(event.passed&&!event.assisted)retained++;}if(event.passed&&!event.assisted){if(!lastIndependent||event.at-lastIndependent.at>=day)streak++;lastIndependent=event;}else{streak=0;lastIndependent=null;}last=event;}
+ const days=last&&last.passed&&!last.assisted?[1,3,7,14,30][Math.min(Math.max(0,streak-1),4)]:1;
+ return {family,attempts:events.length,streak,dueAt:last?last.at+days*day:0,due:!last||last.at+days*day<=now,retained,checks,new:!last};
+}
+function metrics(state=snapshot(),now=Date.now()){
+ const rows=transfer().families.map(f=>schedule(f.id,state,now)),attempts=state.attempts||[],mixed=attempts.filter(x=>x.kind==='mixed'),repairs=attempts.filter(x=>x.kind==='repair');
+ return {independentPassed:mixed.filter(x=>x.passed&&!x.assisted&&x.firstAttempt).length,assisted:mixed.filter(x=>x.assisted).length,completedSessions:Object.values(state.sessions||{}).filter(s=>s.cursor>=s.tasks.length).length,due:rows.filter(x=>x.due&&!x.new).length,newFamilies:rows.filter(x=>x.new).length,retentionChecks:rows.reduce((n,x)=>n+x.checks,0),retained:rows.reduce((n,x)=>n+x.retained,0),repairPassed:new Set(repairs.filter(x=>x.passed&&!x.assisted).map(x=>x.family+'-'+x.variant)).size,rows};
+}
+function freshVariant(family,state,external={}){const used=[...(state.attempts||[]).filter(x=>x.family===family).map(x=>x.variant),...(external.attempts||[]).filter(x=>x.family===family).map(x=>x.variant)];for(const s of Object.values(state.sessions||{}))for(const task of s.tasks||[])if(task.family===family)used.push(task.variant);for(const key of Object.keys(external.drafts||{}))if(key.startsWith(family+'-')&&Number.isInteger(Number(key.slice(family.length+1))))used.push(Number(key.slice(family.length+1)));if(Number.isInteger(external.variants?.[family]))used.push(external.variants[family]);return Math.max(-1,...used)+1;}
+function createSession(state=snapshot(),now=Date.now(),count=5){
+ const api=transfer(),external=api.snapshot(),serial=Object.keys(state.sessions||{}).length;
+ const ranked=api.families.map((f,index)=>({...f,index,...schedule(f.id,state,now)})).sort((a,b)=>(a.due&&!a.new?0:a.new?1:2)-(b.due&&!b.new?0:b.new?1:2)||(a.dueAt-b.dueAt)||((a.index+serial*7)%25-(b.index+serial*7)%25));
+ const chosen=[],usedGroups=new Set(),group=f=>Math.floor((f.chapter-1)/5);
+ for(const f of ranked)if(!usedGroups.has(group(f))&&chosen.length<count){chosen.push(f);usedGroups.add(group(f));}
+ for(const f of ranked)if(chosen.length<count&&!chosen.includes(f))chosen.push(f);
+ return {id:uid(),started:now,updatedAt:now,cursor:0,tasks:chosen.map(f=>({family:f.id,variant:freshVariant(f.id,state,external)})),drafts:{},assisted:{},results:{}};
+}
+function resultRecord(session,index,answer,assisted,state,now=Date.now()){
+ const spec=session.tasks[index],task=transfer().generate(spec.family,spec.variant),result=transfer().evaluate(task,answer);
+ if(result.formatError)return {result};
+ const firstAttempt=!(state.attempts||[]).some(x=>x.session===session.id&&x.position===index);
+ return {result,record:{id:uid(),kind:'mixed',session:session.id,position:index,family:spec.family,variant:spec.variant,at:now,answer,passed:!!result.passed,assisted:!!assisted,firstAttempt}};
+}
+function emit(record){record=memory?.attempts.find(x=>x.id===record.id)||record;root.dispatchEvent?.(new root.CustomEvent('course:attempt',{detail:{id:'transfer-'+record.family,skill:record.kind==='repair'?'讀碼與回歸':'陌生題遷移',chapter:'chapter-'+String(transfer().families.find(f=>f.id===record.family)?.chapter||repairFamilies.find(f=>f.id===record.family)?.chapter||1).padStart(2,'0'),lesson:record.kind==='repair'?'engineering-workshop':'transfer-lab',score:record.passed?1:0,passed:record.passed,assisted:record.assisted,kind:'transfer-assessment',family:record.family,variant:record.variant,firstAttempt:record.firstAttempt}}));}
+function catalog(args,strict){const [a,x]=args;let i=0;while(i<a.length&&(strict?a[i]<=x:a[i]<x))i++;return i;}
+function prefix(args){const [a,target]=args;let total=0;for(let l=0;l<a.length;l++){let s=0;for(let r=l;r<a.length;r++){s+=a[r];if(s===target)total++;}}return total;}
+function unique(args){const a=Array.from(args[0]);let best=0;for(let l=0;l<a.length;l++){const seen=new Set();for(let r=l;r<a.length&&!seen.has(a[r]);r++){seen.add(a[r]);best=Math.max(best,r-l+1);}}return best;}
+function intervals(args){const ordered=args[0].map(x=>x.slice()).sort((a,b)=>a[0]-b[0]),out=[];for(const [l,r] of ordered){const last=out[out.length-1];if(last&&l<last[1])last[1]=Math.max(last[1],r);else out.push([l,r]);}return out;}
+function routes(args){const [n,edges,start]=args,d=Array(n).fill(Infinity);d[start]=0;for(let k=0;k<n-1;k++)for(const [u,v,w] of edges)if(d[u]+w<d[v])d[v]=d[u]+w;return d.map(x=>x===Infinity?-1:x);}
+const ints=a=>Array.isArray(a)&&a.length<=60&&a.every(Number.isSafeInteger);
+const repairFamilies=[
+ {id:'repair-catalog',chapter:9,title:'目錄查詢跳過了重複項目',contract:v=>'solve(nums, target) 接受遞增排序的整數陣列，回傳第一個 '+(v%2?'>':'≥')+' target 的索引；找不到回傳 nums.length。',validate:a=>Array.isArray(a)&&a.length===2&&ints(a[0])&&a[0].every((x,i)=>!i||a[0][i-1]<=x)&&Number.isSafeInteger(a[1]),oracle:(a,v)=>catalog(a,!!(v%2)),broken:(a,v)=>catalog(a,!(v%2)),starter:v=>'function solve(nums, target) {\n  let lo = 0, hi = nums.length;\n  while (lo < hi) {\n    const mid = lo + Math.floor((hi - lo) / 2);\n    if (nums[mid] '+(v%2?'<':'<=')+' target) lo = mid + 1;\n    else hi = mid;\n  }\n  return lo;\n}',reference:v=>'function solve(nums, target) {\n  let lo = 0, hi = nums.length;\n  while (lo < hi) {\n    const mid = lo + Math.floor((hi - lo) / 2);\n    if (nums[mid] '+(v%2?'<=':'<')+' target) lo = mid + 1;\n    else hi = mid;\n  }\n  return lo;\n}',hint:'把 target 放在一段重複值中，核對相等時該走哪一邊。',cases:v=>[ [[],v],[[v],v],[[v,v,v],v],[[v-1,v,v+1],v],[[1,2,3],99],...Array.from({length:20},(_,k)=>[Array.from({length:k%12},(_,i)=>Math.floor(i/2)+v-6),k%9+v-6])],witness:v=>({args:[[v,v],v],expected:v%2?2:0})},
+ {id:'repair-prefix',chapter:3,title:'報表把不存在的區間也算進來',contract:()=> 'solve(nums, target) 回傳總和等於 target 的非空連續區間數量。整數可為負數或 0。',validate:a=>Array.isArray(a)&&a.length===2&&ints(a[0])&&Number.isSafeInteger(a[1]),oracle:prefix,broken:([a,t])=>{const f=new Map([[0,1]]);let s=0,n=0;for(const x of a){s+=x;f.set(s,(f.get(s)||0)+1);n+=f.get(s-t)||0;}return n;},starter:()=> 'function solve(nums, target) {\n  const counts = new Map([[0, 1]]);\n  let prefix = 0, total = 0;\n  for (const value of nums) {\n    prefix += value;\n    counts.set(prefix, (counts.get(prefix) || 0) + 1);\n    total += counts.get(prefix - target) || 0;\n  }\n  return total;\n}',reference:()=> 'function solve(nums, target) {\n  const counts = new Map([[0, 1]]);\n  let prefix = 0, total = 0;\n  for (const value of nums) {\n    prefix += value;\n    total += counts.get(prefix - target) || 0;\n    counts.set(prefix, (counts.get(prefix) || 0) + 1);\n  }\n  return total;\n}',hint:'target 為 0 時，目前這一個前綴能不能同時當作區間起點？',cases:v=>[[[],0],[[0],0],[[v,-v,0],0],...Array.from({length:22},(_,k)=>[Array.from({length:k%10},(_,i)=>(i*3+v+k)%7-3),k%5-2])],witness:()=>({args:[[0],0],expected:1})},
+ {id:'repair-window',chapter:3,title:'重複字元讓片段回頭延長',contract:()=> 'solve(text) 回傳不重複字元的最長連續片段長度；以 Unicode code point 計數。',validate:a=>Array.isArray(a)&&a.length===1&&typeof a[0]==='string'&&Array.from(a[0]).length<=60,oracle:unique,broken:([s])=>{const seen=new Map();let lo=0,best=0;Array.from(s).forEach((x,i)=>{if(seen.has(x))lo=seen.get(x)+1;seen.set(x,i);best=Math.max(best,i-lo+1);});return best;},starter:()=> 'function solve(text) {\n  const seen = new Map();\n  let left = 0, best = 0;\n  Array.from(text).forEach((ch, right) => {\n    if (seen.has(ch)) left = seen.get(ch) + 1;\n    seen.set(ch, right);\n    best = Math.max(best, right - left + 1);\n  });\n  return best;\n}',reference:()=> 'function solve(text) {\n  const seen = new Map();\n  let left = 0, best = 0;\n  Array.from(text).forEach((ch, right) => {\n    if (seen.has(ch)) left = Math.max(left, seen.get(ch) + 1);\n    seen.set(ch, right);\n    best = Math.max(best, right - left + 1);\n  });\n  return best;\n}',hint:'試試 abba。最後一個 a 的歷史位置還在目前片段裡嗎？',cases:v=>[[''],['abba'],['😀你你😀'],['abcabcbb'],...Array.from({length:20},(_,k)=>[Array.from({length:k%13},(_,i)=>['a','b','你','😀','é'][(i*i+k+v)%5]).join('')])],witness:()=>({args:['abba'],expected:2})},
+ {id:'repair-interval',chapter:13,title:'兩個相接時段被錯誤合併',contract:()=> 'solve(intervals) 合併有交集的半開時段 [start, end)，每段 start < end。端點相接的兩段仍須分開，輸出依 start 遞增。',validate:a=>Array.isArray(a)&&a.length===1&&Array.isArray(a[0])&&a[0].length<=40&&a[0].every(x=>ints(x)&&x.length===2&&x[0]<x[1]),oracle:intervals,broken:([a])=>{const out=[];for(const [l,r] of a.slice().sort((a,b)=>a[0]-b[0])){const last=out[out.length-1];if(last&&l<=last[1])last[1]=Math.max(last[1],r);else out.push([l,r]);}return out;},starter:()=> 'function solve(intervals) {\n  const out = [];\n  for (const [start, end] of intervals.slice().sort((a,b) => a[0]-b[0])) {\n    const last = out[out.length - 1];\n    if (last && start <= last[1]) last[1] = Math.max(last[1], end);\n    else out.push([start, end]);\n  }\n  return out;\n}',reference:()=> 'function solve(intervals) {\n  const out = [];\n  for (const [start, end] of intervals.slice().sort((a,b) => a[0]-b[0])) {\n    const last = out[out.length - 1];\n    if (last && start < last[1]) last[1] = Math.max(last[1], end);\n    else out.push([start, end]);\n  }\n  return out;\n}',hint:'把時段放在 [0,1) 與 [1,2)。兩者共同包含哪個時間點？',cases:v=>[[[]],[[[v,v+1],[v+1,v+2]]],[[[0,8],[2,3]]],...Array.from({length:20},(_,k)=>[Array.from({length:k%8},(_,i)=>[i+v,(i+v)+1+k%4]).reverse()])],witness:v=>({args:[[[v,v+1],[v+1,v+2]]],expected:[[v,v+1],[v+1,v+2]]})},
+ {id:'repair-route',chapter:13,title:'先找到的配送路線比較慢',contract:()=> 'solve(n, edges, start) 回傳起點到各點的最小成本。edges 是有向 [u,v,cost]，成本為非負整數；不可達填 -1。',validate:a=>Array.isArray(a)&&a.length===3&&Number.isInteger(a[0])&&a[0]>=1&&a[0]<=15&&Array.isArray(a[1])&&a[1].length<=60&&a[1].every(e=>ints(e)&&e.length===3&&e[0]>=0&&e[0]<a[0]&&e[1]>=0&&e[1]<a[0]&&e[2]>=0&&e[2]<=100)&&Number.isInteger(a[2])&&a[2]>=0&&a[2]<a[0],oracle:routes,broken:([n,edges,start])=>{const d=Array(n).fill(-1),q=[start];d[start]=0;for(let h=0;h<q.length;h++)for(const [u,v,w] of edges)if(u===q[h]&&d[v]===-1){d[v]=d[u]+w;q.push(v);}return d;},starter:()=> 'function solve(n, edges, start) {\n  const distance = Array(n).fill(-1), queue = [start];\n  distance[start] = 0;\n  for (let head = 0; head < queue.length; head++) {\n    for (const [u, v, cost] of edges) {\n      if (u === queue[head] && distance[v] === -1) {\n        distance[v] = distance[u] + cost;\n        queue.push(v);\n      }\n    }\n  }\n  return distance;\n}',reference:()=> 'function solve(n, edges, start) {\n  const d = Array(n).fill(Infinity); d[start] = 0;\n  for (let k = 0; k < n-1; k++) {\n    let changed = false;\n    for (const [u,v,w] of edges) if (d[u]+w < d[v]) {\n      d[v] = d[u]+w; changed = true;\n    }\n    if (!changed) break;\n  }\n  return d.map(x => x === Infinity ? -1 : x);\n}',hint:'讓同一個目的地同時有一條直接但昂貴的邊，以及兩條便宜的邊。',cases:v=>[[1,[],0],[4,[[0,1,9],[0,2,1],[2,1,1]],0],...Array.from({length:22},(_,k)=>[4,[[0,1,8+k%5],[0,2,1+v%3],[2,1,1],[1,3,k%4],[2,3,9]],k%4])],witness:()=>({args:[3,[[0,1,9],[0,2,1],[2,1,1]],0],expected:[0,2,1]})}
+];
+function repairTask(id,variant=0){const f=repairFamilies.find(x=>x.id===id);if(!f)throw new Error('Unknown repair task');return {id:f.id+'-'+variant,family:f.id,variant,title:f.title,chapter:f.chapter,contract:f.contract(variant),starter:f.starter(variant),reference:f.reference(variant),hint:f.hint,tests:f.cases(variant).map((args,i)=>({args,expected:f.oracle(args,variant),label:'回歸案例 '+(i+1)})),example:f.witness(variant)};}
+function evaluateWitness(task,raw){let value;try{value=typeof raw==='string'?JSON.parse(raw):raw;}catch(_){return {passed:false,feedback:'請填入 JSON：{"args":[參數],"expected":預期結果}。'};}const f=repairFamilies.find(x=>x.id===task.family);if(!value||!Object.prototype.hasOwnProperty.call(value,'expected')||!f.validate(value.args))return {passed:false,feedback:'案例輸入不符合題目契約；請核對參數數量、範圍與資料格式。'};const expected=f.oracle(copy(value.args),task.variant);if(!same(value.expected,expected))return {passed:false,feedback:'你填的預期結果不符合契約，請先手算這個輸入。'};const actual=f.broken(copy(value.args),task.variant);if(same(actual,expected))return {passed:false,feedback:'目前程式也會通過這個案例；換一個能重現 ticket 的輸入。'};return {passed:true,args:copy(value.args),expected,actual,feedback:'已重現：舊程式回傳 '+JSON.stringify(actual)+'，契約要求 '+JSON.stringify(expected)+'。'};}
+function exportMarkdown(state=snapshot()){const m=metrics(state),lines=['# 陌生題與程式修補驗收','',`混合題首次獨立通過 ${m.independentPassed} 次；完成 ${m.completedSessions} 組；程式修補獨立通過 ${m.repairPassed} 個變式。`,`隔日重測 ${m.retained}/${m.retentionChecks} 次保留。`,''];for(const x of state.attempts||[])lines.push(`- ${x.family} · 變式 ${x.variant+1} · ${x.passed?'通過':'待修正'} · ${x.assisted?'使用提示':'獨立作答'} · ${x.firstAttempt?'首次作答':'重試'}`,x.witness?'  反例：'+x.witness:'',x.source?'\n```javascript\n'+x.source+'\n```':'');return lines.filter(x=>x!=='').join('\n');}
+const node=(tag,text,cls)=>{const el=root.document.createElement(tag);if(text!=null)el.textContent=text;if(cls)el.className=cls;return el;};
+function button(text,fn,cls='small-button'){const b=node('button',text,cls);b.type='button';b.addEventListener('click',fn);return b;}
+function mount(container,mode='mixed',back=()=>transfer().mount(container),options={}){
+ snapshot();let worker=null,timer=null,serial=0,repairFamily=memory.repairSelected?.family||repairFamilies[0].id,repairVariant=memory.repairSelected?.variant||0;
+ const stop=()=>{serial++;if(worker)worker.terminate();worker=null;if(timer)clearTimeout(timer);timer=null;};
+ function save(){const ok=persist();const status=container.querySelector('.assessment-save');if(status)status.textContent=ok?'已儲存':'暫存於本頁，可下載成果。';return ok;}
+ function header(title){container.replaceChildren();const h=node('div',null,'transfer-head');h.append(node('h2',title));const actions=node('div',null,'transfer-actions');actions.append(button('返回陌生題',()=>{stop();activeView=null;const url=new URL(root.location.href);url.searchParams.delete('assessment');root.history.replaceState(null,'',url);back();}),button('下載成果',()=>{const url=URL.createObjectURL(new Blob([exportMarkdown()],{type:'text/markdown;charset=utf-8'})),a=node('a');a.href=url;a.download='dsa-independent-assessment.md';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}));h.append(actions);container.append(h);}
+ function saveHint(){const p=node('p','', 'transfer-meta assessment-save');p.setAttribute('role','status');container.append(p);}
+ function session(){return memory.sessions[memory.active];}
+ function start(){const s=createSession(memory);memory.sessions[s.id]=s;memory.active=s.id;save();renderMixed();}
+ function renderMixed(){
+  stop();header('混合驗收');const s=session();
+  if(!s){const m=metrics(memory),p=node('p','每組 5 題，作答後才揭露主題與推導。到期的能力會用新變式重測。');container.append(p,button('開始 5 題',start,'button primary'),node('p',m.due+' 項能力到期 · '+m.newFamilies+' 項尚未驗收','transfer-meta'));saveHint();return;}
+  if(s.cursor>=s.tasks.length){const stats=s.tasks.map((spec,i)=>{const events=memory.attempts.filter(x=>x.session===s.id&&x.position===i),first=events[0];return {spec,first,last:events.at(-1)};});container.append(node('h3',stats.filter(x=>x.first?.passed&&!x.first?.assisted).length+' / '+s.tasks.length+' 題首次獨立通過'));const list=node('ol',null,'assessment-summary');for(const row of stats){const li=node('li'),task=transfer().generate(row.spec.family,row.spec.variant);li.append(node('strong',task.title),node('span',row.first?.passed&&!row.first?.assisted?'首次獨立通過':row.last?.passed?'練習後通過':'再練一次'),button('練這個弱點',()=>{activeView=null;const url=new URL(root.location.href);url.searchParams.delete('assessment');root.history.replaceState(null,'',url);transfer().mount(container);transfer().open(task.family);}));list.append(li);}container.append(list,button('再開 5 題',start,'button primary'));const m=metrics(memory);container.append(node('p',m.retentionChecks?'隔日新變式重測：'+m.retained+' / '+m.retentionChecks+' 次答對。':'明天回來會以新變式重測，觀察學過的內容是否還能獨立用出來。','transfer-meta'));saveHint();return;}
+  const index=s.cursor,spec=s.tasks[index],task=transfer().generate(spec.family,spec.variant),key=String(index);
+  const section=node('section',null,'transfer-task');section.append(node('h3','任務 '+(index+1)+' / '+s.tasks.length),node('p',task.prompt),node('pre',JSON.stringify(task.input,null,2),'transfer-input'));
+  const form=node('form',null,'transfer-form'),label=node('label','你的答案'),input=node('textarea');input.id='assessment-answer';input.rows=3;input.value=s.drafts[key]||'';label.htmlFor=input.id;form.append(label,input,node('p',task.format,'transfer-meta'));
+  const actions=node('div',null,'transfer-actions'),submit=node('button','提交答案','button primary');submit.type='submit';const feedback=node('p');feedback.id='assessment-feedback';feedback.setAttribute('role','status');const next=button(index===s.tasks.length-1?'查看結果':'下一題',()=>{s.cursor++;s.updatedAt=Date.now();save();renderMixed();},'button secondary');next.disabled=!s.results[key];
+  const hints=node('details',null,'assessment-explanation');hints.hidden=!s.results[key];hints.append(node('summary','檢討這題'),node('h4',task.title),node('p',task.explain));hints.addEventListener('toggle',()=>{if(hints.open){s.assisted[key]=true;s.updatedAt=Date.now();save();}});
+  actions.append(submit,next);form.append(actions,feedback);input.addEventListener('input',()=>{s.drafts[key]=input.value;s.updatedAt=Date.now();save();});form.addEventListener('submit',event=>{event.preventDefault();s.drafts[key]=input.value;const outcome=resultRecord(s,index,input.value,!!s.assisted[key],memory);feedback.textContent=outcome.result.feedback;feedback.className=outcome.result.passed?'transfer-pass':'transfer-retry';if(outcome.record){memory.attempts.push(outcome.record);s.results[key]=outcome.record.id;s.updatedAt=Date.now();next.disabled=false;hints.hidden=false;save();emit(outcome.record);}});
+  if(s.results[key]){const result=memory.attempts.find(x=>x.id===s.results[key]);if(result){feedback.textContent=result.passed?'已通過；可以進下一題。':'已保留這次作答；可修正答案或先做下一題。';feedback.className=result.passed?'transfer-pass':'transfer-retry';}}
+  section.append(form,hints);container.append(section);saveHint();
+ }
+ function renderRepair(){
+  stop();header('讀程式修 bug');const task=repairTask(repairFamily,repairVariant),draft=memory.repairDrafts[task.id]||{source:task.starter,witness:'',assisted:false,updatedAt:0};memory.repairDrafts[task.id]=draft;
+  const controls=node('div',null,'transfer-controls'),label=node('label','Bug ticket'),select=node('select');select.id='repair-topic';for(const f of repairFamilies){const o=node('option',f.title);o.value=f.id;o.selected=f.id===repairFamily;select.append(o);}label.append(select);select.addEventListener('change',()=>{repairFamily=select.value;repairVariant=0;memory.repairSelected={family:repairFamily,variant:repairVariant};save();renderRepair();});controls.append(label,button('下一個變式',()=>{repairVariant++;while(memory.repairDrafts[repairFamily+'-'+repairVariant])repairVariant++;memory.repairSelected={family:repairFamily,variant:repairVariant};save();renderRepair();}));container.append(controls);
+  const section=node('section',null,'transfer-task');section.append(node('h3',task.title+' · 變式 '+(repairVariant+1)),node('p',task.contract));
+  const form=node('div',null,'transfer-form'),wl=node('label','1. 寫出會失敗的測試'),witness=node('textarea');witness.id='repair-witness';witness.rows=3;witness.value=draft.witness;witness.placeholder='{"args":[參數],"expected":預期結果}';wl.htmlFor=witness.id;const witnessFeedback=node('p');witnessFeedback.id='repair-witness-feedback';witnessFeedback.setAttribute('role','status');
+  const cl=node('label','2. 修好程式'),editor=node('textarea');editor.id='repair-source';editor.rows=13;editor.spellcheck=false;editor.value=draft.source;cl.htmlFor=editor.id;
+  const result=node('div');result.id='repair-results';result.setAttribute('role','status');const run=button('執行反例與回歸',runPatch,'button primary'),cancel=button('停止',()=>{stop();run.disabled=false;cancel.hidden=true;result.textContent='已停止，可修改後重跑。';});cancel.hidden=true;
+  function saveDraft(){draft.source=editor.value;draft.witness=witness.value;draft.updatedAt=Date.now();save();}
+  function changed(){stop();run.disabled=false;cancel.hidden=true;saveDraft();result.textContent='內容已修改，重新執行驗收。';witnessFeedback.textContent='';}
+  witness.addEventListener('input',changed);editor.addEventListener('input',changed);editor.addEventListener('keydown',e=>{if(e.key==='Tab'){e.preventDefault();editor.setRangeText('  ',editor.selectionStart,editor.selectionEnd,'end');changed();}if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();runPatch();}});
+  const check=button('重現問題',()=>{saveDraft();const r=evaluateWitness(task,witness.value);witnessFeedback.textContent=r.feedback;witnessFeedback.className=r.passed?'transfer-pass':'transfer-retry';});
+  const hint=node('details',null,'assessment-explanation');hint.append(node('summary','看提示與一份修補'),node('p',task.hint),node('pre',task.reference,'transfer-input'));hint.addEventListener('toggle',()=>{if(hint.open){draft.assisted=true;saveDraft();}});
+  function runPatch(){stop();saveDraft();const w=evaluateWitness(task,witness.value);witnessFeedback.textContent=w.feedback;witnessFeedback.className=w.passed?'transfer-pass':'transfer-retry';if(!w.passed)return;const tests=[{args:w.args,expected:w.expected,label:'你提供的反例'},...task.tests],runId=serial;run.disabled=true;cancel.hidden=false;result.textContent='正在執行 '+tests.length+' 個案例…';
+   function finish(payload){if(runId!==serial)return;stop();run.disabled=false;cancel.hidden=true;const rows=payload.results||[],passed=!payload.fatal&&rows.length===tests.length&&rows.every(x=>x.passed);result.replaceChildren(node('strong',payload.fatal||((passed?'全部通過':rows.filter(x=>x.passed).length+' / '+tests.length+' 個案例通過')+(draft.assisted?' · 看過提示':''))));const bad=rows.findIndex(x=>!x.passed);if(bad>=0)result.append(node('pre',tests[bad].label+'\n輸入：'+JSON.stringify(tests[bad].args)+'\n預期：'+JSON.stringify(tests[bad].expected)+'\n實際：'+(rows[bad].error||JSON.stringify(rows[bad].actual)),'transfer-input'));const record={id:uid(),kind:'repair',family:task.family,variant:task.variant,at:Date.now(),passed,assisted:!!draft.assisted,firstAttempt:!memory.attempts.some(x=>x.kind==='repair'&&x.family===task.family&&x.variant===task.variant),witness:witness.value,source:editor.value,total:tests.length};memory.attempts.push(record);save();emit(record);}
+   try{if(!root.CodeArena)throw new Error('程式執行環境尚未載入。');const url=URL.createObjectURL(new Blob([root.CodeArena.workerSource(editor.value)],{type:'text/javascript'}));worker=new Worker(url);URL.revokeObjectURL(url);worker.onmessage=e=>finish(e.data);worker.onerror=e=>{e.preventDefault();finish({fatal:e.message||'程式無法執行'});};timer=setTimeout(()=>finish({fatal:'超過 2 秒，已停止；請檢查迴圈與終止條件。'}),2000);worker.postMessage({tests:copy(tests),performance:[]});}catch(e){finish({fatal:e.message});}
+  }
+  form.append(wl,witness,check,witnessFeedback,cl,editor);const actions=node('div',null,'transfer-actions');actions.append(run,cancel,button('還原起始碼',()=>{editor.value=task.starter;changed();}));form.append(actions,result,hint);section.append(form);container.append(section);saveHint();
+ }
+ activeView={close:stop,refresh:()=>mode==='repair'?renderRepair():renderMixed()};const url=new URL(root.location.href);url.searchParams.set('assessment',mode);root.history.replaceState(null,'',url);if(mode==='mixed'&&options.startDue&&(!session()||session().cursor>=session().tasks.length)&&metrics(memory).due){const next=createSession(memory);memory.sessions[next.id]=next;memory.active=next.id;save();}mode==='repair'?renderRepair():renderMixed();return activeView;
+}
+root.addEventListener?.('course:import',()=>{memory=null;snapshot();activeView?.refresh();});
+root.addEventListener?.('storage',event=>{if(event.key===storageKey){const current=snapshot();memory=null;memory=merge(snapshot(),current);activeView?.refresh();}});
+root.addEventListener?.('hashchange',()=>{if(root.location.hash!=='#transfer-lab'){activeView?.close();activeView=null;}});
+return {storageKey,storageKeys:[storageKey],snapshot,merge,metrics,schedule,createSession,resultRecord,freshVariant,repairFamilies:repairFamilies.map(({id,chapter,title})=>({id,chapter,title})),repairTask,evaluateWitness,exportMarkdown,mount};
 });
 
 /* Offline engineering projects, interview practice and reviewable work. */
@@ -51137,7 +51254,8 @@ const sources=[
  {title:'Google：設計與程式評審',url:'https://google.github.io/eng-practices/review/reviewer/looking-for.html'},
  {title:'Google SRE：建立 SLO',url:'https://sre.google/workbook/implementing-slos/'},
  {title:'OpenAI：Research Engineer 的工作',url:'https://openai.com/careers/research-engineer-san-francisco/'},
- {title:'Amazon：Principal Engineer 的職責',url:'https://www.amazon.jobs/en/jobs/10587257/principal-engineer-amazon-software-builder-experience-asbx'}
+ {title:'GitLab：Principal Engineer 的職責',url:'https://handbook.gitlab.com/job-description-library/engineering/development/management/principal-engineer/'},
+ {title:'Stanford CS336：從零實作語言模型',url:'https://cs336.stanford.edu/'}
 ];
 const followups={
  'dsa-lower-bound':['dsa-extension-lower-empty','dsa-extension-lower-equal'],
@@ -51210,6 +51328,277 @@ const advanced=[
 function advancedFor(role,level){return advanced.filter(t=>t.id==='principal'||t.id==='leadership'?level>=3:role!=='swe'&&level>=1);}
 function stages(role){return common.map((s,i)=>({...s,id:String(i),level:levels[i],focus:roleNotes[role][i],tasks:work[role][i]}));}
 return {roles,levels,projectSteps,stages,sources,followups,advanced,advancedFor};
+});
+
+/* Evidence derives from actual attempts, current artifacts and imported runs. */
+(function (root, factory) {
+  const api = factory();
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  if (root) root.TrainingEvidence = api;
+})(typeof globalThis === 'undefined' ? null : globalThis, function () {
+  'use strict';
+  const DAY = 86400000;
+  function retention(training, now = Date.now()) {
+    const questions = new Map();
+    for (const event of training?.history || []) {
+      if (!event.id || !Number.isFinite(event.when) || event.when > now) continue;
+      if (!questions.has(event.id)) questions.set(event.id, []);
+      questions.get(event.id).push(event);
+    }
+    function window(days) {
+      const result = {days, eligible: 0, tested: 0, passed: 0, due: []};
+      for (const [id, events] of questions) {
+        const ordered = events.slice().sort((a, b) => a.when - b.when);
+        const first = ordered.find(e => e.correct && !e.assisted);
+        if (!first || now - first.when < days * DAY) continue;
+        result.eligible++;
+        let previous = first, measured = null;
+        for (const event of ordered.filter(e => e.when > first.when)) {
+          if (event.when - previous.when >= days * DAY) measured = event;
+          previous = event;
+        }
+        if (measured) {
+          result.tested++;
+          if (measured.correct && !measured.assisted) result.passed++;
+        }
+        if (now - previous.when >= days * DAY) result.due.push(id);
+      }
+      return result;
+    }
+    const skills = new Map();
+    for (const [id, events] of questions) {
+      const last = events.slice().sort((a, b) => a.when - b.when).at(-1);
+      if (!last?.correct || last.assisted || !last.skill) continue;
+      if (!skills.has(last.skill)) skills.set(last.skill, new Set());
+      skills.get(last.skill).add(id);
+    }
+    return {week: window(7), month: window(28), transferredSkills: [...skills.values()].filter(ids => ids.size >= 2).length};
+  }
+  const reportStages = {
+    'mixed-systems': ['evaluation'],
+    'autograd-engine': ['gradients', 'training'],
+    'research-stack': ['primitives', 'training', 'distributed', 'kernel'],
+    'inference-engine': ['serving'],
+    'parallel-training': ['distributed', 'training-recovery'],
+    'reliable-worker': ['evaluation'],
+    'principal-strategy': ['decision-models'],
+    'research-reproduction': ['protocol-implementation', 'paired-study', 'heldout-test'],
+    'post-training': ['implementation', 'paired-study']
+  };
+  // Required names follow each project's report-producing evaluator.
+  const requiredChecks = {
+    "mixed-systems": {
+      "evaluation": [
+        "budget_route",
+        "reservation_profit",
+        "admit_events",
+        "dynamic_connections"
+      ]
+    },
+    "autograd-engine": {
+      "gradients": [
+        "shared-DAG and accumulation",
+        "broadcast finite differences",
+        "vector/matrix/batch matmul VJP",
+        "reshape and reduction finite differences",
+        "large-logit stable loss",
+        "power/division/ReLU finite differences",
+        "PyTorch end-to-end gradient parity",
+        "deep graph, constants and VJP contract"
+      ],
+      "training": [
+        "runner-owned nonlinear task and independent loss oracle",
+        "held-out loss decreased",
+        "held-out accuracy >= 0.80"
+      ]
+    },
+    "research-stack": {
+      "primitives": [
+        "source groups and leakage",
+        "BPE and UTF-8",
+        "LayerNorm values and gradients",
+        "causal attention and gradients",
+        "masked token mean",
+        "AdamW multi-step parity",
+        "uneven DDP weighting",
+        "cached decoder parity"
+      ],
+      "training": [
+        "held-out validation improves"
+      ],
+      "distributed": [
+        "DDP gradients equal global token mean"
+      ],
+      "kernel": [
+        "strided row 1, scale 0.0",
+        "strided row 1, scale 1.0",
+        "strided row 1, scale 100.0",
+        "strided row 31, scale 0.0",
+        "strided row 31, scale 1.0",
+        "strided row 31, scale 100.0",
+        "strided row 129, scale 0.0",
+        "strided row 129, scale 1.0",
+        "strided row 129, scale 100.0",
+        "strided row 1003, scale 0.0",
+        "strided row 1003, scale 1.0",
+        "strided row 1003, scale 100.0"
+      ]
+    },
+    "inference-engine": {
+      "serving": [
+        "logical pages and tenant isolation",
+        "ragged cache attention equals full causal model",
+        "continuous arrivals and output parity",
+        "EOS cancellation admission and block recovery",
+        "allocation failure preserves live request"
+      ]
+    },
+    "parallel-training": {
+      "distributed": [
+        "tensor-parallel forward and backward",
+        "pipeline uneven microbatch gradients",
+        "expert forward backward and optimizer",
+        "uneven-token data-parallel gradients",
+        "topology communication memory and bubbles"
+      ],
+      "training-recovery": [
+        "all ranks have identical updated parameters",
+        "parameters match independent full-batch optimizer",
+        "momentum matches independent full-batch optimizer"
+      ]
+    },
+    "reliable-worker": {
+      "evaluation": [
+        "tenant-scoped idempotency",
+        "expired lease fencing",
+        "backoff and dead-letter",
+        "real worker crash and restart",
+        "three competing processes",
+        "HTTP roundtrip and conflict"
+      ]
+    },
+    "principal-strategy": {
+      "decision-models": [
+        "discounted quarterly value",
+        "budget/capacity/dependency portfolio",
+        "unordered CDC and tombstones",
+        "all cutover gate combinations",
+        "rollback versus roll-forward",
+        "paired-window error-budget action",
+        "process crash and durable CDC cursor"
+      ]
+    },
+    "research-reproduction": {
+      "protocol-implementation": [
+        "source-group split and leakage rejection",
+        "normalization placement forward and backward",
+        "paired uncertainty and mismatched-pair control",
+        "causal model excludes future tokens"
+      ],
+      "paired-study": [
+        "group-disjoint train/validation/test",
+        "matched seed batches and recorded training budgets",
+        "all four placement/warmup cells executed",
+        "test data not evaluated during selection",
+        "finite measurements and failed pairs retained",
+        "selected configuration completed every paired seed"
+      ],
+      "heldout-test": [
+        "frozen validation selection retained",
+        "reserved test evaluated for selected configuration"
+      ]
+    },
+    "post-training": {
+      "implementation": [
+        "stable logits against decimal oracle",
+        "response-only summed log probability",
+        "DPO objective and finite-difference derivatives",
+        "source-group split and leakage rejection",
+        "paired group bootstrap and duplicate-source control",
+        "quality/slice/latency/cost release decisions",
+        "actual parameter update and frozen reference",
+        "reward-hacking counterexample"
+      ],
+      "paired-study": [
+        "stable logits against decimal oracle",
+        "response-only summed log probability",
+        "DPO objective and finite-difference derivatives",
+        "source-group split and leakage rejection",
+        "paired group bootstrap and duplicate-source control",
+        "quality/slice/latency/cost release decisions",
+        "actual parameter update and frozen reference",
+        "reward-hacking counterexample"
+      ]
+    }
+  };
+  const stageLabels = {evaluation:'實作驗收',gradients:'梯度',training:'訓練與續跑',primitives:'核心實作',distributed:'多程序訓練',kernel:'GPU 實測',serving:'推論生命週期','training-recovery':'訓練復原','decision-models':'投資決策模型','protocol-implementation':'研究協定','paired-study':'配對實驗','heldout-test':'保留集驗收',implementation:'實作驗收'};
+  const stepStages = {
+    'autograd-engine': {graph:['gradients'],gradients:['gradients'],training:['training']},
+    'research-stack': {primitives:['primitives'],training:['training'],distribution:['distributed'],gpu:['kernel']},
+    'research-reproduction': {hypothesis:[],protocol:['protocol-implementation'],'paired-study':['paired-study'],ablation:['paired-study']},
+    'principal-strategy': {strategy:[],investment:['decision-models'],migration:['decision-models'],governance:[],incident:[],adoption:[]},
+    'parallel-training': {tensor:['distributed'],pipeline:['distributed'],experts:['distributed'],topology:['distributed'],recovery:['training-recovery']}
+  };
+  function reportStatus(project, reports, required = reportStages[project] || [], now = Date.now()) {
+    return required.map(stage => {
+      const candidates = (reports || []).filter(r => r.project === project && (r.stage || 'evaluation') === stage && !['starter','reference','eager'].includes(r.implementation));
+      // Exported report order is retained for old files without generatedAt.
+      const valid = candidates.filter(r => !(Date.parse(r.generatedAt) > now));
+      const latest = valid.map((r, index) => ({r, index})).sort((a,b) => (Date.parse(a.r.generatedAt)||0)-(Date.parse(b.r.generatedAt)||0) || a.index-b.index).at(-1)?.r;
+      let passed = !!latest?.passed && !!latest.checks?.length && latest.checks.every(c => c.passed);
+      let named = requiredChecks[project]?.[stage] || [];
+      // Earlier GPU exports used four large-logit strided cases before scale labels were added.
+      if (project === 'research-stack' && stage === 'kernel' && latest && !latest.metrics?.device_type && latest.checks.every(c => /^strided row (1|31|129|1003)$/.test(c.name))) named = [1,31,129,1003].map(n => 'strided row '+n);
+      const missing = named.filter(name => !latest?.checks?.some(c => c.name === name && c.passed));
+      passed = passed && missing.length === 0;
+      if (stage === 'kernel' && latest) {
+        const m = latest.metrics || {};
+        passed = passed && (m.device_type === 'cuda' || (typeof m.device === 'string' && !/cpu/i.test(m.device) && ['kernel_learner','kernel_cuda_learner'].includes(m.backend))) && Number(m.custom_ms) > 0 && Number(m.native_ms) > 0;
+      }
+      return {stage, label:stageLabels[stage] || stage, passed, missing, attempted:!!latest, future:!latest && candidates.some(r => Date.parse(r.generatedAt) > now), report:latest};
+    });
+  }
+  function stageEvidence(goal, data, lookup, classify, reports, now = Date.now()) {
+    const stage = data.stages(goal.role)[goal.level], units = [], seen = new Set();
+    for (const task of stage.tasks) {
+      const steps = task.step ? [{id:task.step,title:task.label}] : data.projectSteps[task.course]?.[task.project] || [];
+      for (const step of steps) {
+        const key = task.course+'/'+task.project+'/'+step.id;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        const unit = {...task,step:step.id,label:step.title}, row = lookup(unit), status = classify(row);
+        const revisited = !!row?.completedAt && (row.revisits || []).some(r => r.at >= row.completedAt + 7*DAY && r.at <= now && r.text?.trim());
+        units.push({...unit,status,revisited});
+      }
+    }
+    const projects = [...new Map(stage.tasks.filter(t => t.project.startsWith('capstone-')).map(t => [t.course+'/'+t.project,t])).values()];
+    const tests = projects.flatMap(task => {
+      const project = task.project.slice(9), related = stage.tasks.filter(t => t.course === task.course && t.project === task.project);
+      const required = [...new Set(related.flatMap(t => t.step && stepStages[project]?.[t.step] !== undefined ? stepStages[project][t.step] : reportStages[project] || []))];
+      return reportStatus(project, reports[task.course], required, now).map(result => ({...result,course:task.course,project:task.project}));
+    });
+    const reviewed = units.filter(u => u.status.kind === 'reviewed').length;
+    const submitted = units.filter(u => ['submitted','reviewed','revise'].includes(u.status.kind)).length;
+    return {units,tests,total:units.length,submitted,reviewed,revisited:units.filter(u => u.revisited).length,testsPassed:tests.filter(t => t.passed).length,ready:units.length > 0 && reviewed === units.length && tests.every(t => t.passed)};
+  }
+  function brief(goal, data, evidence) {
+    const stage = data.stages(goal.role)[goal.level];
+    const lines = ['# '+data.levels[goal.level]+' 階段任務', '', stage.title, '', stage.scope, '', '## 交付', ''];
+    for (const unit of evidence.units) lines.push('- '+unit.label+'（'+unit.course+'/'+unit.project+'/'+unit.step+'）：'+unit.status.label);
+    lines.push('', '## 評審問題', '');
+    for (const criterion of stage.criteria) lines.push('- '+criterion);
+    if (evidence.tests.length) {
+      lines.push('', '## 實作測試', '', '用自己的實作執行專案的 --report 命令，將 JSON 匯入「我的進展」。', '');
+      for (const test of evidence.tests) {
+        lines.push('- '+test.project+' / '+test.label+'：'+(test.passed?'通過':test.future?'檢查報告日期':test.attempted?'需修正':'待執行'));
+        const missing = (test.missing || []).filter(name => !(test.report?.checks || []).some(check => check.name === name));
+        if (test.attempted && missing.length) lines.push('', '  缺少 '+missing.length+' 項測試：', '', ...missing.map(name => '  - '+name), '');
+      }
+    }
+    lines.push('', '## 隔週重做', '', '七天後換一組輸入或需求，閉卷解釋失敗條件與取捨，再更新作品的「隔週回顧」。', '');
+    return lines.join('\n');
+  }
+  return {DAY,retention,reportStages,requiredChecks,reportStatus,stageEvidence,brief};
 });
 
 /* Adaptive next steps and a portable, two-course evidence portfolio. */
@@ -51369,6 +51758,12 @@ function mountApp(win,data){
   for(const b of [...(bundles()[courseId]||[])].sort((a,b)=>Date.parse(b.exportedAt)-Date.parse(a.exportedAt)))if(Array.isArray(b.inventory?.[project]))return b.inventory[project];
   return data.projectSteps?.[courseId]?.[project]||[];
  }
+ function stageEvidence(){
+  const all=bundles(),reports={};
+  for(const c of ['dsa','sd'])reports[c]=unique((all[c]||[]).flatMap(b=>b.storage?.[c+'-growth-path-v1']?.reports||[]));
+  return win.TrainingEvidence.stageEvidence(state,data,t=>projectState(t.course,t.project).checkpoints[t.step],checkpointStatus,reports);
+ }
+ function stageBrief(){return win.TrainingEvidence.brief(state,data,stageEvidence());}
  function taskStatus(t){const p=projectState(t.course,t.project);return t.step?checkpointStatus(p.checkpoints[t.step]):projectStatus(p.checkpoints,stepsFor(t.course,t.project).map(c=>c.id));}
  function projectLink(t){const base=t.course===course?'':t.course==='dsa'?'../data-structures-algorithms-notes/index.html':'../system-design-notes/index.html';const params=new URLSearchParams({project:t.project,projectTab:'learn'});if(t.step){params.set('projectTab','build');params.set('projectStep',t.step);}if(t.course!==course&&state.goalAt){params.set('goalRole',state.role);params.set('goalLevel',String(state.level));params.set('goalAt',String(state.goalAt));}const a=link(t.label,base+'?'+params+'#engineering-path');if(t.course===course)a.onclick=e=>{e.preventDefault();win.EngineeringPath.open(t.project,t.step?'build':'learn',t.step);};return a;}
  function openPassport(){const focus=()=>{const target=doc.getElementById('growth-passport');if(target){target.tabIndex=-1;target.scrollIntoView({block:'start'});target.focus({preventScroll:true});}};if(win.location.hash==='#learning-progress'){win.CourseTraining.route(doc.getElementById('learning-progress'),null);win.requestAnimationFrame(focus);}else{win.addEventListener('hashchange',()=>win.requestAnimationFrame(focus),{once:true});win.location.hash='learning-progress';}}
@@ -51382,9 +51777,14 @@ function mountApp(win,data){
   role.onchange=update;level.onchange=update;selectors.append(label('工程方向',role),label('練習階段',level));box.append(selectors);
   const stage=data.stages(state.role)[state.level];box.append(el('h4',stage.title),el('p',stage.focus+'。'+stage.scope));
   const list=el('ol',null,'growth-tasks');for(const t of stage.tasks){const li=el('li'),status=taskStatus(t);li.append(projectLink(t),el('span',(t.course==='dsa'?'演算法':'系統設計')+' · '+status.label,'training-small'));list.append(li);}box.append(list);
-  const criteria=el('details'),summary=el('summary','交付與評審標準'),ul=el('ul');stage.criteria.forEach(s=>ul.append(el('li',s)));criteria.append(summary,ul);box.append(criteria);
+  const evidence=stageEvidence(),criteria=el('details'),summary=el('summary','階段驗收 · '+evidence.reviewed+' / '+evidence.total+' 份作品'),ul=el('ul');
+  criteria.dataset.stageEvidence='true';
+  const verdict=el('p',evidence.ready?'本階段成果已齊備':'已交付 '+evidence.submitted+' 份，'+evidence.reviewed+' 份通過評審。');verdict.dataset.stageReady=String(evidence.ready);criteria.append(summary,verdict);
+  stage.criteria.forEach(s=>ul.append(el('li',s)));criteria.append(ul);
+  if(evidence.tests.length){const checks=el('ul',null,'growth-evidence-tests');for(const test of evidence.tests){const li=el('li');li.dataset.evidenceStage=test.stage;li.dataset.evidencePassed=String(test.passed);const info=el('div',null,'growth-evidence-info');info.append(el('span',test.project.replace('capstone-','')+' · '+test.label));const missing=(test.missing||[]).filter(name=>!(test.report?.checks||[]).some(check=>check.name===name));if(test.attempted&&missing.length){const detail=el('details',null,'growth-evidence-missing'),names=el('ul');detail.append(el('summary','缺少 '+missing.length+' 項測試'));for(const name of missing)names.append(el('li',name));detail.append(names);info.append(detail);}li.append(info,el('strong',test.passed?'通過':test.future?'檢查報告日期':test.attempted?'需修正':'待執行'));checks.append(li);}criteria.append(checks,el('p','自己的實作測試：'+evidence.testsPassed+' / '+evidence.tests.length+'。從「我的進展」匯入專案結果。','training-small'));}
+  criteria.append(el('p','隔週回顧：'+evidence.revisited+' / '+evidence.total+' 份作品。','training-small'));box.append(criteria);
   const reading=el('details');reading.append(el('summary','需要補的原理'));const refs=el('div',null,'growth-links');for(const n of stage.read[course]){const chapter=opts.meta.find(ch=>Number(ch.number)===n);if(chapter)refs.append(link(chapter.short,'#'+chapter.topics[0].id));}reading.append(refs);const sources=el('div',null,'growth-links');for(const s of data.sources)sources.append(link(s.title,s.url));reading.append(sources);box.append(reading);
-  const actions=el('div',null,'training-actions');const interview=btn('練習技術深談',()=>win.EngineeringPath.open('career','practice'));interview.dataset.growthInterview='true';const passportLink=link('兩課學習護照','#learning-progress');passportLink.onclick=e=>{e.preventDefault();openPassport();};actions.append(interview,passportLink);if(state.level>=3){const a=link('演練跨團隊決策',(course==='sd'?'':'../system-design-notes/index.html')+'#principal-lab');actions.append(a);}box.append(actions);
+  const actions=el('div',null,'training-actions');const interview=btn('練習技術深談',()=>win.EngineeringPath.open('career','practice'));interview.dataset.growthInterview='true';const passportLink=link('兩課學習護照','#learning-progress');passportLink.onclick=e=>{e.preventDefault();openPassport();};actions.append(interview,passportLink,btn('下載階段任務',()=>download('engineering-stage.md',stageBrief(),'text/markdown')));if(state.level>=3){const a=link('演練跨團隊決策',(course==='sd'?'':'../system-design-notes/index.html')+'#principal-lab');actions.append(a);}box.append(actions);
   const guideTemplate=doc.getElementById('career-specializations-template');
   if(guideTemplate){
    const guide=el('details',null,'growth-specializations'),body=el('div',null,'eng-lesson growth-guide');guide.id='growth-specializations';
@@ -51413,12 +51813,17 @@ function mountApp(win,data){
   return pool.filter(q=>chapters.includes(Number(q.chapter.slice(-2)))||training.cards[q.id]?.due<=now);
  }
  function goalWork(training){
+  const assessment=win.TransferAssessment?.snapshot?.(),active=assessment?.sessions?.[assessment.active];
+  if(active&&active.cursor<active.tasks.length)return {course,kind:'practice',assessment:'mixed',label:'混合驗收 · 第 '+(active.cursor+1)+' / '+active.tasks.length+' 題',reason:'接著完成上次的獨立作答，草稿已保留。'};
+  const due=win.TransferAssessment?.metrics?.().due||0;
+  if(due)return {course,kind:'review',assessment:'mixed',label:'陌生題新變式',reason:due+' 項能力到了重測時間，這次會換一組條件。'};
   if(!state.goalAt)return null;
   const pool=win.CoursePractice.questions.filter(q=>win.TrainingCore.matchesTrack(q,course,training.settings.track));
   if(win.TrainingCore.summary(pool,training,Date.now()).due)return null;
   return goalNext(state,data,unit=>projectState(unit.course,unit.project).checkpoints[unit.step],Date.now(),stepsFor);
  }
  function openGoalWork(unit){
+  if(unit.assessment){win.TransferLab.openAssessment(unit.assessment,{startDue:unit.kind==='review'});return;}
   if(unit.course===course)win.EngineeringPath.open(unit.project,'build',unit.step);
   else win.location.href=projectLink(unit).href;
  }
@@ -51426,7 +51831,8 @@ function mountApp(win,data){
   const pool=opts.data.questions.filter(q=>win.TrainingCore.matchesTrack(q,course,opts.state.settings.track));
   const plan=followup(opts.state,pool,data.followups);
   const ongoing=opts.state.session&&opts.state.session.cursor<opts.state.session.ids.length&&opts.state.session.ids.every(id=>pool.some(q=>q.id===id));
-  const goal=!ongoing&&!plan?goalWork(opts.state):null;
+  const candidate=goalWork(opts.state);
+  const goal=candidate?.assessment?candidate:!ongoing&&!plan?candidate:null;
   if(goal){
    doc.getElementById('training-plan-title').textContent=data.levels[state.level]+' · '+goal.label;
    doc.getElementById('training-plan-copy').textContent=goal.reason+(opts.state.settings.minutes===5?' 今天先推進一個判斷就好，草稿都會留著。':'');
@@ -51450,7 +51856,13 @@ function mountApp(win,data){
  function mountProgress(host){
   doc.getElementById('growth-passport')?.remove();const box=el('section',null,'growth-passport');box.id='growth-passport';box.append(el('h3','兩課學習護照'));
   const grid=el('div',null,'growth-course-grid');
-  for(const courseId of ['dsa','sd']){const b=latest(courseId),card=el('section'),title=courseId==='dsa'?'資料結構與演算法':'系統設計';card.append(el('h4',title));if(b){const s=trends(b.training);card.append(el('p',s.practiced+' 題練習 · '+s.retained+' 題間隔複習通過'));const comparison=el('p',null,'training-small');comparison.textContent='本週獨立答對 '+s.current.independent+' / '+s.current.attempts+' 次；上週 '+s.previous.independent+' / '+s.previous.attempts+' 次。';card.append(comparison);if(courseId!==course)card.append(el('p','匯入於 '+new Date(b.exportedAt).toLocaleString('zh-TW'),'training-small'));}else card.append(el('p','匯出另一套教材的護照，就能帶回來一起合併。','training-small'));if(courseId!==course)card.append(link('開啟這套教材的進展',(courseId==='dsa'?'../data-structures-algorithms-notes/index.html':'../system-design-notes/index.html')+'#learning-progress'));grid.append(card);}box.append(grid);
+  for(const courseId of ['dsa','sd']){const b=latest(courseId),card=el('section'),title=courseId==='dsa'?'資料結構與演算法':'系統設計';card.append(el('h4',title));if(b){const s=trends(b.training);card.append(el('p',s.practiced+' 題練習 · '+s.retained+' 題間隔複習通過'));const comparison=el('p',null,'training-small');comparison.textContent='本週獨立答對 '+s.current.independent+' / '+s.current.attempts+' 次；上週 '+s.previous.independent+' / '+s.previous.attempts+' 次。';card.append(comparison);
+    const retention=win.TrainingEvidence.retention(b.training),memory=el('div',null,'growth-retention');memory.dataset.retention=courseId;
+    for(const [name,check] of [['間隔 7 天',retention.week],['間隔 28 天',retention.month]])memory.append(el('p',name+'獨立重做 '+check.passed+' / '+check.tested+' 題'+(check.due.length?' · '+check.due.length+' 題待驗收':check.eligible?'':' · 尚未到期'),'training-small'));
+    memory.append(el('p',retention.transferredSkills+' 項技能已在不同題目獨立解出。','training-small'));
+    const due=[...new Set([...retention.month.due,...retention.week.due])];
+    if(courseId===course&&due.length)memory.append(btn('閉卷重做到期題',()=>win.CourseTraining.startQuestions(due,'lesson')));
+    card.append(memory);if(courseId!==course)card.append(el('p','匯入於 '+new Date(b.exportedAt).toLocaleString('zh-TW'),'training-small'));}else card.append(el('p','匯出另一套教材的護照，就能帶回來一起合併。','training-small'));if(courseId!==course)card.append(link('開啟這套教材的進展',(courseId==='dsa'?'../data-structures-algorithms-notes/index.html':'../system-design-notes/index.html')+'#learning-progress'));grid.append(card);}box.append(grid);
   const actions=el('div',null,'training-actions'),output=el('p');output.id='growth-status';output.setAttribute('role','status');
   actions.append(btn('匯出兩課護照',()=>{download('engineering-learning-passport.json',JSON.stringify(passport(),null,2),'application/json');output.textContent='已匯出兩課的進度、筆記、草稿、作品與共同目標。';}));
   const file=el('input');file.type='file';file.accept='.json,application/json';file.id='growth-passport-file';const upload=label('匯入護照',file);upload.className='growth-upload';actions.append(upload);
@@ -51483,7 +51895,7 @@ function mountApp(win,data){
   host.append(box);
  }
  function exportMarkdown(){
-  const lines=['# 工程學習與作品','',data.roles.find(r=>r.id===state.role).title+' · '+data.levels[state.level]+' 練習路徑',''],all=bundles();
+  const lines=['# 工程學習與作品','',data.roles.find(r=>r.id===state.role).title+' · '+data.levels[state.level]+' 練習路徑','',stageBrief(),''],all=bundles();
   for(const c of ['dsa','sd']){
    const b=latest(c);if(!b)continue;
    const stats=trends(b.training);lines.push('## '+(c==='dsa'?'資料結構與演算法':'系統設計'),'',stats.practiced+' 題練習；'+stats.retained+' 題間隔複習通過。','');
@@ -51502,7 +51914,7 @@ function mountApp(win,data){
   return lines.join('\n');
  }
  win.addEventListener('storage',e=>{if(e.key===key&&e.newValue){try{state=merge(state,JSON.parse(e.newValue),course);}catch(_){}}});
- return {storageKey:key,snapshot:()=>copy(state),merge:(a,b)=>merge(a,b,course),mountPath,mountProgress,daily,next,goalWork,openGoalWork,practicePool,passport,exportMarkdown,activities:()=>[],searchEntries:()=>[{id:'learning-path',chapter:'工程成長',title:'工程方向與能力證據',text:'Junior Mid Senior Staff Principal SWE ML research 跨課程 學習護照 成果 評審',keywords:'職涯 研究工程 成長',nodes:[],href:'#learning-path',activate:()=>{win.location.hash='learning-path';}}]};
+ return {storageKey:key,snapshot:()=>copy(state),merge:(a,b)=>merge(a,b,course),mountPath,mountProgress,daily,next,stageEvidence,stageBrief,goalWork,openGoalWork,practicePool,passport,exportMarkdown,activities:()=>[],searchEntries:()=>[{id:'learning-path',chapter:'工程成長',title:'工程方向與能力證據',text:'Junior Mid Senior Staff Principal SWE ML research 跨課程 學習護照 成果 評審',keywords:'職涯 研究工程 成長',nodes:[],href:'#learning-path',activate:()=>{win.location.hash='learning-path';}}]};
 }
 return {DAY,initial,restore,merge,followup,trends,checkpointStatus,projectStatus,courseProjects,goalUnits,activePractice,soloCompletedAt,goalNext,principalNext,trackProgress,readPassport,releaseSummary,parseReport,mountApp};
 });
@@ -51538,7 +51950,7 @@ root.CourseExtensions={searchEntries};
   const readerStorageKey = data.course === 'sd' ? 'system-design-textbook-v1' : 'dsa-course-state-v1';
   let state = core.initial(data.course), workshopMounted = false, activePane = 'learning-today';
   let restoreCandidate = null, activeLesson = null;
-  const extensionModules = () => [window.RecallPractice, window.TransferLab || window.PrincipalLab, window.EngineeringPath, window.GrowthPath].filter(Boolean);
+  const extensionModules = () => [window.RecallPractice, window.TransferLab || window.PrincipalLab, window.TransferAssessment, window.EngineeringPath, window.GrowthPath].filter(Boolean);
   const extraStorageKeys = () => extensionModules().map(m => m.storageKey).filter(Boolean);
   function el(tag, text, className) {
     const node = document.createElement(tag);
@@ -51665,10 +52077,11 @@ root.CourseExtensions={searchEntries};
     save(); renderDashboard(); setHash('practice-session'); renderPractice();
   }
   function startDaily() {
+    const goal = window.GrowthPath?.goalWork(state);
+    if (goal?.assessment) { window.GrowthPath.openGoalWork(goal); return; }
     if (unfinished(state.session) && sessionFits(state.session)) { start('daily', null, true); return; }
     const followup = window.GrowthPath?.next(state);
     if (followup) { startQuestions([followup.question.id], 'transfer-repair'); return; }
-    const goal = window.GrowthPath?.goalWork(state);
     if (goal) { window.GrowthPath.openGoalWork(goal); return; }
     const pending = core.select(window.GrowthPath?.practicePool(state) || questions, state, {mode:'daily', track:state.settings.track}, Date.now());
     if (!pending.length) {
