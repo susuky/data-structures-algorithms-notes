@@ -365,7 +365,7 @@ def build(root: Path = ROOT, output: Path | None = None):
         'TRAINING_HTML': (source / 'training.html').read_text(encoding='utf-8').replace('<!-- ADVANCED_PANE -->', (source / 'transfer-lab.html').read_text(encoding='utf-8')),
         'TRAINING_JS': chr(10).join((source / name).read_text(encoding='utf-8') for name in ['training-core.js', 'practice-data.js', 'recall-practice.js', 'curriculum-labs.js', 'progress-transfer.js', 'learning-path.js', 'course-sync.js', 'arena-evaluation.js', 'arena-projects.js', 'arena-python.js', 'code-arena.js', 'transfer-projects.js', 'transfer-lab.js', 'engineering-path.js', 'growth-data.js', 'growth-path.js', 'learning-extensions.js', 'training-ui.js']),
     })
-    replacements['STYLES'] += chr(10) + chr(10).join((source / name).read_text(encoding='utf-8') for name in ['training.css', 'growth-path.css', 'engineering-path.css', 'recall-practice.css', 'transfer-lab.css', 'learning-path.css', 'curriculum-labs.css', 'code-arena.css'])
+    replacements['STYLES'] += chr(10) + chr(10).join((source / name).read_text(encoding='utf-8') for name in ['training.css', 'home-navigation.css', 'growth-path.css', 'engineering-path.css', 'recall-practice.css', 'transfer-lab.css', 'learning-path.css', 'curriculum-labs.css', 'code-arena.css'])
     engineering_reading, engineering_data = engineering_assets(root, 'dsa')
     replacements['ENGINEERING_READING'] = engineering_reading
     replacements['TRAINING_JS'] = engineering_data + replacements['TRAINING_JS']

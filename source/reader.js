@@ -81,7 +81,7 @@
       const inCategories = !!categories && (target === categories || categories.contains(target));
       if (categories) categories.hidden = !inCategories;
       document.querySelectorAll('[data-home-overview]').forEach(node => { node.hidden = inGallery || inCategories || inTraining; });
-      const showPreview = !!studio && !inGallery && !inCategories && !inTraining;
+      const showPreview = false;
       gallery.hidden = !inGallery && !showPreview;
       gallery.classList.toggle('gallery-preview', showPreview);
       gallery.querySelectorAll('[data-sd-lab], [data-lab]').forEach(panel => { panel.hidden = panel.id !== activeLab; });
@@ -90,7 +90,9 @@
         else link.removeAttribute('aria-current');
       });
       document.querySelectorAll('.sidebar-links a').forEach(link => {
-        const active = inTraining || target.closest('#engineering-reading') ? link.hash === '#learning-hub' : inGallery ? link.hash === '#' + gallery.id : inCategories ? link.hash === '#topic-categories' : link.hash === '#course-home';
+        const section = target.closest('.training-pane')?.id;
+        const navigation = section === 'learning-progress' ? '#learning-progress' : inTraining && (!section || section === 'learning-today') ? '#learning-hub' : inTraining || inGallery || inCategories || target.closest('#engineering-reading') ? '#practice-library' : '#course-home';
+        const active = link.hash === navigation;
         if (active) link.setAttribute('aria-current', 'page'); else link.removeAttribute('aria-current');
       });
       document.dispatchEvent(new CustomEvent('course:route', {detail: {chapter: null, unit: null}}));
