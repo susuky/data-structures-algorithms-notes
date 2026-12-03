@@ -1,12 +1,12 @@
 # 資料結構與演算法
 
-[工程實戰與再審驗收 · 2026-12-02](docs/engineering-upgrade-2026-12-02.md) · [完整升級與驗收 · 2026-12-02](docs/principal-upgrade-2026-12-02.md) · [先前升級紀錄 · 2026-12-02](docs/product-upgrade-2026-12-02.md)
+[閱讀與後半課程改版 · 2026-12-03](docs/review-upgrade-2026-12-03.md) · [工程實戰與再審驗收 · 2026-12-02](docs/engineering-upgrade-2026-12-02.md) · [完整升級與驗收 · 2026-12-02](docs/principal-upgrade-2026-12-02.md) · [先前升級紀錄 · 2026-12-02](docs/product-upgrade-2026-12-02.md)
 
-[線上閱讀](https://susuky.github.io/data-structures-algorithms-notes/) · [學習路徑](index.html#learning-path) · [實作評測](index.html#engineering-workshop) · [73 類索引](index.html#topic-categories) · [工程實戰](index.html#engineering-path) · [單檔 HTML](index.html) · [原始碼 ZIP](data-structures-algorithms-source.zip)
+[線上閱讀](https://susuky.github.io/data-structures-algorithms-notes/) · [學習路徑](index.html#learning-path) · [實作評測](index.html#engineering-workshop) · [73 類索引](index.html#topic-categories) · [工程實戰](index.html#engineering-path) · [單檔離線版](offline.html) · [原始碼 ZIP](data-structures-algorithms-source.zip)
 
 這份教材包含 **25 章、177 個閱讀單元、190 道應用評量與 39 道 Python／JavaScript 實作題**。每個閱讀單元都配有自動評量，圖解系統則提供 74 種逐步模型、6 個探索工作台與 14 個進階互動實驗。內容從基礎的陣列、雜湊與搜尋出發，一路延伸到字串索引、圖論與效能分析，最後帶你把演算法實際用在 RAG 檢索、推論排程與重試去重等系統場景。
 
-下載 `index.html` 並用瀏覽器開啟後，就能完全離線閱讀、操作互動模型、撰寫程式並執行 Python 或 JavaScript。其中的 Python 執行環境採用隨教材一同封裝的正式 Pyodide 執行期與標準函式庫，不需額外安裝套件。
+日常開啟 `index.html`；離線攜帶時下載 `offline.html`，這一個檔案就包含閱讀、圖解、Python／JavaScript 評測與專題 ZIP。Python 採用隨教材封裝的 Pyodide 與標準函式庫。目錄版會在第一次執行 Python 時才載入執行環境。
 
 ## 工程實戰：把程式交到別人手上
 
@@ -26,7 +26,9 @@
 
 ## Principal：帶人做出更好的決定
 
-[開始領導情境](../system-design-notes/index.html?project=capstone-principal-leadership&projectTab=build&projectStep=listen#engineering-path)：練習深度聆聽、主持技術分歧、向上溝通、授權與教練指導、事故溝通，以及推動組織採用。六個主題各有三組限制條件；你必須針對情境提出初步決定，接著應對突發事件，最後把首次提案、修訂過程與交接文件整理成作品。
+[開始領導情境](../system-design-notes/index.html?project=capstone-principal-leadership&projectTab=build&projectStep=listen#engineering-path)：練習聆聽、主持分歧、向上溝通、授權與教練、事故溝通，以及組織採用。六個主題各有三組限制條件，每輪依序完成自己的決定、利害關係人的追問、兩份提案評閱、條件變更後的修訂，以及新情境遷移。判斷回饋會指出案例依據，首次作答與後續修訂都會留下來，方便回看自己改變了什麼。
+
+每輪都能獨自完成；重新開啟會接回原本的步驟，「我的進展」會記錄獨練完成數，「今天」也會在七天後安排回顧。正式作品另有逐項評審與修訂紀錄。
 
 評審頁提供逐項四級評量表、具體證據檢核、變更條件答辯與組織採用情境。收到回饋後應優先修訂；修改作品時舊版評語仍會保留，最新版本的作品則會重新接受審閱。所有的演練草稿、歷史決定與正式作品都會跟著學習進度一併保存。
 
@@ -114,7 +116,7 @@
 
 ## 六個探索工作台
 
-從側欄的「課程地圖」或「互動實驗」都能進入 [探索工作台](index.html#algorithm-labs)。你可以直接修改輸入資料、在心裡預測演算法的下一步變化，並立即對照實際狀態與操作次數。
+從「練習與專題」可以進入 [探索工作台](index.html#algorithm-labs)。你可以直接修改輸入資料、在心裡預測演算法的下一步變化，並立即對照實際狀態與操作次數。
 
 | 工作台 | 可以操作什麼 |
 |---|---|
@@ -360,7 +362,7 @@ python practice/projects/build_downloads.py
 python build.py
 ```
 
-建置腳本會讀取 `tools/embed_python_runtime.py` 與 `vendor/pyodide/` 裡固定版本的五個核心檔案，將 Python runtime 壓縮後直接嵌入 `index.html`。這些執行期檔案已經隨原始碼與 ZIP 附帶在內，建置過程完全不需要下載；最後產生的單檔 HTML 就能直接離線執行兩種語言。Pyodide／Python 授權條款與來源說明也完整保留在 vendor 目錄中。
+建置會同時產生日常用的 `index.html`（搭配 `assets/`、`downloads/`）與完整的 `offline.html`。Python 執行環境取自 `vendor/pyodide/` 的固定版本檔案；目錄版延遲載入，單檔版直接內嵌，建置與離線使用均不需要另外下載。授權與來源說明保留在 vendor 目錄。
 
 | 路徑 | 用途 |
 |---|---|
@@ -375,7 +377,7 @@ python build.py
 | `source/labs.js`、`models-*.js`、`topic-labs.js` | 74 種逐步模型與播放器 |
 | `source/exploration-studio.js`、`exploration-studio.css` | 六個探索工作台 |
 | `source/curriculum-labs.js`、`curriculum-labs.css` | 14 個進階互動實驗 |
-| `build.py` | 組合單檔教材、程式上色、檢查錨點與內部連結 |
+| `build.py` | 組合目錄版與單檔版、程式上色、檢查錨點與內部連結 |
 | `tests/examples_01.py`–`examples_25.py` | 與正文同步的 Python 實作及驗證 |
 
 只要修改過 `chapters/`、`source/` 或 runtime 封裝程式，都需要重新執行建置。若要新增題型或分類，請務必同時填妥正確的單元與模型識別碼，後續的內容與分類測試都會自動核對這些入口。
@@ -427,7 +429,7 @@ node tests/test_dom.mjs
 Get-ChildItem tests/examples_*.py | ForEach-Object { python $_.FullName }
 ```
 
-進階專案測試會直接解壓縮當次建置 HTML 內附的真實下載檔來跑一遍學員流程，因此測試前請務必跑過 `python build.py`。其中自動微分專題需用到 NumPy，訓練、推論與研究實驗則使用 PyTorch，詳細的套件需求與執行方式都列在各專案自己的 README 中。
+進階專案測試會直接解壓縮當次建置教材的真實下載檔來跑一遍學員流程，因此測試前請務必跑過 `python build.py`。其中自動微分專題需用到 NumPy，訓練、推論與研究實驗則使用 PyTorch，詳細的套件需求與執行方式都列在各專案自己的 README 中。
 
 ### 真實瀏覽器
 
@@ -468,7 +470,7 @@ node tests/test_engineering_storage_browser.js
 
 不帶參數執行 `test_arena_polyglot_browser.js` 時，測試腳本會另外建立 `file://` 離線測試頁；若傳入 `index.html` 參數，則會直接驗證建置完成的整份教材。執行時設定 `COURSE_SCREENSHOTS` 環境變數可保留支援該選項的測試截圖，而學習動線測試的截圖則會另外存放在 `docs/review/upgrade-20261202/`。
 
-GitHub Actions 會自動完成建置、跑完上述核心與瀏覽器回歸測試，最後將原始碼打包成 ZIP 檔。封裝好的 ZIP 內含 `tools/` 與 `vendor/` 目錄，拿來即可重新建置出帶有 Python runtime 的離線教材；原有的部署流程也會同步更新產出的 HTML 與原始碼 ZIP。
+GitHub Actions 會重新建置兩種閱讀版、執行核心與瀏覽器回歸，並實際解壓原始碼 ZIP 重建教材。輸出檔隨本次提交一起更新；CI 不會額外建立 commit 或 push。
 
 ## 參考
 
@@ -483,3 +485,8 @@ GitHub Actions 會自動完成建置、跑完上述核心與瀏覽器回歸測�
 
 - [使用方式與驗收標準](docs/growth-path.md)
 - [新實作專案課程](docs/capstone-curriculum.md)
+
+
+## 共用程式與發佈
+
+兩課共用來源統一在系統設計 repo 編輯，使用 `python tools/sync_shared.py` 同步。入口、原始碼打包與提交步驟見 [維護兩課教材](docs/maintaining-courses.md)。

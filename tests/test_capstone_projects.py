@@ -4,6 +4,7 @@ from html.parser import HTMLParser
 import io
 import json
 from pathlib import Path
+from download_support import course_path, download_bytes
 import shutil
 import subprocess
 import sys
@@ -23,11 +24,11 @@ class Download(HTMLParser):
 
 class CapstoneTests(unittest.TestCase):
     def test_actual_download_independent_oracles_and_learner(self):
-        parser=Download();parser.feed((ROOT/"index.html").read_text(encoding="utf-8"))
+        parser=Download();parser.feed(course_path(ROOT).read_text(encoding="utf-8"))
         prefix="data:application/zip;base64,"
-        self.assertTrue(parser.href and parser.href.startswith(prefix))
+        self.assertTrue(parser.href and parser.href.startswith((prefix, 'downloads/projects/')))
         with tempfile.TemporaryDirectory() as directory:
-            with zipfile.ZipFile(io.BytesIO(base64.b64decode(parser.href[len(prefix):]))) as archive:
+            with zipfile.ZipFile(io.BytesIO(download_bytes(parser.href))) as archive:
                 archive.extractall(directory)
             project=Path(directory)/"capstone-mixed-systems"
             result=subprocess.run([sys.executable,"-B","test_project.py"],cwd=project,capture_output=True,text=True,timeout=60)

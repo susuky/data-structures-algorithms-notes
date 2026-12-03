@@ -75,6 +75,18 @@ function workerMain(){
   };
 }
 function workerSource(){return 'const judgeScript='+judgeScript.toString()+';('+workerMain.toString()+')();';}
-function runtimeData(){const node=document.getElementById('arena-python-runtime');if(!node)throw new Error('請重新建置教材以載入 Python 執行環境。');return JSON.parse(node.textContent);}
-return {workerSource,runtimeData,judgeScript,version:'314.0.8'};
+function runtimeData(){const node=document.getElementById('arena-python-runtime');if(!node)throw new Error('請重新建置教材以載入 Python 執行環境。');return window.CoursePythonRuntime||JSON.parse(node.textContent);}
+let runtimeLoading=null;
+function loadRuntime(){
+ const data=runtimeData();if(data.files)return Promise.resolve(data);
+ if(runtimeLoading)return runtimeLoading;
+ runtimeLoading=new Promise((resolve,reject)=>{
+  const script=document.createElement('script');script.src=data.src;
+  script.onload=()=>resolve(runtimeData());
+  script.onerror=()=>{runtimeLoading=null;script.remove();reject(new Error('請把 assets 資料夾與 index.html 放在一起，或開啟單檔離線教材。'));};
+  document.head.append(script);
+ });
+ return runtimeLoading;
+}
+return {workerSource,runtimeData,loadRuntime,judgeScript,version:'314.0.8'};
 });

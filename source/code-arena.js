@@ -262,7 +262,7 @@ function mount(container) {
   persist();progress();
   window.dispatchEvent(new CustomEvent('course:attempt',{detail:{id:current.id,skill:current.skill,chapter:current.chapter,lesson:current.lesson,score:all?1:Math.min(.99,passed/Math.max(1,runTests.length)),passed:all,kind:'code',language,assisted,transferOf:current.transferOf||null,family:current.family||null}}));
  }
- function run(custom=false){
+ async function run(custom=false){
   cancel();saveDraft();previewMode=custom;const runId=serial;
   if(custom){try{const args=JSON.parse($('.arena-custom-input').value);if(!Array.isArray(args))throw new Error('最外層必須是參數陣列，例如 [[1, 3, 5], 3]。');runTests=[{args,preview:true,label:'自訂輸入'}];expectedProbes=[];}catch(error){results.textContent='輸入格式：'+error.message;return;}}
   else{const scale=$('.arena-scale');if(performanceCases(current).length&&(!Number.isInteger(scale.valueAsNumber)||scale.valueAsNumber<64||scale.valueAsNumber>100000)){results.textContent='規模 n 請填入 64 至 100000 的整數。';return;}runTests=evaluationCases(current);expectedProbes=performanceCases(current,scale.valueAsNumber);}
@@ -272,10 +272,12 @@ function mount(container) {
   try{
    if(language==='py'){
     if(!pythonTools)throw new Error('Python 執行環境尚未載入。');
+    timeout(30000,'Python 啟動超過 30 秒，請再試一次');
+    const runtime=await pythonTools.loadRuntime();if(runId!==serial)return;
     url='data:text/javascript;charset=utf-8,'+encodeURIComponent(pythonTools.workerSource());worker=new Worker(url,{type:'module'});
     worker.onmessage=event=>{if(event.data.ready){if(runId!==serial)return;results.textContent='Python 正在執行 '+runTests.length+' 個案例…';timeout(5000,'Python 執行超過 5 秒，已停止');return;}finish(event.data,runId);};
     timeout(30000,'Python 啟動超過 30 秒，請再試一次');
-    worker.postMessage({runtime:pythonTools.runtimeData(),source:editor.value,tests:runTests,performance:expectedProbes});
+    worker.postMessage({runtime,source:editor.value,tests:runTests,performance:expectedProbes});
    }else{
     url=URL.createObjectURL(new Blob([workerSource(editor.value)],{type:'text/javascript'}));worker=new Worker(url);
     worker.onmessage=event=>finish(event.data,runId);timeout(2000,'執行超過 2 秒，已停止');worker.postMessage({tests:runTests,performance:expectedProbes});
@@ -311,7 +313,7 @@ function mount(container) {
   try{const imported=validatePythonReport(JSON.parse(await file.text()));saveDraft();current=imported.challenge;language='py';render();runTests=imported.tests;expectedProbes=performanceCases(current);previewMode=false;finish({results:imported.results,performance:imported.performance,legacy:imported.legacy},serial,true);}
   catch(error){results.textContent='匯入失敗：'+error.message;}event.target.value='';
  });
- window.addEventListener('hashchange',()=>{if(!location.hash.startsWith('#engineering-workshop')&&worker){cancel();results.textContent='已停止，可修改程式後再執行。';}});
+ window.addEventListener('hashchange',()=>{if(!location.hash.startsWith('#engineering-workshop')&&(worker||timer)){cancel();results.textContent='已停止，可修改程式後再執行。';}});
  window.addEventListener('course:import',()=>{cancel();state=loadState();liveState=state;language=state.language==='py'?'py':'js';current=challenges.find(c=>c.id===state.selected)||current;render();});
  window.addEventListener('course:open-challenge',event=>{if(event.detail?.id)choose(event.detail.id);});
  render();return {select:choose,cancel};
