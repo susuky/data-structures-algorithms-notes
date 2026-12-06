@@ -233,6 +233,14 @@ standalone_lesson = _assets['standalone_lesson']
 engineering_assets = _assets['engineering_assets']
 externalize_page = _assets['externalize_page']
 career_guide_template = _assets['career_guide_template']
+professional_asset = _assets['professional_asset']
+_gallery_art = runpy.run_path(str(ROOT / 'tools' / 'gallery_visuals.py'))
+_gallery_pages = runpy.run_path(str(ROOT / 'tools' / 'gallery_pages.py'))
+cover_svg = _gallery_art['cover_svg']
+cover_catalog = _gallery_art['cover_catalog']
+cover_caption = _gallery_art['cover_caption']
+chapter_card = _gallery_pages['chapter_card']
+chapter_gallery = _gallery_pages['chapter_gallery']
 
 def build(root: Path = ROOT, output: Path | None = None, standalone=True):
     output = output or root / 'index.html'
@@ -262,12 +270,12 @@ def build(root: Path = ROOT, output: Path | None = None, standalone=True):
         all_refs.extend(parser.refs)
         title = parser.articles[0].get('data-title', short)
         meta.append({'id': chapter_id, 'number': f'{i:02}', 'title': title, 'short': short, 'keywords': KEYWORDS[i - 1], 'topics': parser.headings})
-        contents.append(highlight_code_blocks(content))
+        contents.append(chapter_gallery(highlight_code_blocks(content), 'dsa', meta[-1], description, cover_svg))
         if group != previous_group:
             sidebar.append(f'<li class="nav-group">{group}</li>')
             previous_group = group
         sidebar.append(f'<li><a class="chapter-link" data-chapter="{chapter_id}" href="#{chapter_id}"><span class="chapter-number">{i:02}</span><span>{html.escape(short)}</span><span class="nav-done" aria-hidden="true"></span></a></li>')
-        cards.append(f'<li><a href="#{chapter_id}"><span class="map-number">{i:02}</span><span class="map-content"><strong>{html.escape(short)}</strong><span class="map-summary">{html.escape(description)}</span></span><span class="map-arrow" aria-hidden="true">→</span></a></li>')
+        cards.append(chapter_card('dsa', meta[-1], cover_caption('dsa', chapter_id, short), cover_svg))
     source = root / 'source'
     categories, category_html = category_catalog(source)
     replacements = {'STYLES': '\n'.join((source / filename).read_text(encoding='utf-8') for filename in ('styles.css', 'labs-interactive.css', 'reader.css', 'topic-labs.css', 'exploration-studio.css')), 'APP_JS': (source / 'app.js').read_text(encoding='utf-8'), 'READER_JS': (source / 'reader.js').read_text(encoding='utf-8'), 'LABS_JS': (source / 'labs.js').read_text(encoding='utf-8'), 'CHAPTERS': '\n'.join(contents), 'CHAPTER_META': json.dumps(meta, ensure_ascii=False, separators=(',', ':')).replace('<', '\\u003c'), 'SIDEBAR': '\n'.join(sidebar), 'CHAPTER_MAP': '\n'.join(cards), 'LABS': lab_markup(), 'TOPIC_COUNT': str(sum(len(ch['topics']) for ch in meta))}
@@ -283,15 +291,24 @@ def build(root: Path = ROOT, output: Path | None = None, standalone=True):
     })
     replacements.update({
         'TRAINING_HTML': (source / 'training.html').read_text(encoding='utf-8').replace('<!-- ADVANCED_PANE -->', (source / 'transfer-lab.html').read_text(encoding='utf-8')),
-        'TRAINING_JS': chr(10).join((source / name).read_text(encoding='utf-8') for name in ['capstone-visuals.js', 'training-core.js', 'practice-data.js', 'recall-practice.js', 'curriculum-labs.js', 'progress-transfer.js', 'learning-path.js', 'course-sync.js', 'arena-evaluation.js', 'arena-projects.js', 'arena-python.js', 'code-arena.js', 'transfer-projects.js', 'transfer-lab.js', 'transfer-assessment.js', 'engineering-path.js', 'growth-data.js', 'training-evidence.js', 'growth-path.js', 'learning-extensions.js', 'training-ui.js']),
+        'TRAINING_JS': chr(10).join((source / name).read_text(encoding='utf-8') for name in ['capstone-visuals.js', 'training-core.js', 'practice-data.js', 'recall-practice.js', 'curriculum-labs.js', 'progress-transfer.js', 'learning-path.js', 'course-sync.js', 'arena-evaluation.js', 'arena-projects.js', 'arena-python.js', 'code-arena.js', 'transfer-projects.js', 'transfer-lab.js', 'transfer-assessment.js', 'engineering-path.js', 'growth-data.js', 'training-evidence.js', 'growth-path.js', 'learning-extensions.js', 'skill-assessment.js', 'professional-tracks.js', 'career-training.js', 'learning-coach.js', 'study-dialogue.js', 'course-service.js', 'training-ui.js']),
     })
-    replacements['STYLES'] += chr(10) + chr(10).join((source / name).read_text(encoding='utf-8') for name in ['training.css', 'capstone-visuals.css', 'home-navigation.css', 'growth-path.css', 'engineering-path.css', 'recall-practice.css', 'transfer-lab.css', 'learning-path.css', 'curriculum-labs.css', 'code-arena.css'])
+    replacements['STYLES'] += chr(10) + chr(10).join((source / name).read_text(encoding='utf-8') for name in ['training.css', 'skill-assessment.css', 'professional-tracks.css', 'career-training.css', 'learning-coach.css', 'capstone-visuals.css', 'home-navigation.css', 'growth-path.css', 'engineering-path.css', 'recall-practice.css', 'transfer-lab.css', 'learning-path.css', 'curriculum-labs.css', 'code-arena.css'])
+    replacements['STYLES'] += '\n' + (source / 'gallery.css').read_text(encoding='utf-8')
+    gallery_covers = cover_catalog('dsa')
+    replacements['GALLERY_DATA'] = json.dumps({'course': 'dsa', 'covers': gallery_covers, 'captions': {key: cover_caption('dsa', key) for key in gallery_covers}}, ensure_ascii=False, separators=(',', ':')).replace('<', '\\u003c')
+    replacements['GALLERY_JS'] = (source / 'gallery.js').read_text(encoding='utf-8')
     engineering_reading, engineering_data = engineering_assets(root, 'dsa', None if standalone else output.parent / 'downloads' / 'projects')
     replacements['ENGINEERING_READING'] = engineering_reading
     replacements['TRAINING_JS'] = engineering_data + replacements['TRAINING_JS']
     rendered = (source / 'shell.html').read_text(encoding='utf-8').replace('</body>', runtime_script(root, standalone=standalone, output=output) + '</body>')
+    replacements['BUNDLE_DOWNLOAD'] = 'https://susuky.github.io/data-structures-algorithms-notes/downloads/learning-bundle.zip' if standalone else 'downloads/learning-bundle.zip'
     replacements['OFFLINE_DOWNLOAD'] = '' if standalone else 'offline.html'
     replacements['CAREER_GUIDE'] = career_guide_template(root)
+    replacements['STUDY_SERVICE_GUIDE'] = (source / 'study-service.html').read_text(encoding='utf-8')
+    replacements['PROFESSIONAL_DOWNLOAD'] = json.dumps({'href': professional_asset(root, None if standalone else output.parent / 'downloads')}, ensure_ascii=False).replace('<', '\\u003c')
+    replacements['CAREER_TRAINING_DOWNLOAD'] = json.dumps({'href': professional_asset(root, None if standalone else output.parent / 'downloads', 'career-training')}, ensure_ascii=False).replace('<', '\\u003c')
+    replacements['NATIVE_SYSTEMS_DOWNLOAD'] = json.dumps({'href': professional_asset(root, None if standalone else output.parent / 'downloads', 'native-systems')}, ensure_ascii=False).replace('<', '\\u003c')
     replacements['SOURCE_DOWNLOAD'] = 'https://susuky.github.io/data-structures-algorithms-notes/data-structures-algorithms-source.zip' if standalone else 'data-structures-algorithms-source.zip'
     replacements['SOURCE_DOWNLOAD_LABEL'] = '教材原始碼（線上）' if standalone else '教材原始碼'
     for key, value in replacements.items():

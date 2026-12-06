@@ -2,7 +2,7 @@
 
 你要讓一段 NumPy 程式自己算出梯度，最後用這個引擎訓練一個兩層分類器。這個專案會把圖演算法、張量形狀、數值穩定性與最佳化串在同一條執行路徑上；做完之後，只要遇到錯誤梯度，你就能追出問題是出在拓撲順序、broadcast、局部微分，還是訓練迴圈本身。
 
-環境只需要 Python 和 NumPy，PyTorch 則拿來當獨立對照測試用。開始前先把 starter.py 複製成 learner.py，之後所有的 Tensor 運算與梯度都要由你自己的程式處理。建議分成六次練習，每次 60～90 分鐘；動手寫程式之前拿小例子手算一遍，看到失敗的測資時比較容易知道哪裡算錯。
+完整驗收需要 Python、NumPy 與 PyTorch（CPU 版即可）；Python 與 NumPy 可先完成 Tensor 運算和有限差分練習，PyTorch 負責正式驗收中的獨立梯度對照。開始前先把 starter.py 複製成 learner.py，之後所有的 Tensor 運算與梯度都要由你自己的程式處理。建議分成六次練習，每次 60～90 分鐘；動手寫程式之前拿小例子手算一遍，看到失敗的測資時比較容易知道哪裡算錯。
 
 ```powershell
 Copy-Item starter.py learner.py
@@ -10,6 +10,8 @@ python evaluate.py --module learner --seed 17 --report gradients.json
 python train.py --module learner --seed 17 --steps 180 --report training.json
 python test_project.py
 ```
+
+安裝：先執行 `python -m pip install numpy`，再依 [PyTorch 安裝選擇器](https://pytorch.org/get-started/locally/) 選擇作業系統、Pip、Python、CPU，執行對應安裝指令。
 
 ## 1．把鏈式法則變成圖走訪
 

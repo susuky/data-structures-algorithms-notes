@@ -144,9 +144,11 @@ def check_forked_assessment(browser):
     def export(page, path):
         page.locator('.training-nav a[href="#learning-progress"]').click()
         with page.expect_download() as pending:
+            if not page.locator('.gallery-progress-tools').evaluate('(el) => el.open'): page.locator('.gallery-progress-tools > summary').click()
             page.locator('#training-export').click()
         pending.value.save_as(str(path))
     def import_progress(page, path, merge=True):
+        if not page.locator('.gallery-progress-tools').evaluate('(el) => el.open'): page.locator('.gallery-progress-tools > summary').click()
         page.locator('#training-import-file').set_input_files(str(path))
         name = '合併兩份進度' if merge else '匯入這份進度'
         expect(page.get_by_role('button', name=name, exact=True)).to_be_visible()
@@ -355,6 +357,7 @@ with sync_playwright() as p:
                 donor_state = donor.evaluate('() => TransferAssessment.snapshot()')
                 donor.locator('.training-nav a[href="#learning-progress"]').click()
                 with donor.expect_download() as pending:
+                    if not donor.locator('.gallery-progress-tools').evaluate('(el) => el.open'): donor.locator('.gallery-progress-tools > summary').click()
                     donor.locator('#training-export').click()
                 backup = Path(folder) / 'progress.json'
                 pending.value.save_as(str(backup))
@@ -367,6 +370,7 @@ with sync_playwright() as p:
                 mobile_errors = []
                 mobile.on('pageerror', lambda e: mobile_errors.append(str(e)))
                 mobile.goto((ROOT / 'offline.html').as_uri() + '#learning-progress')
+                if not mobile.locator('.gallery-progress-tools').evaluate('(el) => el.open'): mobile.locator('.gallery-progress-tools > summary').click()
                 mobile.locator('#training-import-file').set_input_files(str(backup))
                 expect(mobile.get_by_role('button', name='匯入這份進度', exact=True)).to_be_visible()
                 with mobile.expect_navigation(wait_until='load'):
@@ -391,6 +395,7 @@ with sync_playwright() as p:
                 attempts = mobile.evaluate('() => TransferAssessment.snapshot().attempts.length')
                 for _ in range(2):
                     mobile.locator('.training-nav a[href="#learning-progress"]').click()
+                    if not mobile.locator('.gallery-progress-tools').evaluate('(el) => el.open'): mobile.locator('.gallery-progress-tools > summary').click()
                     mobile.locator('#training-import-file').set_input_files(str(backup))
                     expect(mobile.get_by_role('button', name='合併兩份進度', exact=True)).to_be_visible()
                     with mobile.expect_navigation(wait_until='load'):

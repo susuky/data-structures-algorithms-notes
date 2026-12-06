@@ -5,9 +5,26 @@
   "level": "Senior → Research Engineer",
   "minutes": 480,
   "prerequisites": [
-    "Python 與 NumPy",
-    "拓撲排序與矩陣乘法",
-    "鏈式法則、反向傳播"
+    {
+      "title": "Python／NumPy：形狀與逐元素運算",
+      "lesson": "numpy-shapes"
+    },
+    {
+      "title": "拓樸排序：前置工作完成才排程",
+      "href": "#c06-topological"
+    },
+    {
+      "title": "矩陣乘法：列乘欄與維度契約",
+      "lesson": "matrix-product"
+    },
+    {
+      "title": "鏈式法則：局部斜率與數值梯度",
+      "lesson": "chain-rule"
+    },
+    {
+      "title": "共享 DAG：反向順序與梯度累加",
+      "lesson": "graph-order"
+    }
   ],
   "outcomes": [
     "完成張量 reverse-mode engine 與共享圖梯度",
@@ -15,6 +32,7 @@
     "訓練非線性分類器並加入一個可審查的新運算"
   ],
   "commands": [
+    "python foundations.py",
     "Copy-Item starter.py learner.py",
     "python evaluate.py --module learner --seed 17 --report gradients.json",
     "python train.py --module learner --steps 180 --report training.json",
@@ -111,7 +129,12 @@
             "你的介面承諾覆寫還是累加？確認程式輸出與這份契約一致。"
           ]
         }
-      ]
+      ],
+      "level": "Mid-level · 共享 DAG",
+      "preparation": {
+        "title": "先補 NumPy、矩陣與鏈式法則",
+        "lesson": "numpy-shapes"
+      }
     },
     {
       "id": "gradients",
@@ -186,5 +209,6 @@
         }
       ]
     }
-  ]
+  ],
+  "entryLevel": "Mid-level 從共享 DAG 起步"
 }

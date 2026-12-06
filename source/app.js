@@ -132,7 +132,7 @@
     try { return decodeURIComponent(location.hash.slice(1)); } catch (_) { return ''; }
   }
   function updateReadingProgress() {
-    if (!current) { $('reading-progress').style.width = '0%'; return; }
+    if (!current || document.body.classList.contains('is-chapter-gallery')) { $('reading-progress').style.width = '0%'; return; }
     const article = $(current.id), top = article.getBoundingClientRect().top + window.scrollY;
     const length = Math.max(1, article.offsetHeight - window.innerHeight * 0.65);
     const percentage = Math.max(0, Math.min(100, (window.scrollY - top + 110) / length * 100));
@@ -144,6 +144,7 @@
     if (!target || target.closest('dialog')) target = $('course-home');
     const article = target.closest('article');
     current = article ? meta.find(ch => ch.id === article.id) : null;
+    const browsingTopics = !!current && (target === article || !!target.closest('[data-chapter-gallery]'));
     $('course-home').hidden = !!current;
     $('reader').hidden = !current;
     meta.forEach(ch => {$(ch.id).hidden = current ? ch.id !== current.id : true;});
@@ -167,14 +168,14 @@
         link.querySelector('strong').textContent = next ? `${next.number} ${next.short}` : '章節目錄';
         link.querySelector('span').textContent = next ? (id === 'prev-chapter' ? '上一章' : '下一章') : '回到首頁';
       }
-      state.last = target.id;
+      if (!browsingTopics) state.last = target.id;
     } else document.title = '資料結構與演算法';
     if (window.CourseReader) {
       target = window.CourseReader.show(current, target);
-      if (current) { state.last = target.id || target.closest('.lesson-unit')?.dataset.lesson || current.id; }
+      if (current && !browsingTopics) { state.last = target.id || target.closest('.lesson-unit')?.dataset.lesson || current.id; }
     }
-    currentUnit = current ? target.closest('.lesson-unit')?.dataset.lesson || current.topics[0]?.id : null;
-    if (current) {state.lastAt = Date.now(); save();}
+    currentUnit = current && !browsingTopics ? target.closest('.lesson-unit')?.dataset.lesson || current.topics[0]?.id : null;
+    if (current && !browsingTopics) {state.lastAt = Date.now(); save();}
     window.CourseTraining?.route(target, current);
     refreshProgress();
     if ($('sidebar').classList.contains('is-open')) setDrawer(false, false);
@@ -207,6 +208,7 @@
     const walker = document.createTreeWalker(article, NodeFilter.SHOW_ELEMENT);
     let node, section = {id: chapter.id, chapter: chapter.short, title: chapter.title, text: '', keywords: chapter.keywords, nodes: []};
     while ((node = walker.nextNode())) {
+      if (node.closest('[data-chapter-gallery]')) continue;
       if (node.tagName === 'H3' && node.id) { searchIndex.push(section); section = {id: node.id, chapter: chapter.short, title: node.textContent.trim(), text: '', keywords: node.dataset.syllabus || '', nodes: []}; }
       if (['P', 'LI', 'PRE', 'FIGCAPTION', 'TD', 'TH', 'SUMMARY', 'H2', 'H4'].includes(node.tagName)) { section.text += ' ' + node.textContent.trim(); section.nodes.push(node); }
     }
@@ -233,7 +235,9 @@
         + (s.searchIntro.includes(term) ? 8 : 0)
         + (s.searchKeywords.includes(term) ? (/^chapter-/.test(s.id) ? 2 : 5) : 0)
         + (s.searchText.includes(term) ? 1 : 0), 0);
-      return {...s, score};
+      const exactSection = s.searchSlug === query;
+      const chapterAlias = /^chapter-/.test(s.id) && terms.length > 1 && (s.searchKeywords + " ").startsWith(query + " ");
+      return {...s, score: score + (exactSection ? 80 : chapterAlias ? 64 : 0)};
     }).sort((a, b) => b.score - a.score);
     $('search-status').textContent = results.length ? `${results.length} 筆結果${results.length > 40 ? '，顯示前 40 筆' : ''}` : '沒有找到相符內容，試試看較短的關鍵字。';
     for (const result of results.slice(0, 40)) {

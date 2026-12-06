@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval' blob:; style-src 'unsafe-inline'; img-src data:; font-src 'none'; connect-src 'none'; worker-src blob: data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval' blob:; style-src 'unsafe-inline'; img-src data:; font-src 'none'; connect-src 'self'; worker-src blob: data:; base-uri 'none'; form-action 'none'">
 <meta name="description" content="資料結構與演算法互動教材：透過逐步視覺化推演、可調參數的互動實驗與完整推導，紮實掌握核心演算法。">
 <title>資料結構與演算法</title>
 <style>{{STYLES}}</style>
@@ -47,21 +47,21 @@
     {{LABS}}
   </section>
 </section>
-<section class="home-section chapter-directory" data-home-overview aria-labelledby="directory-title"><div class="section-heading"><h2 id="directory-title">課程目錄</h2><a class="js-only" href="#practice-library">練習與專題 <span aria-hidden="true">→</span></a></div><ol class="chapter-map">{{CHAPTER_MAP}}</ol></section>
+<section class="home-section chapter-directory" data-home-overview aria-labelledby="directory-title"><div class="section-heading"><h2 id="directory-title">課程目錄</h2><a class="js-only" href="#practice-library">練習與專題 <span aria-hidden="true">→</span></a></div><ol class="chapter-map gallery-grid" aria-label="章節圖庫">{{CHAPTER_MAP}}</ol></section>
 <section class="home-section" id="topic-categories" aria-labelledby="categories-title">
 <div class="section-heading"><h2 id="categories-title">73 類別</h2></div>
 <search class="js-only"><form id="category-filter-form" class="category-search" aria-label="篩選類別"><label for="category-search">找類別<input id="category-search" name="query" type="search" placeholder="Segment Tree、線段樹…" spellcheck="false" autocapitalize="none"></label><label for="category-group-filter">範圍<select id="category-group-filter" name="group"><option value="">全部類別</option></select></label></form></search>
 <p id="category-count" class="category-count js-only" role="status" aria-live="polite">{{CATEGORY_COUNT}} / {{CATEGORY_COUNT}} 類</p>
 <div class="category-directory">{{CATEGORIES}}</div><p id="category-empty" class="category-empty js-only" hidden>找不到符合的類別，試試改用英文名稱或縮短關鍵字。</p></section>
 
-<section class="home-section editorial-note" data-home-overview aria-labelledby="editorial-title"><h2 id="editorial-title">來源與下載</h2><p>每個單元都附上原始文件與課程參考來源。<a href="https://github.com/susuky/data-structures-algorithms-notes">原始碼</a><span data-offline-download> · <a id="offline-download" href="{{OFFLINE_DOWNLOAD}}" download="data-structures-algorithms.html">下載單檔離線版</a></span> · <a id="source-download" href="{{SOURCE_DOWNLOAD}}">{{SOURCE_DOWNLOAD_LABEL}}</a></p></section>
+<section class="home-section editorial-note" data-home-overview aria-labelledby="editorial-title"><h2 id="editorial-title">來源與下載</h2><p>每個單元都附上原始文件與課程參考來源。<a href="https://github.com/susuky/data-structures-algorithms-notes">原始碼</a><span data-offline-download> · <a id="offline-download" href="{{OFFLINE_DOWNLOAD}}" download="data-structures-algorithms.html">下載單檔離線版</a></span> · <a id="learning-bundle-download" href="{{BUNDLE_DOWNLOAD}}" download="learning-bundle.zip">兩課離線包</a> · <a id="source-download" href="{{SOURCE_DOWNLOAD}}">{{SOURCE_DOWNLOAD_LABEL}}</a></p></section>
 </section>
 <div class="reader" id="reader">
 <div class="reader-tools js-only"><div class="reader-location"><a href="#course-home" class="back-to-map">課程</a><span class="reader-position" id="reader-position"></span><span id="reader-context"></span></div><div class="reader-tool-buttons"><div class="reading-view" role="group" aria-label="閱讀方式"><button type="button" data-reading-view="unit" aria-pressed="true">單元</button><button type="button" data-reading-view="chapter" aria-pressed="false">全章</button></div><button class="small-button" id="bookmark-button" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span>加入書籤</span></button><button class="small-button" id="complete-button" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg><span>標記讀完</span></button></div></div>
 <details class="topic-toc js-only" id="topic-toc"><summary>本章單元 <span id="topic-count"></span></summary><nav aria-label="本章小節"><ol id="topic-list"></ol></nav></details>
 <nav class="unit-steps js-only" id="unit-steps" aria-label="本章單元進度"></nav>
 <div id="chapters">{{CHAPTERS}}</div>
-<section id="reader-practice" class="reader-practice js-only" aria-label="單元練習"><div class="reader-practice-top"><p>把剛學的原理，用在一個新問題上。</p><button id="reader-return-practice" class="small-button" type="button" hidden>回到本次練習</button><button id="reader-recall-button" class="button secondary" type="button">閉卷說一遍</button><button id="reader-practice-button" class="button secondary" type="button">練習這一節</button></div><details><summary>我的學習筆記</summary><label for="reader-note">用自己的話說明：什麼情況會用這個方法？哪個邊界最容易寫錯？</label><textarea id="reader-note" maxlength="64000" placeholder="寫下推導、反例或還想驗證的假設。"></textarea><span id="reader-note-status" role="status"></span></details></section>
+<section id="reader-practice" class="reader-practice js-only" aria-label="單元練習"><div class="reader-practice-top"><p>把剛學的原理，用在一個新問題上。</p><button id="reader-return-practice" class="small-button" type="button" hidden>回到本次練習</button><button id="reader-recall-button" class="button secondary" type="button">閉卷說一遍</button><button id="reader-dialogue-button" class="small-button" type="button">推理追問</button><button id="reader-practice-button" class="button secondary" type="button">練習這一節</button></div><details><summary>我的學習筆記</summary><label for="reader-note">用自己的話說明：什麼情況會用這個方法？哪個邊界最容易寫錯？</label><textarea id="reader-note" maxlength="64000" placeholder="寫下推導、反例或還想驗證的假設。"></textarea><span id="reader-note-status" role="status"></span></details></section>
 <nav class="chapter-pagination js-only" aria-label="單元導覽"><a id="prev-chapter" href="#course-home"><span>上一節</span><strong>課程地圖</strong></a><div class="unit-position" id="unit-position"></div><a id="next-chapter" href="#chapter-02"><span>下一節</span><strong>繼續學習</strong></a></nav>
 </div>
 {{ENGINEERING_READING}}
@@ -71,7 +71,13 @@
 <dialog class="bookmark-dialog" id="bookmark-dialog" aria-labelledby="bookmark-title"><div class="search-header"><h2 id="bookmark-title">書籤</h2><button class="icon-button" id="close-bookmarks" type="button" aria-label="關閉書籤"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><p class="empty-bookmarks" id="empty-bookmarks">尚無書籤</p><ol class="bookmark-list" id="bookmark-list"></ol></dialog>
 <div id="toast" role="status" hidden></div>
 {{CAREER_GUIDE}}
+<template id="study-service-guide">{{STUDY_SERVICE_GUIDE}}</template>
+<script id="professional-download-data" type="application/json">{{PROFESSIONAL_DOWNLOAD}}</script>
+<script id="career-training-download-data" type="application/json">{{CAREER_TRAINING_DOWNLOAD}}</script>
+<script id="native-systems-download-data" type="application/json">{{NATIVE_SYSTEMS_DOWNLOAD}}</script>
 <script id="course-meta" type="application/json">{{CHAPTER_META}}</script>
+<script id="course-gallery-data" type="application/json">{{GALLERY_DATA}}</script>
+<script>window.COURSE_GALLERY_ENTRY = location.href; window.COURSE_GALLERY = JSON.parse(document.getElementById("course-gallery-data").textContent);</script>
 
 <script>{{LABS_JS}}</script>
 
@@ -83,5 +89,6 @@
 <script>{{TRAINING_JS}}</script>
 <script>{{READER_JS}}</script>
 <script>{{APP_JS}}</script>
+<script>{{GALLERY_JS}}</script>
 </body>
 </html>

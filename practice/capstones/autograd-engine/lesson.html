@@ -1,11 +1,42 @@
 <h3>從計算圖寫出自己的自動微分引擎</h3>
 <p>你要讓一段 NumPy 程式自己算出梯度，最後用這個引擎訓練兩層分類器。這個專案把圖演算法、張量形狀、數值穩定性與最佳化串在同一條執行路徑上；寫完後，只要遇到梯度算錯，你就能直接追出問題出在拓撲順序、broadcast、局部微分，還是訓練迴圈。</p>
-<p>環境只需要 Python 與 NumPy；PyTorch 只用在獨立對照測試。動手前先把 starter.py 複製成 learner.py，所有 Tensor 運算與梯度都要靠你自己的程式算出來。建議分成六次練習，每次抓 60 到 90 分鐘，先手算小例子，遇到失敗再回頭查輸入。</p>
+<p>安裝：先執行 <code>python -m pip install numpy</code>，再依 <a href="https://pytorch.org/get-started/locally/" target="_blank" rel="noopener">PyTorch 安裝選擇器</a> 選擇作業系統、Pip、Python、CPU，執行對應指令。</p>
+<p>完整驗收需要 Python、NumPy 與 PyTorch（CPU 版即可）；Python 與 NumPy 可先完成 Tensor 運算和有限差分練習，PyTorch 負責正式驗收中的獨立梯度對照。動手前先把 starter.py 複製成 learner.py，所有 Tensor 運算與梯度都要靠你自己的程式算出來。建議分成六次練習，每次抓 60 到 90 分鐘，先手算小例子，遇到失敗再回頭查輸入。</p>
 <pre><code>Copy-Item starter.py learner.py
 python evaluate.py --module learner --seed 17 --report gradients.json
 python train.py --module learner --seed 17 --steps 180 --report training.json
 python test_project.py</code></pre>
+<p><strong>Mid-level 從第 1 項共享 DAG 起步。</strong>先完成下面三個短練習，再寫出節點走訪與梯度累加。完整專題沿著「共享圖 → 所有形狀的梯度對照 → 模型訓練 → 新運算評審」前進，完整交付的階段是 Senior → Research Engineer。</p>
+<section id="autograd-numpy-shapes" data-eng-prerequisite="numpy-shapes">
+<h4>0A．Python／NumPy：先說清楚每個軸</h4>
+<p>Python 的 list 保存一列物件；NumPy 的 array 另外提供數值型別與 shape。<code>shape=(2,3)</code> 表示兩列、每列三個數。先把輸入轉成 <code>float64</code>，後面做小幅擾動時才有足夠精度比較梯度。</p>
+<pre><code>import numpy as np
+a = np.array([[1, 2, 0], [0, 1, 3]], dtype=np.float64)
+bias = np.array([10, 20, 30], dtype=np.float64)
+print(a.shape, bias.shape)
+print(a + bias)</code></pre>
+<p><code>bias</code> 的三個數分別加到每一列的同一欄，輸出仍是 <code>(2,3)</code>。先預測第二列，再執行 <code>python foundations.py shapes</code> 對照。<code>a * a</code> 逐格相乘；矩陣乘法使用 <code>@</code>。</p>
+<details><summary>第二列與形狀應該是什麼？</summary><p>第二列是 <code>[10,21,33]</code>，輸出 shape 是 <code>(2,3)</code>。將 bias 改成長度 2，最右側的 3 與 2 既不相等，也沒有一方是 1；因此這次廣播無法成立。</p></details>
+</section>
+<section id="autograd-matrix-product" data-eng-prerequisite="matrix-product">
+<h4>0B．矩陣乘法：一列乘一欄</h4>
+<p>讓 A 是 <code>[[1,2,0],[0,1,3]]</code>（2×3），B 是 <code>[[2,1],[1,0],[0,2]]</code>（3×2）。中間維度 3 相等，乘積 Y 才有定義，輸出是 2×2。每一格 <code>Y[i,j] = Σ A[i,k]B[k,j]</code>：固定 A 的第 i 列、B 的第 j 欄，沿共享的 k 軸相乘後相加。</p>
+<p>左上角是 <code>1×2 + 2×1 + 0×0 = 4</code>。先手算其餘三格，再執行 <code>python foundations.py matrix</code>；程式會逐格算出內積，並與 NumPy 的 <code>@</code> 比對。</p>
+<details><summary>核對四格與一個反例</summary><p>結果為 <code>[[4,1],[1,6]]</code>。A 與 A 都是 2×3，<code>A @ A</code> 的中間維度 3、2 不相等，所以不能相乘；<code>A * A</code> 則能逐格相乘，仍是 2×3。寫 backward 前先記錄每個張量的 shape，後續第 4 節再推導 <code>dA=GBᵀ</code> 與 <code>dB=AᵀG</code>。</p></details>
+</section>
+<section id="autograd-chain-rule" data-eng-prerequisite="chain-rule">
+<h4>0C．鏈式法則：把局部斜率乘回去</h4>
+<p>導數描述輸入改變一小點時，輸出約改變多少。先看 <code>y=wx+b</code>、<code>L=y²</code>，令 x=3、w=2、b=1。前向得到 y=7、L=49；平方的局部斜率是 <code>dL/dy=2y=14</code>，而 y 對 x、w、b 的局部斜率分別是 w、x、1。</p>
+<p>反向沿路相乘：<code>dL/dx=14×2=28</code>、<code>dL/dw=14×3=42</code>、<code>dL/db=14×1=14</code>。先保留 w、b，將 x 增減 ε；中央差分 <code>(L(x+ε)−L(x−ε))/(2ε)</code> 可以獨立檢查 28，而不經過反向傳播。</p>
+<pre><code>python foundations.py chain
+python foundations.py chain --x 4</code></pre>
+<p>第二個指令先別執行：x 改成 4 之後，三個梯度會是多少？先改手算值，再用程式的數值梯度檢查。</p>
+<details><summary>核對 x=4，再看共享路徑</summary><p>y=9，dL/dx=36、dL/dw=72、dL/db=18。若同一個 x 經過兩條路影響 L，每條路的斜率都要加回 x；下一節以 <code>q=x*x</code>、<code>z=q+q*x</code> 練習這件事。</p></details>
+</section>
+
+<section id="autograd-graph-order" data-eng-prerequisite="graph-order">
 <h4>1．把鏈式法則變成圖走訪</h4>
+<p>先讀<a href="#c06-topological">拓樸排序：前置工作都完成，才加入待辦</a>。把 x、q、p、z 畫成相依圖，再執行 <code>python foundations.py graph</code>，核對前向 x→q→p→z 與反向 z→p→q→x；改成 <code>--x 4</code> 時先手算 dx。第一項實作保留共享節點、1,500 層深圖與非純量 seed 的驗收條件。</p>
 <p>令 q=x²、z=q+qx。當 x=3 時，q=9、z=36。從 z 往回推，q 收到 1+x=4；x 除了從乘積 qx 直接收到 q=9，還要加上經由 q→x 傳來的 4×2x=24，所以總梯度 dz/dx=33。</p>
 <p>這個小例子藏著兩個陷阱：q 同時被加法和乘法用到，兩條路徑的梯度必須累加；而 x 同時有直接與間接路徑，得等 q 收齊所有上游梯度後才能往下處理。如果一看到節點就立刻 backward，還沒算完的中間值就會提前往下傳。</p>
 
@@ -15,6 +46,7 @@ python test_project.py</code></pre>
 <h5>動手檢查</h5>
 <p>讓同一張計算圖連續跑兩次 backward，leaf 的 gradient 應該會從 33 變成 66；執行 zero_grad 後再算 2x，梯度則應為 2。每次呼叫 backward 時，中間節點的梯度都要從這次輸出的 seed vector 重新展開，只有 leaf 節點會把梯度一路累積跨過多個 batch。</p>
 <p>PyTorch 官方的 <a href="https://docs.pytorch.org/docs/stable/notes/autograd.html" target="_blank" rel="noopener">Autograd mechanics</a> 把運算圖和反向傳播的行為講得很清楚。讀完之後，不妨畫出 q、qx、z 這三個節點，自己手動跑一遍 stack 和 gradient map。</p>
+</section>
 <h4>2．VJP 讓你不必建立完整 Jacobian</h4>
 <p>假設 y=f(x) 有 m 個輸出、n 個輸入，完整的 Jacobian 矩陣會有 m×n 個元素。實際訓練只需要把上游向量 g 乘上局部 Jacobian。加法的 VJP 會把 g 原封不動傳給兩邊；乘法 y=a×b 則分別傳出 g×b 和 g×a。</p>
 <p>碰到非純量輸出時，backward 要能接收和輸出相同形狀的 seed vector。比方說 y=x²、x=[2, 3]，傳入 g=[4, 5] 後，回傳的 x 梯度是 [16, 30]，這其實對應 4y₀+5y₁ 的梯度。如果測試只寫 sum().backward()，就會漏抓「程式根本忽略 seed vector」的錯誤。</p>
@@ -67,4 +99,3 @@ python test_project.py</code></pre>
 <p>原始紀錄放在 example-training.json。整個訓練流程完全沒有呼叫外部框架的 backward，PyTorch 只出現在獨立的梯度對照測試中；seed 73 也經過同一套訓練回歸測試並通過。</p>
 <h4>下一次審查</h4>
 <p>審查者把 batch size 從 5 改成 7、加上共享 bias，並傳入非全 1 的 VJP 向量。動手改之前，我會先拿小矩陣手算一遍，再用有限差分驗證；之後加入 gather 時，遇到重複索引需要做 scatter-add，這和共享 DAG 的梯度累加守的是同一個不變量。</p>
-

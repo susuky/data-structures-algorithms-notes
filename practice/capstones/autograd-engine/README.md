@@ -2,7 +2,7 @@
 
 你要讓一段 NumPy 程式自己算出梯度，最後用這個引擎訓練兩層分類器。這個專案把圖演算法、張量形狀、數值穩定性與最佳化串在同一條執行路徑上；寫完後，只要遇到梯度算錯，你就能直接追出問題出在拓撲順序、broadcast、局部微分，還是訓練迴圈。
 
-環境只需要 Python 與 NumPy；PyTorch 只用在獨立對照測試。動手前先把 `starter.py` 複製成 `learner.py`，所有 Tensor 運算與梯度都要靠你自己的程式算出來。建議分成六次練習，每次抓 60 到 90 分鐘，先手算小例子，遇到失敗再回頭查輸入。
+完整驗收需要 Python、NumPy 與 PyTorch（CPU 版即可）；Python 與 NumPy 可先完成 Tensor 運算和有限差分練習，PyTorch 負責正式驗收中的獨立梯度對照。動手前先把 `starter.py` 複製成 `learner.py`，所有 Tensor 運算與梯度都要靠你自己的程式算出來。建議分成六次練習，每次抓 60 到 90 分鐘，先手算小例子，遇到失敗再回頭查輸入。
 
 ```powershell
 Copy-Item starter.py learner.py
@@ -10,6 +10,56 @@ python evaluate.py --module learner --seed 17 --report gradients.json
 python train.py --module learner --seed 17 --steps 180 --report training.json
 python test_project.py
 ```
+
+安裝：先執行 `python -m pip install numpy`，再依 [PyTorch 安裝選擇器](https://pytorch.org/get-started/locally/) 選擇作業系統、Pip、Python、CPU，執行對應安裝指令。
+
+## 0．從 Mid-level 進入共享 DAG
+
+先完成下面三個短練習，再交付第 1 項「共享 DAG 的反向走訪」。完整專題依序進入所有形狀的梯度對照、模型訓練與新運算評審，完整交付的階段是 Senior → Research Engineer。每次先預測輸出，再用 `foundations.py` 核對；此橋接只需 Python 與 NumPy。
+
+### Python／NumPy：先說清楚每個軸
+
+`np.array([[1,2,0],[0,1,3]], dtype=np.float64)` 的 shape 是 `(2,3)`：兩列，每列三格。加上 shape `(3,)` 的 bias `[10,20,30]`，每列會共用同一組三個數。先預測第二列，再執行：
+
+```powershell
+python foundations.py shapes
+```
+
+結果為 `[[11,22,30],[10,21,33]]`，shape 仍為 `(2,3)`。將 bias 改成長度 2，最右側的 3 與 2 既不相等，也沒有一方是 1，因此無法廣播。`a * a` 是逐格相乘；矩陣乘法使用 `@`。
+
+### 矩陣乘法：一列乘一欄
+
+A=`[[1,2,0],[0,1,3]]` 為 2×3，B=`[[2,1],[1,0],[0,2]]` 為 3×2。中間維度 3 相等，輸出 Y 為 2×2。每格 `Y[i,j] = Σ A[i,k]B[k,j]`，左上角是 `1×2 + 2×1 + 0×0 = 4`。手算另外三格，再執行：
+
+```powershell
+python foundations.py matrix
+```
+
+結果為 `[[4,1],[1,6]]`。程式以三層迴圈的內積定義計算，再和 NumPy 的 `@` 比較。`A @ A` 的中間維度 3、2 不相等；`A * A` 可以逐格相乘，仍為 2×3。先守住 shape 契約，第 4 節再推導矩陣的反向傳播。
+
+### 鏈式法則：把局部斜率乘回去
+
+令 `y=wx+b`、`L=y²`，x=3、w=2、b=1，則 y=7、L=49。`dL/dy=2y=14`；y 對 x、w、b 的局部斜率分別為 w、x、1。沿路相乘得到 dL/dx=28、dL/dw=42、dL/db=14。
+
+中央差分 `(L(x+ε)−L(x−ε))/(2ε)` 不經過 backward，能獨立檢查手算值。先算 x 改成 4 的三個梯度，再執行：
+
+```powershell
+python foundations.py chain
+python foundations.py chain --x 4
+```
+
+x=4 時，y=9，三個梯度依序為 36、72、18。若同一輸入經過兩條路影響輸出，兩路的貢獻要相加。
+
+### 拓樸順序：先收齊上游貢獻
+
+先畫出計算圖的相依關係： `x→q`、`x,q→p`、`q,p→z`。前向順序為 x、q、p、z；反向依 z、p、q、x 處理。先預測 x=4 時的梯度，再執行：
+
+```powershell
+python foundations.py graph
+python foundations.py graph --x 4
+```
+
+x=3 時 dx=33，x=4 時 dx=56。`q=x*x` 的兩個輸入邊都指向 x，兩份局部導數都要累加；節點只進拓樸序列一次。接著在 `learner.py` 完成第一項共享 DAG，保留原本的深圖、重複 backward 與非純量 seed 驗收條件。
 
 ## 1．把鏈式法則變成圖走訪
 
