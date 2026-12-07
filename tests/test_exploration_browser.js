@@ -21,13 +21,13 @@ const shots=process.env.COURSE_SCREENSHOTS;
    catch(e){failures.push({name,error:e.message});console.log('FAIL '+name+': '+e.message);await shot('failure-'+failures.length);}
   }
   const panel=key=>page.locator('[data-explore-panel="'+key+'"]');
-  async function mode(key){await page.locator('[data-explore-mode="'+key+'"]').click();await panel(key).waitFor({state:'visible'});return panel(key);}
+  async function mode(key){const tab=page.locator('[data-explore-mode="'+key+'"]');if(await tab.isVisible())await tab.click();else{await page.locator('.gallery-lab-return').click();await page.locator('.gallery-exploration-catalog [data-gallery-choice="'+key+'"]').click();}await panel(key).waitFor({state:'visible'});return panel(key);}
   async function go(id){await page.evaluate(id=>{if(location.hash==='#'+id)window.dispatchEvent(new HashChangeEvent('hashchange'));else location.hash=id;},id);await page.waitForFunction(id=>{const n=document.getElementById(id);return n&&!n.closest('[hidden]');},id);}
   async function openStudio(){
    await page.locator('.brand').click();
    await page.locator('.chapter-directory a[href="#practice-library"]').click();
    await page.locator('.practice-catalogue a[href="#algorithm-labs"]').click();
-   await page.locator('[data-explore-mode="sort"]').waitFor({state:'visible'});
+   await page.locator('.gallery-exploration-catalog [data-gallery-choice="sort"]').click();await panel('sort').waitFor({state:'visible'});
   }
   async function setSort(text){const p=panel('sort');await p.locator('[data-explore-sort-input]').fill(text);await p.locator('.exploration-array-form button[type="submit"]').click();}
   const values=async p=>p.locator('.exploration-bars li').evaluateAll(nodes=>nodes.map(n=>Number(n.dataset.value)));
@@ -147,15 +147,15 @@ const shots=process.env.COURSE_SCREENSHOTS;
    assert.ok(await p.locator('.exploration-hash-tombstone').count()===1);
   });
   await check('Tab arrow keys and route navigation pause playback',async()=>{
-   await page.locator('[data-explore-mode="heap"]').focus();await page.keyboard.press('Home');
-   assert.equal(await page.locator(':focus').getAttribute('data-explore-mode'),'sort');
+   await page.locator('.gallery-lab-return').click();const sortCard=page.locator('.gallery-exploration-catalog [data-gallery-choice="sort"]');await sortCard.focus();await page.keyboard.press('Enter');await panel('sort').waitFor({state:'visible'});
+   assert.equal(await page.locator('[data-explore-mode="sort"]').getAttribute('aria-selected'),'true');
    const p=panel('sort');await p.locator('[data-explore-preset="reverse"]').click();await p.locator('[data-explore-step="play"]').click();
    await page.waitForFunction(()=>!document.querySelector('[data-explore-panel="sort"] [data-explore-position]').textContent.startsWith('0 /'));
    await go('chapter-01');const stopped=await p.locator('[data-explore-position]').innerText();await page.waitForTimeout(650);
    assert.equal(await p.locator('[data-explore-position]').innerText(),stopped);
    await openStudio();assert.equal((await p.locator('[data-explore-step="play"]').innerText()).trim(),'播放');
-   await page.locator('[data-explore-mode="sort"]').focus();await page.keyboard.press('ArrowRight');
-   assert.equal(await page.locator(':focus').getAttribute('data-explore-mode'),'path');
+   await page.locator('.gallery-lab-return').click();const pathCard=page.locator('.gallery-exploration-catalog [data-gallery-choice="path"]');await pathCard.focus();await page.keyboard.press('Enter');
+   assert.equal(await page.locator('[data-explore-mode="path"]').getAttribute('aria-selected'),'true');
    assert.ok(await panel('path').isVisible());
   });
   await check('All modes fit 390px and 320px in light and dark themes',async()=>{

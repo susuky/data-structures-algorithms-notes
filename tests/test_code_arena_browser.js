@@ -14,7 +14,7 @@ const {chromium}=require('playwright'),arena=require('../source/code-arena.js');
   await page.addInitScript(()=>{window.attempts=[];window.addEventListener('course:attempt',e=>attempts.push(e.detail));});
   const requested=process.argv[2];
   const target=requested?(/^https?:/.test(requested)?requested:pathToFileURL(path.resolve(requested)).href)+'#engineering-workshop':pathToFileURL(file).href;
-  await page.goto(target);await page.waitForSelector('.arena-editor');assert.equal(await page.locator('.arena-select option').count(),arena.challenges.length);
+  await page.goto(target);if(process.argv[2])await page.locator('#workshop-content .gallery-catalog [data-gallery-choice="code-lower-bound"]').click();await page.waitForSelector('.arena-editor');assert.equal(await page.locator('.arena-select option').count(),arena.challenges.length);
   const run=async source=>{const before=await page.evaluate(()=>attempts.length);await page.locator('.arena-editor').fill(source);await page.locator('.arena-run').click();await page.waitForFunction(n=>attempts.length>n,before);assert.equal(await page.evaluate(()=>attempts.length),before+1,'one record per submission');return page.evaluate(()=>attempts.at(-1));};
   const failed=await run(arena.challenges[0].starter);assert.equal(failed.passed,false);assert.ok(await page.locator('.arena-fail pre').count()>0);
   for(const c of arena.challenges){await page.locator('.arena-select').selectOption(c.id);const result=await run(c.solution);assert.equal(result.passed,true,c.id);assert.equal(result.score,1,c.id);}
@@ -90,7 +90,7 @@ const {chromium}=require('playwright'),arena=require('../source/code-arena.js');
     window.arenaNow='2026-12-01T15:30:00Z';
     window.Date=class extends OriginalDate{constructor(...args){super(...(args.length?args:[window.arenaNow]));}static now(){return new OriginalDate(window.arenaNow).getTime();}};
    });
-   await midnight.goto(target);await midnight.waitForSelector('.arena-editor');
+   await midnight.goto(target);if(process.argv[2])await midnight.locator('#workshop-content .gallery-catalog [data-gallery-choice="code-lower-bound"]').click();await midnight.waitForSelector('.arena-editor');
    const viewedOn=await midnight.evaluate(()=>{document.querySelector('.arena-solution summary').click();return CodeArena.snapshot().assisted?.['code-lower-bound'];});
    assert.equal(viewedOn,'2026-12-01','assisted day is saved in the opening click');
    await midnight.evaluate(()=>{window.arenaNow='2026-12-01T16:30:00Z';});

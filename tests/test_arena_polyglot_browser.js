@@ -16,7 +16,7 @@ const {chromium}=require('playwright'),arena=require('../source/code-arena.js');
   await page.addInitScript(()=>{window.attempts=[];window.addEventListener('course:attempt',e=>attempts.push(e.detail));});
   let target=pathToFileURL(file).href;
   if(process.argv[2])target=pathToFileURL(path.resolve(process.argv[2])).href+'#engineering-workshop';
-  await page.goto(target);await page.waitForSelector('.arena-editor');await page.locator('.arena-language').selectOption('py');
+  await page.goto(target);if(process.argv[2])await page.locator('#workshop-content .gallery-catalog [data-gallery-choice="code-lower-bound"]').click();await page.waitForSelector('.arena-editor');await page.locator('.arena-language').selectOption('py');
   const run=async source=>{
    const before=await page.evaluate(()=>attempts.length);await page.locator('.arena-editor').fill(source);await page.locator('.arena-run').click();
    await page.waitForFunction(n=>attempts.length>n,before,{timeout:40000});return page.evaluate(()=>attempts.at(-1));

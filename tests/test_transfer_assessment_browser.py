@@ -25,6 +25,15 @@ def assessment_entry(context, edition):
 def quiz_work(session):
     return {key:session.get(key) for key in ('ids','cursor','mode','started','answers','draft')}
 
+def choose_transfer(page, key):
+    card = page.locator('#transfer-lab-content .gallery-catalog [data-gallery-choice="'+key+'"]')
+    picker = page.locator('#transfer-topic')
+    expect(card.filter(visible=True).or_(picker.filter(visible=True)).first).to_be_visible()
+    if card.is_visible():
+        card.click()
+    else:
+        picker.select_option(key)
+
 def check_daily_assessment(browser, edition, width):
     """The daily CTA resumes the most recent mixed work and keeps an older quiz."""
     context = browser.new_context(viewport={'width': width, 'height': 900 if width == 1440 else 844}, offline=True)
@@ -43,14 +52,15 @@ def check_daily_assessment(browser, edition, width):
         url = 'https://assessment.test/' + edition
     else:
         url = (ROOT / edition).as_uri()
-    page.goto(url + '#learning-hub')
-    page.locator('#training-start').click()
+    page.goto(url + '#practice-library')
+    page.locator('.practice-catalogue a[href="#practice-session"]').click()
+    page.locator('#practice-content .gallery-catalog [data-gallery-choice]').first.click()
     expect(page.locator('#practice-session')).to_be_visible()
     basic = page.evaluate('() => CourseTraining.snapshot().session')
     page.locator('#practice-pause').click()
     page.locator('.training-nav a[href="#practice-library"]').click()
     page.locator('.practice-catalogue a[href="#transfer-lab"]').click()
-    page.locator('#transfer-topic').select_option('_mixed')
+    choose_transfer(page, '_mixed')
     page.get_by_role('button', name='開始 5 題', exact=True).click()
     answer = page.evaluate('''() => {
         const state=TransferAssessment.snapshot(), s=state.sessions[state.active], t=s.tasks[s.cursor];
@@ -94,7 +104,7 @@ def check_daily_assessment(browser, edition, width):
     completed_id = completed['active']
     old_tasks = [(x['family'], x['variant']) for x in completed['sessions'][completed_id]['tasks']]
     page.get_by_role('button', name='返回陌生題', exact=True).click()
-    page.locator('#transfer-topic').select_option('_mixed')
+    choose_transfer(page, '_mixed')
     expect(page.get_by_role('heading', name='5 / 5 題首次獨立通過', exact=True)).to_be_visible()
     assert page.evaluate('() => TransferAssessment.snapshot().active') == completed_id
 
@@ -158,8 +168,8 @@ def check_forked_assessment(browser):
         page.locator('.training-nav a[href="#practice-library"]').click()
         page.locator('.practice-catalogue a[href="#transfer-lab"]').click()
         expect(page.locator('#transfer-lab')).to_be_visible()
-        if page.locator('#transfer-topic').is_visible():
-            page.locator('#transfer-topic').select_option('_mixed')
+        if not page.locator('#assessment-answer').is_visible():
+            choose_transfer(page, '_mixed')
         expect(page.locator('#assessment-answer')).to_be_visible()
     def check_state(page, total, independent):
         snapshot = page.evaluate('() => TransferAssessment.snapshot()')
@@ -176,7 +186,7 @@ def check_forked_assessment(browser):
             folder = Path(folder)
             a, a_url = new_page('index.html',1440)
             a.goto(a_url + '#transfer-lab')
-            a.locator('#transfer-topic').select_option('_mixed')
+            choose_transfer(a, '_mixed')
             a.get_by_role('button', name='開始 5 題', exact=True).click()
             original = a.evaluate('() => TransferAssessment.snapshot()')
             session_id = original['active']
@@ -258,7 +268,7 @@ with sync_playwright() as p:
                 errors = []
                 page.on('pageerror', lambda e: errors.append(str(e)))
                 page.goto(assessment_entry(context, edition) + '#transfer-lab')
-                page.locator('#transfer-topic').select_option('_mixed')
+                choose_transfer(page, '_mixed')
                 expect(page.get_by_role('heading', name='混合驗收', exact=True)).to_be_visible()
                 page.get_by_role('button', name='開始 5 題', exact=True).click()
                 expect(page.locator('#assessment-answer')).to_be_visible()
@@ -287,7 +297,7 @@ with sync_playwright() as p:
                 newer = page.evaluate('() => {const s=TransferAssessment.snapshot(); return s.sessions[s.active].tasks;}')
                 assert not set(original).intersection((x['family'], x['variant']) for x in newer)
                 page.get_by_role('button', name='返回陌生題', exact=True).click()
-                page.locator('#transfer-topic').select_option('_repair')
+                choose_transfer(page, '_repair')
                 expect(page.locator('#repair-source')).to_be_visible()
                 page.locator('#repair-witness').fill('{"args":[[1,2,3],9],"expected":3}')
                 page.get_by_role('button', name='重現問題', exact=True).click()
@@ -337,7 +347,7 @@ with sync_playwright() as p:
                 donor_context = browser.new_context(viewport={'width': 1440, 'height': 900}, offline=True, accept_downloads=True)
                 donor = donor_context.new_page()
                 donor.goto((ROOT / 'index.html').as_uri() + '#transfer-lab')
-                donor.locator('#transfer-topic').select_option('_repair')
+                choose_transfer(donor, '_repair')
                 donor.locator('#repair-witness').fill('{"args":[[2,2],2],"expected":0}')
                 starter = donor.locator('#repair-source').input_value()
                 donor.locator('#repair-source').fill(starter.replace('nums[mid] <= target', 'nums[mid] < target'))
@@ -350,7 +360,7 @@ with sync_playwright() as p:
                 donor.locator('.assessment-explanation summary').click()
                 donor.locator('#repair-source').fill(code_draft)
                 donor.get_by_role('button', name='返回陌生題', exact=True).click()
-                donor.locator('#transfer-topic').select_option('_mixed')
+                choose_transfer(donor, '_mixed')
                 donor.get_by_role('button', name='開始 5 題', exact=True).click()
                 mixed_draft = '[42,'
                 donor.locator('#assessment-answer').fill(mixed_draft)
@@ -377,13 +387,13 @@ with sync_playwright() as p:
                     mobile.get_by_role('button', name='匯入這份進度', exact=True).click()
                 mobile.locator('.training-nav a[href="#practice-library"]').click()
                 mobile.locator('.practice-catalogue a[href="#transfer-lab"]').click()
-                mobile.locator('#transfer-topic').select_option('_mixed')
+                choose_transfer(mobile, '_mixed')
                 expect(mobile.locator('#assessment-answer')).to_have_value(mixed_draft)
                 restored = mobile.evaluate('() => TransferAssessment.snapshot()')
                 assert restored['active'] == donor_state['active']
                 assert restored['sessions'][restored['active']]['tasks'] == donor_state['sessions'][donor_state['active']]['tasks']
                 mobile.get_by_role('button', name='返回陌生題', exact=True).click()
-                mobile.locator('#transfer-topic').select_option('_repair')
+                choose_transfer(mobile, '_repair')
                 expect(mobile.locator('#repair-topic')).to_have_value('repair-prefix')
                 expect(mobile.locator('#repair-witness')).to_have_value(witness_draft)
                 expect(mobile.locator('#repair-source')).to_have_value(code_draft)
