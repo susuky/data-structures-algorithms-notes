@@ -431,7 +431,7 @@ node tests/test_practice_package.js
 node tests/test_dom.mjs
 ```
 
-`test_practice_package.js` 會逐題執行離線 Python 參考實作，核對全部案例與操作量檢查，並將報告直接送進教材目前的匯入器做驗證；CI 流程也會在測試與封裝前重新產生這份練習包。
+`test_practice_package.js` 會逐題執行離線 Python 參考實作，核對全部案例與操作量檢查，並將報告直接送進教材目前的匯入器做驗證；本機驗收會在測試與封裝前重新產生這份練習包。
 
 `test_arena_depth.js` 會驗證系統能否拒絕 20 種已知的錯誤解法，並透過列舉小型水塘取樣的所有隨機路徑來核對各子集的出現機率；`test_learning_coach.js` 與相關瀏覽器測試則負責確認每日選題邏輯、各章實作入口、跨裝置還原以及歷史能力成果顯示無誤。
 
@@ -484,7 +484,7 @@ node tests/test_engineering_storage_browser.js
 
 不帶參數執行 `test_arena_polyglot_browser.js` 時，測試腳本會另外建立 `file://` 離線測試頁；若傳入 `index.html` 參數，則會直接驗證建置完成的整份教材。執行時設定 `COURSE_SCREENSHOTS` 環境變數可保留支援該選項的測試截圖，而學習動線測試的截圖則會另外存放在 `docs/review/upgrade-20261202/`。
 
-GitHub Actions 會重新建置兩種閱讀入口、執行核心與瀏覽器回歸測試，並實際解壓縮原始碼 ZIP 重建一次教材來驗證打包流程。輸出檔會隨本次提交一起更新，CI 不會額外建立 commit 或 push。
+提交前在本機完成建置與驗收：設定上方瀏覽器測試所需的 NODE_PATH、CHROMIUM_PATH，並安裝 Python Playwright、NumPy 與 PyTorch，執行 `python tools/check_local.py`。這會建置兩種閱讀入口、執行原有回歸與瀏覽器測試、CPU 訓練及原始碼 ZIP 解壓重建。提交產出的 HTML、assets、downloads 與原始碼 ZIP；每個 repo 驗收後集中一次 push。GitHub Actions 只在 main 的網站建置輸入變更時建置網頁，原有 GitHub Pages 自動發布設定維持不變；測試、訓練及打包驗收只在本機進行。
 
 ## 參考
 
