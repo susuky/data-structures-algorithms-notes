@@ -3,17 +3,8 @@ on:
   push:
     branches: [main]
     paths:
-      - 'build.py'
-      - 'source/**'
-      - 'chapters/**'
-      - 'practice/**'
-      - 'docs/**'
-      - 'tools/course_assets.py'
-      - 'tools/gallery_pages.py'
-      - 'tools/gallery_visuals.py'
-      - 'vendor/**'
-      - 'tools/embed_python_runtime.py'
-      - '.github/workflows/verify-and-package.yml'
+      - 'course/**'
+      - '.github/workflows/**'
   workflow_dispatch:
 permissions:
   contents: read
@@ -34,6 +25,7 @@ jobs:
         with:
           node-version: '22'
       - name: Build website
+        working-directory: course
         run: |
           python practice/projects/build_downloads.py
           node practice/generate.js
